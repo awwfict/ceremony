@@ -71,6 +71,10 @@ describe('Telegram message handler orchestration', () => {
       state: expect.objectContaining({ status: 'initializing', moves: 13 }),
     }));
     expect(deps.registerSession).toHaveBeenCalledOnce();
+    expect(deps.api.sendWidget.mock.invocationCallOrder[0])
+      .toBeLessThan(deps.registerSession.mock.invocationCallOrder[0]);
+    expect(deps.registerSession.mock.invocationCallOrder[0])
+      .toBeLessThan(deps.api.editMessageWidgetData.mock.invocationCallOrder[0]);
     expect(deps.api.editMessageWidgetData).toHaveBeenCalledWith(expect.objectContaining({
       chat_id: 123,
       message_id: 20,
@@ -102,6 +106,8 @@ describe('Telegram message handler orchestration', () => {
       initialState: expect.objectContaining({ score: 55, moves: 4, version: 8 }),
     }));
     expect(deps.api.deleteMessage).toHaveBeenCalledWith({ chat_id: 123, message_id: 10 });
+    expect(deps.api.editMessageWidgetData.mock.invocationCallOrder[0])
+      .toBeLessThan(deps.api.deleteMessage.mock.invocationCallOrder[0]);
   });
 
   it('does not open a new Widget while a move lease is active', async () => {
