@@ -4,6 +4,7 @@ import { createBoard, STARTING_MOVES } from '../lib/match3.js';
 import { makeSessionKey } from '../lib/widget-actions.js';
 import { WIDGET_HTML } from '../lib/widget-html.js';
 import { buildWidgetOptions } from '../lib/widget-message.js';
+import { ensureTelegramPlayer } from '../lib/player-profile-db.js';
 
 export default async function (message) {
   if (!message || typeof message !== 'object') return;
@@ -20,6 +21,18 @@ export default async function (message) {
     await api.sendMessage({
       chat_id: message.chat.id,
       text: 'Ceremony is currently available in a private chat with the bot.',
+    });
+    return;
+  }
+
+  try {
+    // Telegram-authenticated message sender is the canonical player identity.
+    await ensureTelegramPlayer(message.from);
+  } catch (error) {
+    console.error('Could not initialize the Telegram player profile', error);
+    await api.sendMessage({
+      chat_id: message.chat.id,
+      text: 'I could not prepare your player profile just now. Please try /play again.',
     });
     return;
   }
