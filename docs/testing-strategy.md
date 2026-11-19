@@ -22,7 +22,7 @@ Match-3 cases:
 ### 2. Backend action-service tests
 
 The shared Widget action service is tested with an in-memory repository implementing the same read / compare-and-swap contract as the database adapter. It currently covers:
-- compact \`swap\` and \`sync\` action parsing and payload length limits;
+- compact `swap` and `sync` action parsing and payload length limits;
 - one player's update cannot modify another player's session;
 - missing sessions and stale board versions are rejected;
 - duplicate/replayed requests cannot consume a second move;
@@ -35,7 +35,7 @@ The shared Widget action service is tested with an in-memory repository implemen
 
 The backend follows Telegram's documented edit-then-commit sequence. A short-lived database lease prevents two requests for the same session from racing through the Widget edit, and a conditional update checks both the expected version and the lease token before committing. The lease expires automatically if a handler is interrupted.
 
-The Telegram SDK handler still needs runtime-level tests through \`npx tgcloud run\` and a test bot. Do not treat the action-service tests as a substitute for those checks.
+The Telegram SDK handler still needs runtime-level tests through `npx tgcloud run` and a test bot. Do not treat the action-service tests as a substitute for those checks.
 
 ### 3. Persistence tests
 
@@ -62,4 +62,4 @@ Do not deploy a playable build unless typecheck, unit tests, and handler tests p
 
 ## Tooling decision
 
-Use Vitest for the shared JavaScript domain and action-service modules. Use Telegram Serverless' \`npx tgcloud run\` for the SDK-bound handler, then verify the full interaction on a real Telegram iOS client. Keep SDK-specific behavior out of the pure action-service tests.
+Use Vitest for the shared JavaScript domain and action-service modules. Use Telegram Serverless' `npx tgcloud run` for the SDK-bound handler, then verify the full interaction on a real Telegram iOS client. Keep SDK-specific behavior out of the pure action-service tests.

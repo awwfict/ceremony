@@ -6,15 +6,15 @@
 - **Telegram Mini App** is reserved for the recipe book / collection.
 - The bot's Telegram Serverless project is the backend and persistent data store for the first version. A separate VPS or external database is not required for the initial release.
 
-The Widget and Mini App are different Telegram products and must not be treated as interchangeable. The Widget is a self-contained HTML document with strict size and runtime limits. It cannot make network requests or load external assets. It sends compact player actions to the bot using \`TelegramWidget.request()\`.
+The Widget and Mini App are different Telegram products and must not be treated as interchangeable. The Widget is a self-contained HTML document with strict size and runtime limits. It cannot make network requests or load external assets. It sends compact player actions to the bot using `TelegramWidget.request()`.
 
 ## Trust and state boundaries
 
 The backend is authoritative for all game state and rewards: board state, remaining moves, score, inventory, coins, XP, orders, unlocks, and discovered recipes. The client sends only an action (for example, a horizontal swap); it never submits a score or reward to be trusted.
 
-Telegram authenticates the sender of a \`widget_query\`. The handler must validate the action against the current persisted game session and associate the session with the authenticated Telegram user and the correct chat/message context. Malformed, stale, unsupported, and replayed actions must not award anything.
+Telegram authenticates the sender of a `widget_query`. The handler must validate the action against the current persisted game session and associate the session with the authenticated Telegram user and the correct chat/message context. Malformed, stale, unsupported, and replayed actions must not award anything.
 
-Every Widget query must be answered through \`answerWidgetQuery\` within 15 seconds, including rejected actions. The answer is returned to that Widget only. Persistent Widget display state is synchronized separately through \`editMessageWidgetData\`.
+Every Widget query must be answered through `answerWidgetQuery` within 15 seconds, including rejected actions. The answer is returned to that Widget only. Persistent Widget display state is synchronized separately through `editMessageWidgetData`.
 
 The database is authoritative. Each action acquires a short-lived per-session lease. For a valid move, the backend first updates the Widget projection, then commits the move with a conditional version-and-lease check, following Telegram's documented order. If the edit fails, the move is not consumed; if the database commit fails, the previous projection is restored best-effort. The query answer returns the authoritative session to the active Widget. An open-time `sync` request repairs persistent display state after interrupted or ambiguous requests. An unchanged `editMessageWidgetData` result is treated as success.
 
@@ -22,13 +22,13 @@ The database is authoritative. Each action acquires a short-lived per-session le
 
 ## Serverless backend
 
-Telegram Serverless provides the bot runtime, Bot API SDK, and SQLite-backed persistent database. Deployed backend modules live under \`tgcloud/\`:
+Telegram Serverless provides the bot runtime, Bot API SDK, and SQLite-backed persistent database. Deployed backend modules live under `tgcloud/`:
 
-- \`tgcloud/handlers/\`: flat update-handler directory, including \`message.js\` and \`widget_query.js\`.
-- \`tgcloud/lib/\`: shared domain logic and backend services.
-- \`tgcloud/schema.js\`: database schema.
+- `tgcloud/handlers/`: flat update-handler directory, including `message.js` and `widget_query.js`.
+- `tgcloud/lib/`: shared domain logic and backend services.
+- `tgcloud/schema.js`: database schema.
 
-Only JavaScript modules inside \`tgcloud/\` are deployed. The Match-3 engine therefore lives in \`tgcloud/lib/match3.js\`; frontend TypeScript imports that same module through a thin typed re-export. This avoids maintaining two independent implementations of game rules.
+Only JavaScript modules inside `tgcloud/` are deployed. The Match-3 engine therefore lives in `tgcloud/lib/match3.js`; frontend TypeScript imports that same module through a thin typed re-export. This avoids maintaining two independent implementations of game rules.
 
 Code deployment and database migrations are separate operations. Schema changes must be reviewed and migrated deliberately; a code push must not be treated as a database migration.
 
@@ -38,15 +38,15 @@ React + TypeScript + Vite is used for local development and the Mini App collect
 
 ## Suggested code domains
 
-- \`garden\`: beds, seeds, planting, watering, harvest.
-- \`exploration\`: Match-3 locations, moves, resource drops.
-- \`workbench\`: ingredient processing and tea mixing.
-- \`recipes\`: discovered recipe collection.
-- \`orders\`: one active order, completion, cooldown.
-- \`shop\`: daily stock and direct tea sales.
-- \`progression\`: player levels, XP, unlocks, rewards.
-- \`platform\`: Telegram Widget and Mini App integration.
-- \`shared\`: domain types, validation, and contracts.
+- `garden`: beds, seeds, planting, watering, harvest.
+- `exploration`: Match-3 locations, moves, resource drops.
+- `workbench`: ingredient processing and tea mixing.
+- `recipes`: discovered recipe collection.
+- `orders`: one active order, completion, cooldown.
+- `shop`: daily stock and direct tea sales.
+- `progression`: player levels, XP, unlocks, rewards.
+- `platform`: Telegram Widget and Mini App integration.
+- `shared`: domain types, validation, and contracts.
 
 Keep content data-driven where practical: locations, ingredients, processing rules, recipes, shop stock pools, and rewards should be extendable without rewriting the core flow.
 
