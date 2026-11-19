@@ -25,10 +25,15 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Dependency security audit (diagnostic)
-        run: |
-          npm audit --json > /tmp/npm-audit.json || true
-          node -e "const a=require('/tmp/npm-audit.json'); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,isDirect:v.isDirect,range:v.range,via:v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range}),fixAvailable:v.fixAvailable})); console.log('Totals:', JSON.stringify(a.metadata?.vulnerabilities || {}))"
+      - name: Dependency security audit
+        run: npm audit --audit-level=moderate
+
+      - name: Upload generated lockfile (temporary)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ceremony-package-lock
+          path: package-lock.json
+          if-no-files-found: error
 
       - name: Typecheck
         run: npm run typecheck
