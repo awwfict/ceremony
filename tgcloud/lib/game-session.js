@@ -15,7 +15,7 @@ function validBoard(board) {
 function validSessionState(state) {
   return state && validBoard(state.board) &&
     validInteger(state.score) && state.score >= 0 &&
-    validInteger(state.moves) && state.moves >= 0 &&
+    validInteger(state.moves) && state.moves > 0 &&
     validInteger(state.version) && state.version >= 0 &&
     state.status === 'active';
 }
@@ -58,7 +58,7 @@ export async function registerWidgetSession({
       activeSession.status !== 'active' ||
       !validBoard(activeSession.board) ||
       !validInteger(activeSession.score) || activeSession.score < 0 ||
-      !validInteger(activeSession.moves) || activeSession.moves < 0 ||
+      !validInteger(activeSession.moves) || activeSession.moves <= 0 ||
       !validInteger(activeSession.version) || activeSession.version < 0 ||
       typeof activeSession.sessionKey !== 'string'
     ) {

@@ -24,7 +24,7 @@ export function parseWidgetAction(raw) {
 
 /** @param {{ chatId: number, messageId: number }} message */
 export function makeSessionKey({ chatId, messageId }) {
-  if (!Number.isSafeInteger(chatId) || !Number.isSafeInteger(messageId)) {
+  if (!Number.isSafeInteger(chatId) || chatId <= 0 || !Number.isSafeInteger(messageId) || messageId <= 0) {
     throw new TypeError('Invalid Telegram message identity');
   }
   return String(chatId) + ':' + String(messageId);

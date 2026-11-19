@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { processWidgetAction, parseWidgetAction } from '../../tgcloud/lib/widget-actions.js';
+import { processWidgetAction, parseWidgetAction, makeSessionKey } from '../../tgcloud/lib/widget-actions.js';
 import { BOARD_WIDTH } from '../../tgcloud/lib/match3.js';
 
 const board = Array.from({ length: 56 }, (_, i) => i % 6);
@@ -53,6 +53,12 @@ const action = () => ({
 });
 
 describe('widget action payload', () => {
+  it('requires positive Telegram chat and message identifiers', () => {
+    expect(makeSessionKey({ chatId: 100, messageId: 200 })).toBe('100:200');
+    expect(() => makeSessionKey({ chatId: 0, messageId: 200 })).toThrow(TypeError);
+    expect(() => makeSessionKey({ chatId: 100, messageId: 0 })).toThrow(TypeError);
+  });
+
   it('accepts only compact versioned horizontal-swap commands and sync', () => {
     expect(parseWidgetAction('swap:2:3:14')).toEqual({
       type: 'swap', from: 2, to: 3, version: 14,

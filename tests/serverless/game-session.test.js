@@ -160,5 +160,10 @@ describe('single active Match-3 Widget session', () => {
       activeSession: null,
       initialState: { board: [], score: 0, moves: 13, version: 0, status: 'active' },
     }, repository)).rejects.toThrow(TypeError);
+    await expect(registerWidgetSession({
+      telegramUserId: 123, chatId: 123, messageId: 20,
+      activeSession: null,
+      initialState: { board: board(), score: 0, moves: 0, version: 0, status: 'active' },
+    }, repository)).rejects.toThrow(TypeError);
   });
 });
