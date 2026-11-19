@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { processWidgetAction, parseWidgetAction, makeSessionKey } from '../../tgcloud/lib/widget-actions.js';
 import { BOARD_WIDTH } from '../../tgcloud/lib/match3.js';
 
