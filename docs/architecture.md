@@ -45,7 +45,7 @@ Code deployment and database migrations are separate operations. Schema changes 
 
 ## Frontend foundation
 
-React + TypeScript + Vite is used for local development and the Mini App collection surface. Telegram-specific integration belongs in small platform adapters, not inside domain logic. The Widget itself remains a standalone HTML document and must obey Telegram's sandbox and compressed-size limits. Its JavaScript must use only APIs supported by Telegram's documented Widget runtime profile.
+React + TypeScript + Vite is used for local development and the Mini App collection surface. The root `tgcloud.jsonc` points Telegram Serverless static hosting at the Vite `dist/` build and enables SPA fallback routing. The build output is deployed with the backend modules; the Mini App URL is assigned by Telegram after deployment. Telegram-specific integration belongs in small platform adapters, not inside domain logic. The Widget itself remains a standalone HTML document and must obey Telegram's sandbox and compressed-size limits. Its JavaScript must use only APIs supported by Telegram's documented Widget runtime profile.
 
 ## Suggested code domains
 
