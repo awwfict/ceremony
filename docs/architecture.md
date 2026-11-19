@@ -117,6 +117,8 @@ Follow the supplied visual references closely. Preserve reference layouts, propo
 
 ## Not decided yet
 
+- The starting seed catalog and how the 10 basic seeds are distributed.
+- The initial basic-tea recipe required by the first order.
 - Exact visual assets and screen layouts from the reference set.
 - Ingredient names, processing times, crop times, prices, XP curve, order cooldown.
 - Refrigerator unlock level.
