@@ -6,7 +6,7 @@ The game runs inside Telegram and uses two connected interfaces:
 - **Telegram Widget** in a bot message — the primary game screen, including Match-3.
 - **Telegram Mini App** — a separate screen for the collection and recipe book.
 
-Both interfaces share one Telegram account and one game progression. A Widget and a Mini App are different technologies with different capabilities and constraints.
+Both interfaces share one Telegram account and one game progression. Authentication is automatic when the Mini App is opened inside Telegram: Telegram verifies its launch data before the backend endpoint runs. There is no separate Ceremony password or login form. A Widget and a Mini App are different technologies with different capabilities and constraints.
 
 ---
 
@@ -275,4 +275,4 @@ npm run dev
 
 This starts a local development preview, not the complete game in Telegram. The Match-3 Widget remains a separate prototype; sending the Widget from the bot, creating a game session, and connecting to a real Telegram client are still separate integration steps.
 
-The current server-side foundation includes a shared Match-3 engine, a session persistence schema, Widget delivery on `/start` or `/play`, and a `widget_query` handler. It has not yet been deployed to Telegram Serverless. Before the first live run, the database migration must be applied, handlers must be deployed, and the game must be tested in a real Telegram iOS client.
+The current server-side foundation includes a shared Match-3 engine, canonical Telegram player profiles, an authenticated Mini App profile endpoint, a session persistence schema, Widget delivery on `/start` or `/play`, and a `widget_query` handler. It has not yet been deployed to Telegram Serverless. Before the first live run, the database migration must be applied, handlers must be deployed, and the game must be tested in a real Telegram iOS client.
