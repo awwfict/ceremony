@@ -16,10 +16,15 @@ function validateGarden(garden) {
     bedIds.add(bed.id);
     if (bed.crop !== null && bed.crop !== undefined) {
       if (!bed.crop || !validId(bed.crop.cropId) || !validTimestamp(bed.crop.plantedAt)) return false;
-      if (bed.crop.wateredAt !== null && bed.crop.wateredAt !== undefined &&
-          !validTimestamp(bed.crop.wateredAt)) return false;
-      if (bed.crop.readyAt !== null && bed.crop.readyAt !== undefined &&
-          !validTimestamp(bed.crop.readyAt)) return false;
+      const hasWateredAt = bed.crop.wateredAt !== null && bed.crop.wateredAt !== undefined;
+      const hasReadyAt = bed.crop.readyAt !== null && bed.crop.readyAt !== undefined;
+      if (hasWateredAt !== hasReadyAt) return false;
+      if (hasWateredAt && (
+        !validTimestamp(bed.crop.wateredAt) ||
+        !validTimestamp(bed.crop.readyAt) ||
+        bed.crop.wateredAt < bed.crop.plantedAt ||
+        bed.crop.readyAt < bed.crop.wateredAt
+      )) return false;
     }
   }
   for (const [cropId, count] of Object.entries(garden.seeds)) {
