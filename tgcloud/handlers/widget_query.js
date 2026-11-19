@@ -1,7 +1,7 @@
 import { api, db } from 'sdk';
-import { and, eq } from 'sdk/db';
+import { and, eq, isNull, lt, or } from 'sdk/db';
 import { gameSessions } from '../schema.js';
-import { makeSessionKey, processWidgetAction } from '../lib/widget-actions.js';
+import { makeSessionKey, processWidgetAction, SESSION_LOCK_TTL_MS } from '../lib/widget-actions.js';
 import { validateWidgetQuery } from '../lib/widget-query-validation.js';
 
 function widgetState(session) {
@@ -54,6 +54,7 @@ export default async function (query) {
       chatId: identity.chatId,
       messageId: identity.messageId,
       data: query.data,
+      queryId: query.id,
     }, {
       getSession: (key) => db.select()
         .from(gameSessions)
@@ -78,7 +79,34 @@ export default async function (query) {
         }
       },
 
-      compareAndSwapSession: async (key, expectedVersion, next) => {
+      acquireSessionLock: async (key, expectedVersion, token) => {
+        const now = new Date();
+        const lock = await db.update(gameSessions)
+          .set({
+            lockToken: token,
+            lockUntil: new Date(Date.now() + SESSION_LOCK_TTL_MS),
+          })
+          .where(and(
+            eq(gameSessions.sessionKey, key),
+            eq(gameSessions.telegramUserId, query.from.id),
+            eq(gameSessions.version, expectedVersion),
+            or(isNull(gameSessions.lockToken), lt(gameSessions.lockUntil, now)),
+          ))
+          .run();
+        return lock.rowsAffected === 1;
+      },
+
+      releaseSessionLock: async (key, token) => {
+        await db.update(gameSessions)
+          .set({ lockToken: null, lockUntil: null })
+          .where(and(
+            eq(gameSessions.sessionKey, key),
+            eq(gameSessions.lockToken, token),
+          ))
+          .run();
+      },
+
+      compareAndSwapSession: async (key, expectedVersion, token, next) => {
         const write = await db.update(gameSessions)
           .set({
             board: next.board,
@@ -87,11 +115,14 @@ export default async function (query) {
             version: next.version,
             status: next.status,
             updatedAt: new Date(),
+            lockToken: null,
+            lockUntil: null,
           })
           .where(and(
             eq(gameSessions.sessionKey, key),
             eq(gameSessions.telegramUserId, query.from.id),
             eq(gameSessions.version, expectedVersion),
+            eq(gameSessions.lockToken, token),
           ))
           .run();
         return write.rowsAffected === 1;

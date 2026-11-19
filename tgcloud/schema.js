@@ -16,6 +16,8 @@ export const gameSessions = table('game_sessions', {
   version: integer('version').notNull().default(0),
   status: text('status').notNull().default('active'),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+  lockToken: text('lock_token'),
+  lockUntil: integer('lock_until', { mode: 'timestamp' }),
 }, (t) => ({
   ownerIdx: index('game_sessions_owner_idx').on(t.telegramUserId),
   messageIdx: index('game_sessions_message_idx').on(t.chatId, t.messageId),

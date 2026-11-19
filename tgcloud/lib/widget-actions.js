@@ -1,12 +1,12 @@
 import { applySwap } from './match3.js';
 
 const SWAP_PATTERN = /^swap:(\d{1,2}):(\d{1,2}):(\d{1,10})$/;
+export const SESSION_LOCK_TTL_MS = 30_000;
 
 /**
- * Widget requests are deliberately tiny (Telegram allows at most 64 bytes).
- * The client sends intent plus the version it rendered, never a score or board.
+ * The client sends only a compact action and its rendered version, never a score or board.
  * @param {unknown} raw
- * @returns {{ type: 'swap', from: number, to: number, version: number } | null}
+ * @returns {{ type: 'sync' } | { type: 'swap', from: number, to: number, version: number } | null}
  */
 export function parseWidgetAction(raw) {
   if (typeof raw !== 'string' || raw.length > 64) return null;
@@ -27,7 +27,7 @@ export function makeSessionKey({ chatId, messageId }) {
   if (!Number.isSafeInteger(chatId) || !Number.isSafeInteger(messageId)) {
     throw new TypeError('Invalid Telegram message identity');
   }
-  return `${chatId}:${messageId}`;
+  return String(chatId) + ':' + String(messageId);
 }
 
 async function publishBestEffort(repository, session) {
@@ -36,25 +36,23 @@ async function publishBestEffort(repository, session) {
     await repository.publishSession(session);
     return true;
   } catch {
-    // The authoritative database state is already committed (or was read as
-    // current). The query response still returns it to this Widget instance.
-    // A sync request on widget open or a stale-version request can reconcile the persistent Widget data.
     return false;
   }
 }
 
 /**
- * Resolve a requested move against a persisted session.
+ * Resolve a Widget action using a short-lived per-session lease.
  *
- * The repository must implement compareAndSwapSession as one conditional
- * database UPDATE using the expected version. Only one concurrent request for
- * a given version can commit. The database is authoritative; Widget display
- * data is a recoverable projection of that state.
+ * Telegram requires the Widget projection to be edited before a move is committed.
+ * The lease serializes requests while the edit and conditional database write run.
+ * A failed edit never consumes a move; compare-and-swap prevents duplicate commits.
  *
- * @param {{ userId: number, chatId: number, messageId: number, data: unknown }} input
+ * @param {{ userId: number, chatId: number, messageId: number, queryId: string, data: unknown }} input
  * @param {{
  *   getSession: (key: string) => Promise<any>,
- *   compareAndSwapSession: (key: string, expectedVersion: number, next: any) => Promise<boolean>,
+ *   acquireSessionLock: (key: string, expectedVersion: number, token: string) => Promise<boolean>,
+ *   releaseSessionLock: (key: string, token: string) => Promise<void>,
+ *   compareAndSwapSession: (key: string, expectedVersion: number, token: string, next: any) => Promise<boolean>,
  *   publishSession?: (next: any) => Promise<void>
  * }} repository
  * @returns {Promise<{ ok: boolean, code: string, session?: any, syncPending?: boolean }>}
@@ -63,6 +61,10 @@ export async function processWidgetAction(input, repository) {
   const action = parseWidgetAction(input.data);
   if (!action) return { ok: false, code: 'INVALID_ACTION' };
 
+  if (typeof input.queryId !== 'string' || input.queryId.length === 0 || input.queryId.length > 128) {
+    return { ok: false, code: 'INVALID_QUERY' };
+  }
+
   const key = makeSessionKey({ chatId: input.chatId, messageId: input.messageId });
   const session = await repository.getSession(key);
   if (!session) return { ok: false, code: 'SESSION_NOT_FOUND' };
@@ -70,56 +72,100 @@ export async function processWidgetAction(input, repository) {
   if (session.chatId !== input.chatId || session.messageId !== input.messageId) {
     return { ok: false, code: 'SESSION_MISMATCH' };
   }
-  if (action.type === 'sync') {
-    const published = await publishBestEffort(repository, session);
-    return { ok: true, code: 'SYNCED', session, syncPending: !published };
-  }
-  if (session.status !== 'active') return { ok: false, code: 'RUN_FINISHED', session };
-  if (action.version !== session.version) {
-    const published = await publishBestEffort(repository, session);
-    return { ok: false, code: 'STALE_STATE', session, syncPending: !published };
-  }
 
-  const result = applySwap(
-    session.board,
-    { from: action.from, to: action.to },
-    session.score,
-    session.moves,
-  );
-  if (!result.ok) return { ok: false, code: result.reason.toUpperCase(), session };
-
-  const nextSession = {
-    ...session,
-    board: result.board,
-    score: result.score,
-    moves: result.moves,
-    version: session.version + 1,
-    status: result.moves <= 0 ? 'finished' : 'active',
-  };
-
-  // Commit first. Telegram Widget data is a display projection, not the source
-  // of truth. This intentionally differs from Telegram's suggested edit-then-commit
-  // sequence: the conditional DB write prevents duplicate moves, the query answer
-  // returns the committed state immediately, and an open-time sync repairs chat_data
-  // if Telegram rejects the projection update.
-  const committed = await repository.compareAndSwapSession(key, session.version, nextSession);
-  if (!committed) {
+  const token = input.queryId;
+  const locked = await repository.acquireSessionLock(key, session.version, token);
+  if (!locked) {
     const latest = await repository.getSession(key);
     const current = latest ?? session;
-    const published = await publishBestEffort(repository, current);
     return {
       ok: false,
-      code: 'STALE_STATE',
+      code: current.version !== session.version ? 'STALE_STATE' : 'BUSY',
       session: current,
-      syncPending: !published,
     };
   }
 
-  const published = await publishBestEffort(repository, nextSession);
-  return {
-    ok: true,
-    code: 'OK',
-    session: nextSession,
-    syncPending: !published,
-  };
+  try {
+    if (action.type === 'sync') {
+      const published = await publishBestEffort(repository, session);
+      return {
+        ok: published,
+        code: published ? 'SYNCED' : 'SYNC_FAILED',
+        session,
+        syncPending: !published,
+      };
+    }
+
+    if (session.status !== 'active') {
+      return { ok: false, code: 'RUN_FINISHED', session };
+    }
+
+    if (action.version !== session.version) {
+      const published = await publishBestEffort(repository, session);
+      return {
+        ok: false,
+        code: 'STALE_STATE',
+        session,
+        syncPending: !published,
+      };
+    }
+
+    const result = applySwap(
+      session.board,
+      { from: action.from, to: action.to },
+      session.score,
+      session.moves,
+    );
+    if (!result.ok) return { ok: false, code: result.reason.toUpperCase(), session };
+
+    const nextSession = {
+      ...session,
+      board: result.board,
+      score: result.score,
+      moves: result.moves,
+      version: session.version + 1,
+      status: result.moves <= 0 ? 'finished' : 'active',
+    };
+
+    // Telegram's documented order is edit first, then commit. If the API call
+    // fails ambiguously, try to restore the previous projection before returning.
+    const published = await publishBestEffort(repository, nextSession);
+    if (!published) {
+      await publishBestEffort(repository, session);
+      return { ok: false, code: 'SYNC_FAILED', session, syncPending: true };
+    }
+
+    let committed;
+    try {
+      committed = await repository.compareAndSwapSession(
+        key,
+        session.version,
+        token,
+        nextSession,
+      );
+    } catch (error) {
+      await publishBestEffort(repository, session);
+      throw error;
+    }
+
+    if (!committed) {
+      const latest = await repository.getSession(key);
+      const current = latest ?? session;
+      const repaired = await publishBestEffort(repository, current);
+      return {
+        ok: false,
+        code: 'STALE_STATE',
+        session: current,
+        syncPending: !repaired,
+      };
+    }
+
+    return { ok: true, code: 'OK', session: nextSession };
+  } finally {
+    try {
+      await repository.releaseSessionLock(key, token);
+    } catch {
+      // The lock has a short TTL, so an interrupted release cannot block the session forever.
+    }
+  }
 }

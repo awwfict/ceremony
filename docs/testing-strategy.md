@@ -27,11 +27,13 @@ The shared Widget action service is tested with an in-memory repository implemen
 - missing sessions and stale board versions are rejected;
 - duplicate/replayed requests cannot consume a second move;
 - a successful move increments the persisted session version and updates board, moves, and score;
-- concurrent actions for the same version result in only one committed move;
-- opening a Widget requests the latest authoritative state and republishes it to Telegram;
-- Telegram display-sync failures do not undo a committed move; the query answer carries the authoritative state and a later open-time sync can repair the stored Widget data.
+- a short-lived per-session lease serializes concurrent actions;
+- a move is committed only after Telegram accepts the Widget data edit;
+- a failed Widget edit does not consume a move and triggers a best-effort restore of the previous state;
+- a database commit failure triggers a best-effort restore of the previous Widget state;
+- opening a Widget requests the latest authoritative state and republishes it to Telegram.
 
-The database is deliberately committed before the Widget display projection. This differs from Telegram's suggested edit-then-commit sequence, but protects against duplicate moves with a conditional database write. The Widget query answer carries the committed state immediately; open-time sync repairs persistent display data if the Bot API edit failed.
+The backend follows Telegram's documented edit-then-commit sequence. A short-lived database lease prevents two requests for the same session from racing through the Widget edit, and a conditional update checks both the expected version and the lease token before committing. The lease expires automatically if a handler is interrupted.
 
 The Telegram SDK handler still needs runtime-level tests through \`npx tgcloud run\` and a test bot. Do not treat the action-service tests as a substitute for those checks.
 
