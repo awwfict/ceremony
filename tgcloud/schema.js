@@ -32,7 +32,7 @@ export const gameSessions = table('game_sessions', {
   ownerIdx: index('game_sessions_owner_idx').on(t.telegramUserId),
   messageIdx: index('game_sessions_message_idx').on(t.chatId, t.messageId),
   activePlayerUnique: uniqueIndex('game_sessions_one_active_per_player_uq')
-    .on(t.telegramUserId).where(sql`${t.status} = 'active'`),
+    .on(t.telegramUserId).where(sql`status = 'active'`),
 }));
 
 
