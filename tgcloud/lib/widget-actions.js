@@ -38,7 +38,7 @@ async function publishBestEffort(repository, session) {
   } catch {
     // The authoritative database state is already committed (or was read as
     // current). The query response still returns it to this Widget instance.
-    // A later stale-version request can reconcile the persistent Widget data.
+    // A sync request on widget open or a stale-version request can reconcile the persistent Widget data.
     return false;
   }
 }

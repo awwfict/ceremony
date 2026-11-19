@@ -56,6 +56,12 @@ describe('authoritative widget action processing', () => {
     expect(published).toEqual([repo.current()]);
   });
 
+  it('does not let another Telegram user request a session sync', async () => {
+    const repo = repositoryFor(session());
+    const result = await processWidgetAction({ ...action(), userId: 8, data: 'sync' }, repo);
+    expect(result).toMatchObject({ ok: false, code: 'NOT_YOUR_SESSION' });
+  });
+
   it('commits one valid move and increments the session version', async () => {
     const repo = repositoryFor(session());
     const result = await processWidgetAction(action(), repo);

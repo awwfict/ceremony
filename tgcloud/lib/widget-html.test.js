@@ -15,5 +15,8 @@ describe('Telegram Widget document', () => {
     expect(WIDGET_HTML).toContain('chatDataChanged');
     expect(WIDGET_HTML).not.toContain('function settle()');
     expect(WIDGET_HTML).not.toContain('function fresh()');
+    expect(WIDGET_HTML).not.toContain('.closest(');
+    expect(WIDGET_HTML).not.toContain('querySelectorAll(');
+    expect(WIDGET_HTML).not.toContain('Georgia');
   });
 });
