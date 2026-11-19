@@ -1,3 +1,4 @@
+import { BOARD_HEIGHT, BOARD_WIDTH, TILE_TYPES } from './match3.js';
 import { makeSessionKey } from './widget-actions.js';
 
 const validInteger = (value) => Number.isSafeInteger(value);
@@ -8,8 +9,8 @@ function invalid(code) {
 }
 
 function validBoard(board) {
-  return Array.isArray(board) && board.length === 56 &&
-    board.every((value) => Number.isSafeInteger(value) && value >= 0);
+  return Array.isArray(board) && board.length === BOARD_WIDTH * BOARD_HEIGHT &&
+    board.every((value) => Number.isSafeInteger(value) && value >= 0 && value < TILE_TYPES);
 }
 
 function validSessionState(state) {

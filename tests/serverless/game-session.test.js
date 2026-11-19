@@ -157,6 +157,18 @@ describe('single active Match-3 Widget session', () => {
     expect(repository.current().messageId).toBe(20);
   });
 
+  it('rejects board tiles outside the current location pool', async () => {
+    const repository = memoryRepository();
+    const invalidBoard = board();
+    invalidBoard[0] = 999;
+    const result = await registerWidgetSession({
+      telegramUserId: 123, chatId: 123, messageId: 20,
+      activeSession: null,
+      initialState: { board: invalidBoard, score: 0, moves: 13, version: 0, status: 'active' },
+    }, repository);
+    expect(result).toThrow;
+  });
+
   it('rejects invalid initial state and player identity', async () => {
     const repository = memoryRepository();
     await expect(registerWidgetSession({
