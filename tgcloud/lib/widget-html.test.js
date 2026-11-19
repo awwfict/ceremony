@@ -1,0 +1,18 @@
+import { describe, expect, it } from 'vitest';
+import { deflateSync } from 'node:zlib';
+import { WIDGET_HTML } from './widget-html.js';
+
+describe('Telegram Widget document', () => {
+  it('stays within Telegram document and compressed-size limits', () => {
+    const html = Buffer.from(WIDGET_HTML, 'utf8');
+    expect(html.byteLength).toBeLessThanOrEqual(32768);
+    expect(deflateSync(html, { level: 9 }).byteLength).toBeLessThan(3800);
+  });
+
+  it('uses Telegram requests rather than client-side score updates', () => {
+    expect(WIDGET_HTML).toContain('TelegramWidget.request');
+    expect(WIDGET_HTML).toContain('chatDataChanged');
+    expect(WIDGET_HTML).not.toContain('function settle()');
+    expect(WIDGET_HTML).not.toContain('function fresh()');
+  });
+});
