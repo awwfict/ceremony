@@ -1,4 +1,4 @@
-import { table, integer, text, json, index } from 'sdk/db';
+import { table, integer, text, json, index, uniqueIndex } from 'sdk/db';
 
 /**
  * One authoritative match-3 run per Telegram Widget message.
@@ -31,4 +31,23 @@ export const gameSessions = table('game_sessions', {
 }, (t) => ({
   ownerIdx: index('game_sessions_owner_idx').on(t.telegramUserId),
   messageIdx: index('game_sessions_message_idx').on(t.chatId, t.messageId),
+}));
+
+
+/**
+ * A recipe is unique per player by its canonical recipe key.
+ * Processing route and ingredient quality are not part of that key.
+ */
+export const discoveredRecipes = table('discovered_recipes', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  telegramUserId: integer('telegram_user_id').notNull(),
+  recipeKey: text('recipe_key').notNull(),
+  baseIngredientId: text('base_ingredient_id').notNull(),
+  additionalIngredientIds: json('additional_ingredient_ids').notNull(),
+  teaType: text('tea_type').notNull(),
+  discoveredAt: integer('discovered_at', { mode: 'timestamp' }).notNull(),
+}, (t) => ({
+  playerRecipeUnique: uniqueIndex('discovered_recipes_player_recipe_uq')
+    .on(t.telegramUserId, t.recipeKey),
+  playerIdx: index('discovered_recipes_player_idx').on(t.telegramUserId),
 }));
