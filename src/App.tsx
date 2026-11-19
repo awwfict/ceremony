@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { authenticateWithTelegram, type TelegramPlayerProfile } from './platform/telegram-auth.js';
 
 type Area = 'Garden' | 'Workshop' | 'Explore' | 'Collection' | 'Shop';
 type BedStage = 'empty' | 'planted' | 'watered' | 'grown';
@@ -53,6 +54,22 @@ function Signpost({ name, japanese, note, direction, onClick }: {
 
 export default function App() {
   const [area, setArea] = useState<Area>('Garden');
+  const [telegramProfile, setTelegramProfile] = useState<TelegramPlayerProfile | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    authenticateWithTelegram()
+      .then((profile) => {
+        if (active) setTelegramProfile(profile);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setAuthError(error instanceof Error ? error.message : 'Telegram authentication failed');
+        }
+      });
+    return () => { active = false; };
+  }, []);
   const [stage, setStage] = useState<BedStage>('empty');
   const [seeds, setSeeds] = useState(10);
   const [harvest, setHarvest] = useState(0);
@@ -94,7 +111,12 @@ export default function App() {
       <header className="game-topbar">
         <button className="brand" type="button" onClick={() => setArea('Garden')} aria-label="Return to garden">
           <span className="brand-mark">茶</span>
-          <span><b>CEREMONY</b><small>TEA GARDEN</small></span>
+          <span>
+            <b>CEREMONY</b>
+            <small>TEA GARDEN</small>
+            {telegramProfile && <small className="account-label">SIGNED IN · {telegramProfile.firstName}</small>}
+            {authError && <small className="account-label">TELEGRAM SIGN-IN REQUIRED</small>}
+          </span>
         </button>
         <div className="top-actions">
           <div className="seed-count" aria-label={`${seeds} seeds remaining`}>
@@ -116,7 +138,7 @@ export default function App() {
           <GardenScene stage={stage} />
           <section className="garden-status">
             <div><span className="status-dot" /><span>YOUR GARDEN</span></div>
-            <p>{message}</p>
+            <p>{authError ? 'Please reopen Ceremony from its Telegram bot to verify your account.' : message}</p>
           </section>
           <section className="bed-controls" aria-live="polite">
             <div className="bed-progress">
