@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check:serverless": "node --check tgcloud/schema.js && node --check tgcloud/handlers/message.js && node --check tgcloud/handlers/widget_query.js && node --check tgcloud/lib/match3.js && node --check tgcloud/lib/widget-actions.js && node --check tgcloud/lib/widget-html.js"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",
