@@ -2,47 +2,49 @@
 
 ## Product surfaces
 
-- **Telegram Widget** is the primary game surface. The match-3 board is embedded directly in a bot message and runs in Telegram's Widget sandbox.
+- **Telegram Widget** is the primary game surface. The Match-3 board is embedded directly in a bot message and runs in Telegram's Widget sandbox.
 - **Telegram Mini App** is reserved for the recipe book / collection.
 - The bot's Telegram Serverless project is the backend and persistent data store for the first version. A separate VPS or external database is not required for the initial release.
 
-The Widget and Mini App are different Telegram products and must not be treated as interchangeable. The Widget is a self-contained HTML document with strict size and runtime limits. It cannot make network requests or load external assets. It sends compact player actions to the bot using `TelegramWidget.request()`.
+The Widget and Mini App are different Telegram products and must not be treated as interchangeable. The Widget is a self-contained HTML document with strict size and runtime limits. It cannot make network requests or load external assets. It sends compact player actions to the bot using \`TelegramWidget.request()\`.
 
 ## Trust and state boundaries
 
 The backend is authoritative for all game state and rewards: board state, remaining moves, score, inventory, coins, XP, orders, unlocks, and discovered recipes. The client sends only an action (for example, a horizontal swap); it never submits a score or reward to be trusted.
 
-Telegram authenticates the sender of a `widget_query`. The handler must validate the action against the current persisted game session and associate the session with the authenticated Telegram user and the correct chat/message context. Malformed, stale, unsupported, and replayed actions must not award anything.
+Telegram authenticates the sender of a \`widget_query\`. The handler must validate the action against the current persisted game session and associate the session with the authenticated Telegram user and the correct chat/message context. Malformed, stale, unsupported, and replayed actions must not award anything.
 
-Every Widget query must be answered through `answerWidgetQuery` within 15 seconds, including rejected actions. The answer is returned to that Widget only. Persistent Widget display state is updated separately through the relevant Widget data method when that integration is added.
+Every Widget query must be answered through \`answerWidgetQuery\` within 15 seconds, including rejected actions. The answer is returned to that Widget only. Persistent Widget display state is synchronized separately through \`editMessageWidgetData\`.
+
+The database is authoritative. A valid move is committed with a conditional version check before the Widget's display state is updated. The query answer immediately returns the committed state to the active Widget. If Telegram cannot update the stored \`chat_data\`, the next open-time \`sync\` request reconciles the display with the database. An unchanged \`editMessageWidgetData\` result is treated as success, as required by Telegram's API guidance.
 
 ## Serverless backend
 
-Telegram Serverless provides the bot runtime, Bot API SDK, and SQLite-backed persistent database. Deployed backend modules live under `tgcloud/`:
+Telegram Serverless provides the bot runtime, Bot API SDK, and SQLite-backed persistent database. Deployed backend modules live under \`tgcloud/\`:
 
-- `tgcloud/handlers/`: flat update-handler directory, including `widget_query.js`.
-- `tgcloud/lib/`: shared domain logic and backend services.
-- `tgcloud/schema.js`: database schema.
+- \`tgcloud/handlers/\`: flat update-handler directory, including \`message.js\` and \`widget_query.js\`.
+- \`tgcloud/lib/\`: shared domain logic and backend services.
+- \`tgcloud/schema.js\`: database schema.
 
-Only JavaScript modules inside `tgcloud/` are deployed. The match-3 engine therefore lives in `tgcloud/lib/match3.js`; frontend TypeScript imports that same module through a thin typed re-export. This avoids maintaining two independent implementations of game rules.
+Only JavaScript modules inside \`tgcloud/\` are deployed. The Match-3 engine therefore lives in \`tgcloud/lib/match3.js\`; frontend TypeScript imports that same module through a thin typed re-export. This avoids maintaining two independent implementations of game rules.
 
 Code deployment and database migrations are separate operations. Schema changes must be reviewed and migrated deliberately; a code push must not be treated as a database migration.
 
 ## Frontend foundation
 
-React + TypeScript + Vite is used for local development and the Mini App collection surface. Telegram-specific integration belongs in small platform adapters, not inside domain logic. The Widget itself remains a standalone HTML document and must obey Telegram's sandbox and compressed-size limits.
+React + TypeScript + Vite is used for local development and the Mini App collection surface. Telegram-specific integration belongs in small platform adapters, not inside domain logic. The Widget itself remains a standalone HTML document and must obey Telegram's sandbox and compressed-size limits. Its JavaScript must use only APIs supported by Telegram's documented Widget runtime profile.
 
 ## Suggested code domains
 
-- `garden`: beds, seeds, planting, watering, harvest.
-- `exploration`: match-3 locations, moves, resource drops.
-- `workbench`: ingredient processing and tea mixing.
-- `recipes`: discovered recipe collection.
-- `orders`: one active order, completion, cooldown.
-- `shop`: daily stock and direct tea sales.
-- `progression`: player levels, XP, unlocks, rewards.
-- `platform`: Telegram Widget and Mini App integration.
-- `shared`: domain types, validation, and contracts.
+- \`garden\`: beds, seeds, planting, watering, harvest.
+- \`exploration\`: Match-3 locations, moves, resource drops.
+- \`workbench\`: ingredient processing and tea mixing.
+- \`recipes\`: discovered recipe collection.
+- \`orders\`: one active order, completion, cooldown.
+- \`shop\`: daily stock and direct tea sales.
+- \`progression\`: player levels, XP, unlocks, rewards.
+- \`platform\`: Telegram Widget and Mini App integration.
+- \`shared\`: domain types, validation, and contracts.
 
 Keep content data-driven where practical: locations, ingredients, processing rules, recipes, shop stock pools, and rewards should be extendable without rewriting the core flow.
 
@@ -56,7 +58,7 @@ Keep content data-driven where practical: locations, ingredients, processing rul
 
 ### Core loop
 
-Grow tea bases and other garden crops; gather additional ingredients in match-3 locations; process ingredients at the appropriate stations; freely mix a tea base with additional ingredients and choose hot or cold; automatically save newly discovered recipes; fulfill orders or sell finished teas directly.
+Grow tea bases and other garden crops; gather additional ingredients in Match-3 locations; process ingredients at the appropriate stations; freely mix a tea base with additional ingredients and choose hot or cold; automatically save newly discovered recipes; fulfil orders or sell finished teas directly.
 
 ### Garden
 
@@ -75,7 +77,7 @@ Grow tea bases and other garden crops; gather additional ingredients in match-3 
 
 - Shared basket inventory for raw ingredients, processed ingredients, and finished teas.
 - Starting stations: basket, washing, drying/fermentation.
-- Cutting unlocks with fruit/plantation progression.
+- Cutting unlocks with fruit/Plantation progression.
 - Refrigerator unlock point is not decided yet.
 - Processing and mixing are separate stages.
 
@@ -92,7 +94,7 @@ Grow tea bases and other garden crops; gather additional ingredients in match-3 
 - Three random items each day; categories are randomly selected.
 - Possible stock includes seeds, cup skins, furniture, and decorations.
 - Orders and tea sales earn coins. Coins buy garden beds, seeds, and cosmetics/decor.
-- Coins do not directly buy match-3 ingredients.
+- Coins do not directly buy Match-3 ingredients.
 
 ## Visual direction
 
@@ -103,4 +105,4 @@ Follow the supplied visual references closely. Preserve reference layouts, propo
 - Exact visual assets and screen layouts from the reference set.
 - Ingredient names, processing times, crop times, prices, XP curve, order cooldown.
 - Refrigerator unlock level.
-- Backend schema details beyond the first persisted match-3 session.
+- Backend schema details beyond the first persisted Match-3 session.

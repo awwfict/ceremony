@@ -1,277 +1,277 @@
-# Ceremony — игровое ТЗ
+# Ceremony — Game Design Specification
 
-**Ceremony** — уютная игра про выращивание ингредиентов, сбор ресурсов, обработку и создание чая, открытие рецептов и развитие собственного чайного сада.
+**Ceremony** is a cozy game about growing ingredients, gathering resources, processing and blending tea, discovering recipes, and developing a personal tea garden.
 
-Игра работает внутри Telegram и состоит из двух связанных интерфейсов:
-- Telegram Widget в сообщении бота — основной игровой экран, включая Match-3;
-- Telegram Mini App — отдельный экран коллекции и книги рецептов.
+The game runs inside Telegram and uses two connected interfaces:
+- **Telegram Widget** in a bot message — the primary game screen, including Match-3.
+- **Telegram Mini App** — a separate screen for the collection and recipe book.
 
-У обоих интерфейсов один Telegram-аккаунт и единый игровой прогресс. Widget и Mini App — разные технологии с разными ограничениями.
+Both interfaces share one Telegram account and one game progression. A Widget and a Mini App are different technologies with different capabilities and constraints.
 
 ---
 
-## 1. Основной игровой цикл
+## 1. Core gameplay loop
 
-1. Выращивать чайную основу и другие культуры в саду.
-2. Получать дополнительные ингредиенты в Match-3.
-3. Обрабатывать ингредиенты на подходящих станциях.
-4. Самостоятельно смешивать ингредиенты и выбирать тип чая — горячий или холодный.
-5. Открывать новые рецепты. Изученные рецепты автоматически сохраняются в коллекции.
-6. Выполнять заказы или продавать готовый чай напрямую.
-7. Получать монеты и опыт, открывать новые культуры, локации и предметы.
+1. Grow tea bases and other crops in the garden.
+2. Gather additional ingredients through Match-3.
+3. Process ingredients at the appropriate stations.
+4. Freely combine ingredients and choose whether the tea is hot or cold.
+5. Discover new recipes. Discovered recipes are saved automatically to the collection.
+6. Fulfil orders or sell finished tea directly.
+7. Earn coins and XP to unlock new crops, locations, and items.
 
-Игрок не ограничен только заказами: готовый чай можно создавать и продавать самостоятельно.
+The player is not limited to fulfilling orders: tea can also be created and sold independently.
 
-## 2. Сад
+## 2. Garden
 
-Сад доступен с самого начала игры.
+The garden is available from the beginning of the game.
 
-- В начале у игрока одна грядка и 10 базовых семян.
-- На одной грядке выращивается одна культура.
-- Дополнительные грядки можно покупать за монеты.
-- Игрок может сажать любые культуры, которые уже доступны ему по прогрессу.
-- Новые культуры постепенно открываются по мере развития.
-- Семена могут появляться в ежедневном магазине.
+- The player starts with one garden bed and 10 basic seeds.
+- Each bed can grow one crop at a time.
+- Additional beds can be purchased with coins.
+- The player can plant any crop already unlocked through progression.
+- New crops become available gradually as the player progresses.
+- Seeds may appear in the daily shop.
 
-**Цикл выращивания:** посадить семя → один раз полить → подождать → собрать урожай.
+**Growing cycle:** plant a seed → water once → wait → harvest.
 
-Повторно поливать растение во время роста не нужно. Время выращивания должно быть относительно небольшим.
+A growing plant does not need to be watered again. Growing times should be relatively short.
 
-Собранные растения используются как ингредиенты. Продавать урожай напрямую нельзя.
+Harvested crops are used as ingredients. Crops cannot be sold directly.
 
-До открытия Match-3 игроку доступны только базовые ингредиенты и простые рецепты.
+Before Match-3 is unlocked, the player has access only to basic ingredients and simple recipes.
 
-## 3. Исследование локаций и Match-3
+## 3. Exploration and Match-3
 
-Match-3 — основной способ получать дополнительные ингредиенты. Ресурсы и визуальная тема зависят от локации.
+Match-3 is the main way to obtain additional ingredients. Each location has its own visual theme and resource pool.
 
-### Локации и открытие
+### Locations and unlock conditions
 
-| Локация | Что можно получать | Условие открытия |
+| Location | Resources | Unlock condition |
 |---|---|---|
-| Meadow | Цветы и травы | После первого выполненного заказа |
-| Forest | Ягоды и лесные растения | 10-й уровень |
-| Plantation | Фрукты и цитрусовые | 20-й уровень |
+| Meadow | Flowers and herbs | After the first completed order |
+| Forest | Berries and forest plants | Level 10 |
+| Plantation | Fruits and citrus | Level 20 |
 
-Сад является отдельной системой и не считается локацией Match-3.
+The garden is a separate system and is not considered a Match-3 location.
 
-### Правила режима
+### Mode rules
 
-- Игрок играет, пока у него остаются ходы.
-- Когда ходы заканчиваются, текущий заход завершается.
-- После этого можно начать новый заход.
-- У каждой локации собственная тема и набор ресурсов.
-- В Plantation набор доступных фруктов меняется ежедневно.
+- The player can continue playing while moves remain.
+- When all moves are used, the current run ends.
+- The player can then start a new run.
+- Each location has its own theme and resource pool.
+- In Plantation, the available fruit set changes daily.
 
-## 4. Мастерская и обработка ингредиентов
+## 4. Workshop and ingredient processing
 
-Мастерская — свободное пространство для работы с ингредиентами, а не список готовых рецептов.
+The workshop is an open workspace for working with ingredients, not a list of predefined recipes.
 
-Игрок сам выбирает ингредиенты и выполняет подходящие для них этапы обработки. После обработки ингредиенты нужно отдельно смешать, чтобы получить чай.
+The player chooses ingredients and performs the processing steps appropriate for them. After processing, the ingredients must be mixed separately to create tea.
 
-### Инвентарь
+### Inventory
 
-Используется одна общая корзина. В ней хранятся:
-- необработанные ингредиенты;
-- обработанные ингредиенты;
-- готовый чай.
+One shared basket is used for:
+- raw ingredients;
+- processed ingredients;
+- finished tea.
 
-Отдельного хранилища для готовых продуктов нет.
+There is no separate storage for finished products.
 
-### Станции
+### Stations
 
-| Станция | Назначение | Доступность |
+| Station | Purpose | Availability |
 |---|---|---|
-| Basket | Общий инвентарь | С начала игры |
-| Washing | Мытьё ингредиентов | С начала игры |
-| Drying / Fermentation | Сушка и ферментация | С начала игры |
-| Cutting | Нарезка | Открывается вместе с фруктами / Plantation |
-| Refrigerator | Подготовка холодного чая | Открывается позднее; условие пока не определено |
+| Basket | Shared inventory | From the start |
+| Washing | Washing ingredients | From the start |
+| Drying / Fermentation | Drying and fermenting | From the start |
+| Cutting | Cutting ingredients | Unlocks with fruit / Plantation progression |
+| Refrigerator | Preparing cold tea | Unlocks later; condition not decided yet |
 
-Не каждый ингредиент проходит через все станции. Маршрут обработки зависит от самого ингредиента: например, фрукты моются и нарезаются, а чайные листья сушатся или ферментируются.
+Not every ingredient goes through every station. Its processing route depends on the ingredient itself: for example, fruit is washed and cut, while tea leaves are dried or fermented.
 
-### Смешивание чая
+### Mixing tea
 
-После обработки игрок:
-1. Выбирает чайную основу.
-2. Добавляет дополнительные ингредиенты.
-3. Выбирает тип чая — горячий или холодный.
-4. Получает результат смешивания.
+After processing, the player:
+1. Chooses a tea base.
+2. Adds additional ingredients.
+3. Chooses the tea type — hot or cold.
+4. Receives the resulting blend.
 
-Система смешивания свободная: игрок сам экспериментирует с сочетаниями. Не нужно заставлять его проходить длинную цепочку обязательных действий или выбирать рецепт из заранее открытого списка.
+Mixing is freeform: the player experiments with combinations. The game should not force a long chain of mandatory actions or require the player to choose from a predefined list of unlocked recipes.
 
-## 5. Рецепты и коллекция
+## 5. Recipes and collection
 
-- Новая комбинация ингредиентов открывает рецепт.
-- Выбор горячего или холодного чая влияет на результат и считается частью рецепта.
-- Одна и та же комбинация ингредиентов в горячем и холодном варианте может открыть два разных рецепта.
-- Способ обработки ингредиентов не влияет на уникальность рецепта.
-- Все новые рецепты автоматически сохраняются в коллекции.
-- В коллекции можно посмотреть уже открытые рецепты.
-- Заказы формируются только из рецептов, которые игрок уже открыл.
+- A new ingredient combination discovers a recipe.
+- Choosing hot or cold tea affects the result and is part of the recipe.
+- The same ingredient combination in hot and cold versions may unlock two different recipes.
+- The processing method does not affect recipe uniqueness.
+- All newly discovered recipes are saved to the collection automatically.
+- The collection lets the player browse recipes they have already discovered.
+- Orders are generated only from recipes the player has already unlocked.
 
-Повторное приготовление известного рецепта с ингредиентами более высокого уровня или редкости может повысить стоимость чая, но не открывает новый рецепт.
+Making a known recipe again with higher-level or rarer ingredients may increase the tea's value, but it does not discover a new recipe.
 
-## 6. Заказы
+## 6. Orders
 
-Заказы представлены отдельной коробкой с заданиями.
+Orders are presented in a dedicated request box.
 
-Основной сценарий:
-1. Игрок открывает коробку.
-2. Видит один случайный заказ.
-3. Готовит нужный чай или использует уже имеющийся.
-4. Сдаёт заказ.
-5. Получает монеты и опыт.
+Main flow:
+1. The player opens the box.
+2. They see one random order.
+3. They prepare the requested tea or use tea they already have.
+4. They submit the order.
+5. They receive coins and XP.
 
-Правила:
-- Одновременно активен только один заказ.
-- Заказ может требовать только уже открытый рецепт.
-- У заказа нет срока выполнения.
-- Нельзя пропустить или заменить заказ.
-- После выполнения следующая заявка появляется только по истечении времени ожидания (cooldown).
-- Продолжительность ожидания пока не определена.
+Rules:
+- Only one order can be active at a time.
+- An order can require only a recipe the player has already discovered.
+- Orders have no deadline.
+- Orders cannot be skipped or replaced.
+- After an order is completed, the next one appears only after a cooldown.
+- The cooldown duration has not been decided yet.
 
-Первый заказ — простой базовый чай. После его выполнения открывается Meadow.
+The first order is a simple basic tea. Completing it unlocks Meadow.
 
-## 7. Магазин и продажа чая
+## 7. Shop and tea sales
 
-Готовый чай можно продавать напрямую через магазин и сразу получать монеты. Продажа не требует ожидания покупателя или отдельной очереди.
+Finished tea can be sold directly through the shop for immediate coins. Selling does not require waiting for a customer or managing a separate queue.
 
-Стоимость чая должна учитывать:
-- уровень ингредиентов;
-- редкость ингредиентов;
-- сложность сочетания и количество компонентов;
-- особенности получившегося чая и его тип.
+Tea value should take into account:
+- ingredient level;
+- ingredient rarity;
+- combination complexity and number of components;
+- properties of the resulting tea and its type.
 
-Цена не должна быть просто суммой стоимости использованных ингредиентов: это позволит избежать слишком выгодного повторения одной и той же простой комбинации.
+The price should not simply equal the sum of the ingredient prices. This helps prevent repeatedly exploiting one very profitable basic combination.
 
-Точные формула стоимости и категории качества пока не определены.
+The exact pricing formula and quality categories have not been decided yet.
 
-## 8. Ежедневный магазин
+## 8. Daily shop
 
-Магазин обновляет ассортимент один раз в день.
+The shop refreshes its stock once a day.
 
-- Каждый день доступно ровно 3 случайных предмета.
-- Категории предметов также выбираются случайно: например, могут появиться две культуры и одна чашка или три предмета мебели.
-- Возможные категории: семена, чашки и их скины, мебель, декор и базовые предметы для сада.
-- Все предметы покупаются за монеты.
-- Уже купленные предметы могут появляться повторно.
+- Exactly 3 random items are available each day.
+- Item categories are also selected randomly. For example, the stock might contain two crops and one cup, or three furniture items.
+- Possible categories include seeds, cups and cup skins, furniture, decorations, and basic garden items.
+- All items are purchased with coins.
+- Already purchased items may appear again.
 
-## 9. Уровни, опыт и экономика
+## 9. Levels, XP, and economy
 
-Опыт начисляется за выполнение заказов. Накопление опыта повышает уровень игрока.
+XP is earned by completing orders. Accumulated XP increases the player's level.
 
-- Требуемое количество опыта растёт с каждым уровнем.
-- На каждом уровне предусмотрена награда.
-- Награды постепенно становятся ценнее, но без чрезмерного разрастания экономики.
-- На ранних уровнях — небольшие суммы монет и базовые предметы.
-- На средних — больше монет, новые семена, мебель и косметические предметы.
-- На высоких — редкие семена, необычный декор и ценные наборы.
+- The XP requirement increases with each level.
+- Every level has a reward.
+- Rewards gradually become more valuable without causing excessive economic inflation.
+- Early levels give small amounts of coins and basic items.
+- Mid-levels give more coins, new seeds, furniture, and cosmetic items.
+- High levels give rare seeds, unusual decorations, and valuable sets.
 
-### Монеты
+### Coins
 
-Монеты можно получать:
-- за выполнение заказов;
-- за прямую продажу готового чая.
+Coins can be earned by:
+- completing orders;
+- selling finished tea directly.
 
-Монеты можно тратить на:
-- дополнительные грядки;
-- семена;
-- скины чашек;
-- мебель и декор.
+Coins can be spent on:
+- additional garden beds;
+- seeds;
+- cup skins;
+- furniture and decorations.
 
-Монетами нельзя напрямую покупать ингредиенты для Match-3: дополнительные ингредиенты добываются в локациях, а выращиваемые культуры — в саду.
+Coins cannot be used to buy Match-3 ingredients directly. Additional ingredients are gathered in locations, while growable crops come from the garden.
 
-## 10. Старт игры и прогрессия
+## 10. Game start and progression
 
-Начальное состояние:
-- одна грядка;
-- 10 базовых семян;
-- базовые ингредиенты и простые рецепты;
-- один первый заказ;
-- базовые станции мастерской.
+Starting state:
+- one garden bed;
+- 10 basic seeds;
+- basic ingredients and simple recipes;
+- one initial order;
+- basic workshop stations.
 
-Первое выполненное задание открывает Meadow. Дальше игрок постепенно открывает новые локации и ингредиенты через уровни.
+Completing the first order unlocks Meadow. The player then gradually unlocks new locations and ingredients through level progression.
 
-## 11. Интерфейс и визуальное направление
+## 11. Interface and visual direction
 
-### Общая эстетика
+### Overall aesthetic
 
-Уютный современный мир японского чайного сада. Это не строгая историческая реконструкция: важнее цельная атмосфера, мягкий свет, природные материалы и выразительные игровые объекты.
+A cozy, contemporary world inspired by a Japanese tea garden. This is not a strict historical reconstruction: the priority is a cohesive atmosphere, soft lighting, natural materials, and expressive game objects.
 
-Основные ориентиры:
-- молочные и кремовые оттенки;
-- шалфейный и приглушённый зелёный;
-- пыльно-розовые и приглушённые красные акценты;
-- дерево, керамика, бумажные этикетки;
-- ботанические иллюстрации и небольшие декоративные печати.
+Main visual references:
+- milky and cream tones;
+- sage and muted greens;
+- dusty pink and muted red accents;
+- wood, ceramic, and paper labels;
+- botanical illustrations and small decorative stamps.
 
-**Визуальные референсы проекта являются главным ориентиром.** При реализации соответствующих экранов нужно придерживаться их композиции, пропорций, палитры, материалов и освещения, а не придумывать другую стилистику.
+**The supplied project visual references are the primary source of truth.** When implementing the corresponding screens, preserve their composition, proportions, palette, materials, and lighting instead of inventing a different visual style.
 
-Фоновые сцены могут быть более живописными, а игровые объекты — чашки, растения, фрукты, ингредиенты и элементы Match-3 — объёмными, чёткими и хорошо различимыми. Не нужно искусственно сводить все элементы к одной технике.
+Background scenes may be more painterly, while game objects — cups, plants, fruit, ingredients, and Match-3 tiles — should be dimensional, crisp, and easy to distinguish. Do not force every element into one rendering technique.
 
-### Языки
+### Languages
 
-Основной язык интерфейса — английский. Японский используется как дополнительный декоративный и тематический слой: короткие подписи, названия и акценты. Японские слова должны быть корректными и уместными.
+The primary interface language is English. Japanese is used as a secondary decorative and thematic layer: short labels, names, and accents. Japanese text must be accurate and contextually appropriate.
 
-Примеры:
+Examples:
 - Garden — 庭
 - Workshop — 工房
 - Collection — 図鑑
 - Shop — お店
 - Tea — 茶
 
-### Навигация
+### Navigation
 
-Навигация между игровыми локациями оформляется как деревянные указатели со стрелками, встроенные в окружение. Это не обычные плоские вкладки.
+Navigation between game locations uses wooden directional signposts with arrows, integrated into the environment. These should not look like ordinary flat tabs.
 
-Указатели должны выглядеть как игровые объекты: объёмное дерево, скруглённые края, мягкие тени, аккуратные надписи на английском и небольшие японские подписи. Закрытые локации остаются видимыми, но визуально приглушёнными.
+Signposts should feel like game objects: dimensional wood, rounded edges, soft shadows, neat English labels, and small Japanese subtitles. Locked locations remain visible but visually muted.
 
-### Анимации
+### Animations
 
-Анимировать всё, где это улучшает ощущение живого мира:
-- появление новых предметов и наград;
-- сбор урожая;
-- открытие локаций;
-- взаимодействие с указателями и объектами;
-- переходы между экранами.
+Animate elements wherever it improves the feeling of a living world:
+- new items and rewards appearing;
+- harvesting;
+- location unlocks;
+- interactions with signposts and objects;
+- transitions between screens.
 
-Анимации должны быть короткими, плавными и не мешать игровому процессу.
-
----
-
-## 12. Что ещё предстоит определить
-
-Эти параметры намеренно не зафиксированы окончательно:
-
-- названия и свойства стартовых культур и ингредиентов;
-- точное время выращивания и обработки;
-- формула стоимости чая;
-- цены предметов и дополнительных грядок;
-- кривая опыта и конкретные награды по уровням;
-- длительность ожидания между заказами;
-- условие открытия холодильника;
-- конкретные визуальные макеты экранов по референсам.
+Animations should be short, smooth, and non-blocking.
 
 ---
 
-## Техническая документация
+## 12. Open design decisions
 
-Технические границы приложения, авторизация Telegram Mini App и PWA, структура кода и разделение клиентской и серверной логики описаны отдельно: [docs/architecture.md](docs/architecture.md).
+The following parameters are intentionally not finalized:
 
-## Проверка версий
+- names and properties of starting crops and ingredients;
+- exact growing and processing times;
+- tea pricing formula;
+- prices of items and additional garden beds;
+- XP curve and specific level rewards;
+- cooldown duration between orders;
+- refrigerator unlock condition;
+- exact visual layouts for screens based on the supplied references.
 
-Автоматические обновления зависимостей, периодические проверки совместимости и правила обновления описаны в [docs/version-policy.md](docs/version-policy.md).
+---
 
-## Запуск проекта
+## Technical documentation
 
-Локальная frontend-основа использует React, TypeScript и Vite. Требуется Node.js 20.19+ или 22.12+.
+Application boundaries, Telegram Mini App authentication and PWA, code structure, and separation of client and server logic are described in [docs/architecture.md](docs/architecture.md).
 
-```bash
+## Version checks
+
+Automated dependency updates, periodic compatibility checks, and update rules are described in [docs/version-policy.md](docs/version-policy.md).
+
+## Running the project
+
+The local frontend foundation uses React, TypeScript, and Vite. Node.js 20.19+ or 22.12+ is required.
+
+\`\`\`bash
 npm install
 npm run dev
-```
+\`\`\`
 
-Это локальный preview для разработки, а не полноценный запуск игры в Telegram. Match-3 Widget пока остаётся отдельным прототипом; отправка Widget ботом, создание игровой сессии и подключение к реальному Telegram-клиенту ещё не завершены.
+This starts a local development preview, not the complete game in Telegram. The Match-3 Widget remains a separate prototype; sending the Widget from the bot, creating a game session, and connecting to a real Telegram client are still separate integration steps.
 
-Текущая серверная основа включает общий Match-3 движок, схему сохранения сессии, отправку Widget по `/start` или `/play` и обработчик `widget_query`. Код ещё не развёрнут в Telegram Serverless: перед первым запуском нужно применить миграцию базы, развернуть обработчики и проверить игру в настоящем Telegram-клиенте на iOS.
+The current server-side foundation includes a shared Match-3 engine, a session persistence schema, Widget delivery on \`/start\` or \`/play\`, and a \`widget_query\` handler. It has not yet been deployed to Telegram Serverless. Before the first live run, the database migration must be applied, handlers must be deployed, and the game must be tested in a real Telegram iOS client.
