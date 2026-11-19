@@ -38,14 +38,25 @@ The backend follows Telegram's documented edit-then-commit sequence. A short-liv
 
 The Telegram SDK handler still needs runtime-level tests through `npx tgcloud run` and a test bot. Do not treat the action-service tests as a substitute for those checks.
 
-### 3. Persistence tests
+### 3. Telegram authentication tests
+
+- a Telegram Widget session is bound to the authenticated `widget_query.from.id`, never a client-supplied player ID;
+- a Mini App endpoint uses only the platform-verified `ctx.initData.user`;
+- missing, malformed, non-positive, and unsafe Telegram IDs are rejected;
+- a new Telegram user creates exactly one canonical player profile;
+- concurrent first-login requests recover from a unique-key race without creating duplicate accounts;
+- later launches update profile metadata while preserving the Telegram ID and original creation timestamp;
+- a Mini App call without valid Telegram init data is rejected by the Serverless platform before the endpoint runs;
+- browser preview mode is clearly separate from authenticated Telegram use.
+
+### 4. Persistence tests
 
 - a saved game can be loaded after a fresh handler invocation;
 - concurrent/repeated updates cannot duplicate a move or reward; the session version is used as an optimistic compare-and-swap guard;
 - schema/version migration preserves player progress;
 - initial player state is created exactly once.
 
-### 4. Telegram integration checks
+### 5. Telegram integration checks
 
 These cannot be fully replaced by unit tests. Before calling a build playable, verify on a real Telegram iOS client:
 - the bot sends the Widget successfully;
