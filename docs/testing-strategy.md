@@ -84,3 +84,5 @@ Do not deploy a playable build unless typecheck, unit tests, and handler tests p
 ## Tooling decision
 
 Use Vitest for the shared JavaScript domain and action-service modules. Use Telegram Serverless' `npx tgcloud run` for the SDK-bound handler, then verify the full interaction on a real Telegram iOS client. Keep SDK-specific behavior out of the pure action-service tests. Keep all Vitest files under `tests/` (outside `tgcloud/`): Telegram Serverless deploys JavaScript modules from its `tgcloud/` module tree, so test files must never be shipped as runtime modules.
+
+Message-handler tests cover private-chat enforcement, profile initialization, active-run resumption, Widget persistence before activation, and recovery after activation failure.

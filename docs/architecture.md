@@ -27,7 +27,7 @@ Telegram authenticates the sender of a `widget_query`. The handler must validate
 
 Every Widget query must be answered through `answerWidgetQuery` within 15 seconds, including rejected actions. The answer is returned to that Widget only. Persistent Widget display state is synchronized separately through `editMessageWidgetData`.
 
-The database is authoritative. Each action acquires a short-lived per-session lease. For a valid move, the backend first updates the Widget projection, then commits the move with a conditional version-and-lease check, following Telegram's documented order. If the edit fails, the move is not consumed; if the database commit fails, the previous projection is restored best-effort. The query answer returns the authoritative session to the active Widget. An open-time `sync` request repairs persistent display state after interrupted or ambiguous requests. An unchanged `editMessageWidgetData` result is treated as success.
+The database is authoritative. Each action acquires a short-lived per-session lease. For a valid move, the backend first updates the Widget projection, then commits the move with a conditional version-and-lease check, following Telegram's documented order. If the edit fails, the move is not consumed; if the database commit fails, the previous projection is restored best-effort. The query answer returns the authoritative session to the active Widget. A `sync` action remains available for explicit display-state repair. The Widget does not issue it automatically on startup: its initial `chat_data` is authoritative, and the message handler activates the Widget only after the database session is committed. An unchanged `editMessageWidgetData` result is treated as success.
 
 
 
@@ -43,7 +43,7 @@ Only JavaScript modules inside `tgcloud/` are deployed. The Match-3 engine there
 
 Code deployment and database migrations are separate operations. Schema changes must be reviewed and migrated deliberately; a code push must not be treated as a database migration.
 
-The persistence model now separates three concerns: `players` is the canonical Telegram identity; `player_game_states` is one versioned JSON state row per player, updated with compare-and-swap; `game_sessions` is a per-Widget-message Match-3 projection; and `discovered_recipes` is the durable recipe collection. Widget `chat_data` remains a compact display projection and must never become the full game-state store. All relationships are validated in application code because SQLite foreign-key enforcement is disabled in this runtime.
+The persistence model now separates four concerns: `players` is the canonical Telegram identity; `player_game_states` is one versioned JSON state row per player, updated with compare-and-swap; `game_sessions` is a per-Widget-message Match-3 projection; and `discovered_recipes` is the durable recipe collection. Widget `chat_data` remains a compact display projection and must never become the full game-state store. All relationships are validated in application code because SQLite foreign-key enforcement is disabled in this runtime.
 
 ## Frontend foundation
 
@@ -56,7 +56,8 @@ React + TypeScript + Vite is used for local development and the Mini App collect
 - `workbench`: ingredient processing and tea mixing. `tgcloud/lib/basket.js` implements the shared basket for raw ingredients, processed ingredients, and finished tea, with validated add/remove operations and atomic transformations between item stages. It does not impose an inventory capacity or item values. `tgcloud/lib/workbench.js` applies the next step from each ingredient's server-owned processing route and checks that the selected station is unlocked. The module does not assume a universal station sequence or processing duration.
 - `recipes`: discovered recipe collection. `tgcloud/lib/recipes.js` provides the canonical recipe key: tea base + order-independent additional ingredient multiset + hot/cold type. It intentionally excludes processing route and ingredient quality, so improving ingredients changes value but does not create a new recipe. `tgcloud/lib/player-recipes.js` persists first discoveries idempotently, and `tgcloud/endpoints/getCollection.js` exposes only the authenticated player's saved recipes to the Mini App.
 - `orders`: one active order, completion, cooldown. `tgcloud/lib/orders.js` selects only already-discovered recipe keys, refuses to replace an active order, checks the delivered recipe, and calculates the next availability boundary from an explicitly supplied cooldown. Reward values and cooldown duration remain configuration decisions.
-- `shop`: daily stock and direct tea sales.
+- `shop`: daily stock and purchases.
+- `economy`: `tgcloud/lib/economy.js` sells finished tea for a server-configured unit price. It consumes only finished-tea inventory and credits coins atomically; the tea valuation formula remains unconfigured.
 - `progression`: player levels, XP, unlocks, rewards. `tgcloud/lib/progression.js` implements only the agreed location gates: Garden and Workshop from the start, Meadow after the first completed order, Forest at level 10, and Plantation at level 20. XP thresholds and reward values remain unconfigured.
 - `platform`: Telegram Widget and Mini App integration.
 - `shared`: domain types, validation, and contracts.
