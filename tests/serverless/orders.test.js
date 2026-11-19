@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canIssueOrder, completeOrder, selectOrderRecipe } from './orders.js';
+import { canIssueOrder, completeOrder, selectOrderRecipe } from '../../tgcloud/lib/orders.js';
 
 const order = (overrides = {}) => ({
   id: 'order-a',

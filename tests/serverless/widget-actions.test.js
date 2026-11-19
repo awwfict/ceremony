@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { processWidgetAction, parseWidgetAction } from './widget-actions.js';
-import { BOARD_WIDTH } from './match3.js';
+import { processWidgetAction, parseWidgetAction } from '../../tgcloud/lib/widget-actions.js';
+import { BOARD_WIDTH } from '../../tgcloud/lib/match3.js';
 
 const board = Array.from({ length: 56 }, (_, i) => i % 6);
 board[0] = 0; board[1] = 0; board[2] = 1; board[3] = 0;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWidgetOptions } from './widget-message.js';
+import { buildWidgetOptions } from '../../tgcloud/lib/widget-message.js';
 
 describe('Telegram Widget message options', () => {
   it('enables queries and leaves width and height automatic', () => {

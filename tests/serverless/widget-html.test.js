@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { deflateSync } from 'node:zlib';
-import { WIDGET_HTML } from './widget-html.js';
+import { WIDGET_HTML } from '../../tgcloud/lib/widget-html.js';
 
 describe('Telegram Widget document', () => {
   it('stays within Telegram document and compressed-size limits', () => {

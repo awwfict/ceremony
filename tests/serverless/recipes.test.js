@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getRecipeKey, isRecipeDiscovered } from './recipes.js';
+import { getRecipeKey, isRecipeDiscovered } from '../../tgcloud/lib/recipes.js';
 
 const recipe = (overrides = {}) => ({
   baseIngredientId: 'tea-base',

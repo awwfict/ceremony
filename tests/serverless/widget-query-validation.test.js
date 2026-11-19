@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateWidgetQuery } from './widget-query-validation.js';
+import { validateWidgetQuery } from '../../tgcloud/lib/widget-query-validation.js';
 
 const validQuery = () => ({
   id: '8123456789012345678',

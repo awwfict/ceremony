@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addToBasket, removeFromBasket, transformBasketItem } from './basket.js';
+import { addToBasket, removeFromBasket, transformBasketItem } from '../../tgcloud/lib/basket.js';
 
 const empty = () => ({ stacks: [] });
 const basket = () => ({

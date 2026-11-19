@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { harvestCrop, plantCrop, waterCrop } from './garden.js';
+import { harvestCrop, plantCrop, waterCrop } from '../../tgcloud/lib/garden.js';
 
 const crop = { id: 'crop-a', unlocked: true, growDurationMs: 60_000 };
 const garden = () => ({

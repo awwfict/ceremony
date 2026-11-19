@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ensurePlayerProfile, normalizeTelegramUser } from './player-profile.js';
+import { ensurePlayerProfile, normalizeTelegramUser } from '../../tgcloud/lib/player-profile.js';
 
 const telegramUser = () => ({
   id: 123456789,
