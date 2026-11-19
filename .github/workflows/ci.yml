@@ -35,6 +35,9 @@ jobs:
       - name: Dependency security audit
         run: npm audit --audit-level=moderate
 
+      - name: Check Telegram platform compatibility baseline
+        run: npm run check:platform
+
       - name: Typecheck
         run: npm run typecheck
 

@@ -22,12 +22,14 @@ The CI workflow also runs every Monday against the currently committed dependenc
 
 ## Runtime and platform versions
 
+A scheduled platform compatibility checker reads the official Telegram Bot API changelog and Telegram Serverless documentation. It compares the latest Bot API version and the latest Serverless documentation change date with the last reviewed baseline in `docs/platform-compatibility.json`. If either source changes, CI fails with a review prompt instead of silently assuming compatibility. The checker also verifies that the Widget and Serverless features used by the project remain documented.
+
 - Node.js: CI uses the Node.js 22 line. Local development should use Node.js 22.
 - npm dependencies: `package-lock.json` is authoritative; use `npm ci` in CI.
 - Telegram Bot API and Telegram Widgets: implementation must be checked against the official Bot API documentation and changelog before changing API calls or widget behavior.
 - Telegram Serverless: SDK method signatures, handler payloads, schema behavior, and deployment/runtime constraints must be checked against the current official Serverless documentation.
 
-Dependency automation cannot prove compatibility with Telegram's hosted runtime. The SDK-bound handlers still require `npx tgcloud run` checks and a real Telegram iOS integration test before a release is considered playable.
+Dependency automation and documentation-drift checks cannot prove compatibility with Telegram's hosted runtime. The SDK-bound handlers still require `npx tgcloud run` checks and a real Telegram iOS integration test before a release is considered playable.
 
 ## Update policy
 
