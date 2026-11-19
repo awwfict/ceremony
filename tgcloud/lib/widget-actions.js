@@ -39,7 +39,8 @@ export function makeSessionKey({ chatId, messageId }) {
  * @param {{ userId: number, chatId: number, messageId: number, data: unknown }} input
  * @param {{
  *   getSession: (key: string) => Promise<any>,
- *   compareAndSwapSession: (key: string, expectedVersion: number, next: any) => Promise<boolean>
+ *   compareAndSwapSession: (key: string, expectedVersion: number, next: any) => Promise<boolean>,
+ *   publishSession?: (next: any) => Promise<void>
  * }} repository
  * @returns {Promise<{ ok: boolean, code: string, session?: any }>}
  */
@@ -55,7 +56,10 @@ export async function processWidgetAction(input, repository) {
     return { ok: false, code: 'SESSION_MISMATCH' };
   }
   if (session.status !== 'active') return { ok: false, code: 'RUN_FINISHED', session };
-  if (action.version !== session.version) return { ok: false, code: 'STALE_STATE', session };
+  if (action.version !== session.version) {
+    if (repository.publishSession) await repository.publishSession(session);
+    return { ok: false, code: 'STALE_STATE', session };
+  }
 
   const result = applySwap(
     session.board,
@@ -74,9 +78,14 @@ export async function processWidgetAction(input, repository) {
     status: result.moves <= 0 ? 'finished' : 'active',
   };
 
+  // Publish first; only commit the authoritative turn if Telegram accepted the
+  // Widget state edit. If a concurrent request wins the version race, restore
+  // the latest committed state below.
+  if (repository.publishSession) await repository.publishSession(nextSession);
   const committed = await repository.compareAndSwapSession(key, session.version, nextSession);
   if (!committed) {
     const latest = await repository.getSession(key);
+    if (latest && repository.publishSession) await repository.publishSession(latest);
     return { ok: false, code: 'STALE_STATE', session: latest ?? session };
   }
   return { ok: true, code: 'OK', session: nextSession };
