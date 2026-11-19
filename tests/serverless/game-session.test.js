@@ -161,12 +161,11 @@ describe('single active Match-3 Widget session', () => {
     const repository = memoryRepository();
     const invalidBoard = board();
     invalidBoard[0] = 999;
-    const result = await registerWidgetSession({
+    await expect(registerWidgetSession({
       telegramUserId: 123, chatId: 123, messageId: 20,
       activeSession: null,
       initialState: { board: invalidBoard, score: 0, moves: 13, version: 0, status: 'active' },
-    }, repository);
-    expect(result).toThrow;
+    }, repository)).rejects.toThrow(TypeError);
   });
 
   it('rejects invalid initial state and player identity', async () => {
