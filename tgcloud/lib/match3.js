@@ -166,13 +166,13 @@ export function applySwap(board, swap, score, moves, random = Math.random) {
 
   if (!Array.isArray(board) || board.length !== BOARD_SIZE ||
       !Number.isSafeInteger(score) || score < 0 ||
-      !Number.isSafeInteger(moves) || moves < 0) {
+      !Number.isSafeInteger(moves) || moves < 0 ||
+      !board.every((tile) => Number.isInteger(tile) && tile >= 0 && tile < TILE_TYPES)) {
     return invalidSwapResult(board, score, moves);
   }
 
   if (moves === 0) return { ok: false, reason: "run_finished", board: [...board], score, moves };
-  if (!board.every((tile) => Number.isInteger(tile) && tile >= 0 && tile < TILE_TYPES) ||
-      !adjacentHorizontal) {
+  if (!adjacentHorizontal) {
     return invalidSwapResult(board, score, moves);
   }
 

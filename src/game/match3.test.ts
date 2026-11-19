@@ -101,7 +101,7 @@ describe("authoritative swap rules", () => {
   });
 
   it("does not allow moves after the run ends", () => {
-    const board = blankBoard();
+    const board = Array.from({ length: 56 }, (_, i) => i % 6);
     expect(applySwap(board, { from: 0, to: 1 }, 0, 0)).toMatchObject({
       ok: false, reason: "run_finished", moves: 0,
     });
