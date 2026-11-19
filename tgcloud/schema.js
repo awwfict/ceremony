@@ -1,4 +1,4 @@
-import { table, integer, text, json, index, uniqueIndex } from 'sdk/db';
+import { table, integer, text, json, index, uniqueIndex, sql } from 'sdk/db';
 
 /**
  * One authoritative match-3 run per Telegram Widget message.
@@ -31,6 +31,8 @@ export const gameSessions = table('game_sessions', {
 }, (t) => ({
   ownerIdx: index('game_sessions_owner_idx').on(t.telegramUserId),
   messageIdx: index('game_sessions_message_idx').on(t.chatId, t.messageId),
+  activePlayerUnique: uniqueIndex('game_sessions_one_active_per_player_uq')
+    .on(t.telegramUserId).where(sql`${t.status} = 'active'`),
 }));
 
 

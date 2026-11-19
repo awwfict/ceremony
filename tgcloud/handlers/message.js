@@ -1,10 +1,20 @@
-import { api, db } from 'sdk';
-import { gameSessions } from '../schema.js';
+import { api } from 'sdk';
 import { createBoard, STARTING_MOVES } from '../lib/match3.js';
-import { makeSessionKey } from '../lib/widget-actions.js';
 import { WIDGET_HTML } from '../lib/widget-html.js';
 import { buildWidgetOptions } from '../lib/widget-message.js';
 import { ensureTelegramPlayer } from '../lib/player-profile-db.js';
+import {
+  getActiveTelegramWidgetSession,
+  registerTelegramWidgetSession,
+} from '../lib/game-session-db.js';
+
+async function removeWidget(chatId, messageId) {
+  try {
+    await api.deleteMessage({ chat_id: chatId, message_id: messageId });
+  } catch (error) {
+    console.warn('Could not remove an obsolete Widget message', error);
+  }
+}
 
 export default async function (message) {
   if (!message || typeof message !== 'object') return;
@@ -26,7 +36,6 @@ export default async function (message) {
   }
 
   try {
-    // Telegram-authenticated message sender is the canonical player identity.
     await ensureTelegramPlayer(message.from);
   } catch (error) {
     console.error('Could not initialize the Telegram player profile', error);
@@ -37,20 +46,57 @@ export default async function (message) {
     return;
   }
 
-  const board = createBoard();
-  const initialState = {
-    board,
+  let activeSession;
+  try {
+    activeSession = await getActiveTelegramWidgetSession(message.from.id);
+  } catch (error) {
+    console.error('Could not load the active Match-3 session', error);
+    await api.sendMessage({
+      chat_id: message.chat.id,
+      text: 'I could not load your current game. Please try /play again.',
+    });
+    return;
+  }
+
+  const now = new Date();
+  if (activeSession?.lockToken &&
+      (!(activeSession.lockUntil instanceof Date) || activeSession.lockUntil > now)) {
+    await api.sendMessage({
+      chat_id: message.chat.id,
+      text: 'A move is still being saved. Please wait a moment, then send /play again.',
+    });
+    return;
+  }
+
+  const initialState = activeSession ? {
+    board: activeSession.board,
+    score: activeSession.score,
+    moves: activeSession.moves,
+    version: activeSession.version,
+    status: activeSession.status,
+  } : {
+    board: createBoard(),
     score: 0,
     moves: STARTING_MOVES,
     version: 0,
     status: 'active',
   };
 
-  const sent = await api.sendWidget(buildWidgetOptions({
-    chatId: message.chat.id,
-    html: WIDGET_HTML,
-    state: initialState,
-  }));
+  let sent;
+  try {
+    sent = await api.sendWidget(buildWidgetOptions({
+      chatId: message.chat.id,
+      html: WIDGET_HTML,
+      state: initialState,
+    }));
+  } catch (error) {
+    console.error('Could not send the Ceremony Widget', error);
+    await api.sendMessage({
+      chat_id: message.chat.id,
+      text: 'I could not open the game just now. Please try /play again.',
+    });
+    return;
+  }
 
   const messageId = sent?.message_id;
   if (!Number.isSafeInteger(messageId)) {
@@ -58,32 +104,38 @@ export default async function (message) {
     return;
   }
 
-  const identity = { chatId: message.chat.id, messageId };
   try {
-    await db.insert(gameSessions).values({
-      sessionKey: makeSessionKey(identity),
+    const result = await registerTelegramWidgetSession({
       telegramUserId: message.from.id,
-      chatId: identity.chatId,
-      messageId: identity.messageId,
-      board,
-      score: 0,
-      moves: STARTING_MOVES,
-      version: 0,
-      status: 'active',
-      updatedAt: new Date(),
-    }).run();
-  } catch (error) {
-    console.error('Could not persist the new game session', error);
-    try {
-      await api.deleteMessage({
-        chat_id: identity.chatId,
-        message_id: identity.messageId,
+      chatId: message.chat.id,
+      messageId,
+      activeSession,
+      initialState,
+      now: new Date(),
+    });
+
+    if (!result.ok) {
+      await removeWidget(message.chat.id, messageId);
+      const messages = {
+        SESSION_BUSY: 'A move is still being saved. Please wait a moment, then send /play again.',
+        STALE_STATE: 'Your game changed while reopening. Please send /play again.',
+        SESSION_ALREADY_ACTIVE: 'A run is already active. Continue in the latest Ceremony Widget above.',
+      };
+      await api.sendMessage({
+        chat_id: message.chat.id,
+        text: messages[result.code] || 'I could not reopen the game. Please try /play again.',
       });
-    } catch (deleteError) {
-      console.error('Could not remove the inactive Widget message', deleteError);
+      return;
     }
+
+    if (result.previous) {
+      await removeWidget(result.previous.chatId, result.previous.messageId);
+    }
+  } catch (error) {
+    console.error('Could not register the Ceremony Widget session', error);
+    await removeWidget(message.chat.id, messageId);
     await api.sendMessage({
-      chat_id: identity.chatId,
+      chat_id: message.chat.id,
       text: 'I could not save this game just now. Please send /play to try again.',
     });
   }
