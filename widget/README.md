@@ -4,7 +4,7 @@ The game board is a Telegram Widget embedded directly in a bot message. It is no
 
 - The Widget is the primary game surface.
 - The Mini App is reserved for the recipe book / collection.
-- `match3.html` is the current mechanics prototype: 8 columns × 7 rows, horizontal-only drag swaps, 20 moves, match scoring, and gravity.
+- `match3.html` is the current mechanics prototype: 8 columns × 7 rows, horizontal-only drag swaps, placeholder tile types, a placeholder 20-move run, placeholder scoring, and gravity. The move count, tile/resource catalog, scoring, and reward conversion are not agreed game rules and must be replaced only after those decisions are made.
 - The prototype uses inline CSS and JavaScript, system fonts, and emoji tiles. It has no network calls or external assets.
 - It is not yet connected to the backend and its local score/state must never be used as an authoritative game result.
 
