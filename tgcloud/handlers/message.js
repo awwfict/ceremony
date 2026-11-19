@@ -41,16 +41,32 @@ export default async function (message) {
   }
 
   const identity = { chatId: message.chat.id, messageId };
-  await db.insert(gameSessions).values({
-    sessionKey: makeSessionKey(identity),
-    telegramUserId: message.from.id,
-    chatId: identity.chatId,
-    messageId: identity.messageId,
-    board,
-    score: 0,
-    moves: STARTING_MOVES,
-    version: 0,
-    status: 'active',
-    updatedAt: new Date(),
-  }).run();
+  try {
+    await db.insert(gameSessions).values({
+      sessionKey: makeSessionKey(identity),
+      telegramUserId: message.from.id,
+      chatId: identity.chatId,
+      messageId: identity.messageId,
+      board,
+      score: 0,
+      moves: STARTING_MOVES,
+      version: 0,
+      status: 'active',
+      updatedAt: new Date(),
+    }).run();
+  } catch (error) {
+    console.error('Could not persist the new game session', error);
+    try {
+      await api.deleteMessage({
+        chat_id: identity.chatId,
+        message_id: identity.messageId,
+      });
+    } catch (deleteError) {
+      console.error('Could not remove the inactive Widget message', deleteError);
+    }
+    await api.sendMessage({
+      chat_id: identity.chatId,
+      text: 'I could not save this game just now. Please send /play to try again.',
+    });
+  }
 }
