@@ -74,6 +74,32 @@ describe('authoritative widget action processing', () => {
     expect(repo.current().moves).toBe(19);
   });
 
+  it('publishes the new Widget state before committing the move', async () => {
+    const repo = repositoryFor(session());
+    const order = [];
+    repo.publishSession = async () => { order.push('publish'); };
+    const compareAndSwap = repo.compareAndSwapSession;
+    repo.compareAndSwapSession = async (...args) => {
+      order.push('commit');
+      return compareAndSwap(...args);
+    };
+    const result = await processWidgetAction({
+      userId: 7, chatId: 100, messageId: 200, data: 'swap:2:3:0',
+    }, repo);
+    expect(result.ok).toBe(true);
+    expect(order).toEqual(['publish', 'commit']);
+  });
+
+  it('does not consume a move when publishing the Widget state fails', async () => {
+    const repo = repositoryFor(session());
+    repo.publishSession = async () => { throw new Error('Telegram edit failed'); };
+    await expect(processWidgetAction({
+      userId: 7, chatId: 100, messageId: 200, data: 'swap:2:3:0',
+    }, repo)).rejects.toThrow('Telegram edit failed');
+    expect(repo.current().version).toBe(0);
+    expect(repo.current().moves).toBe(20);
+  });
+
   it('rejects a command for a missing session', async () => {
     const repo = repositoryFor(null);
     expect(await processWidgetAction({
