@@ -78,18 +78,8 @@ describe('Telegram player identity', () => {
     expect(profile.updatedAt).toBe(now);
   });
 
-  it('recovers a concurrent first-login insert by reading the row again', async () => {
-    const repository = memoryRepository();
-    repository.insert.mockImplementationOnce(async (value) => {
-      repository.currentProfile = value;
-      // Simulate another invocation winning the unique-key insert.
-      const winner = { ...value, firstName: 'Winner' };
-      repository.get.mockResolvedValueOnce(null).mockResolvedValueOnce(winner);
-      repository.insert.mockRejectedValueOnce(new Error('UNIQUE constraint failed'));
-      throw new Error('UNIQUE constraint failed');
-    });
-    // The second read returns the row created by the competing request.
-    repository.get.mockImplementation(async () => ({
+  it('recovers a concurrent first-login insert by reading the winning row again', async () => {
+    const winner = {
       telegramUserId: 123456789,
       firstName: 'Winner',
       lastName: null,
@@ -97,9 +87,16 @@ describe('Telegram player identity', () => {
       languageCode: null,
       createdAt: new Date('2026-01-01T00:00:00Z'),
       updatedAt: new Date('2026-01-01T00:00:00Z'),
-    }));
+    };
+    const repository = {
+      get: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(winner),
+      insert: vi.fn().mockRejectedValue(new Error('UNIQUE constraint failed')),
+      update: vi.fn().mockResolvedValue(undefined),
+    };
+
     const profile = await ensurePlayerProfile(telegramUser(), repository);
     expect(profile.telegramUserId).toBe(123456789);
+    expect(repository.get).toHaveBeenCalledTimes(2);
     expect(repository.update).toHaveBeenCalledOnce();
   });
 });
