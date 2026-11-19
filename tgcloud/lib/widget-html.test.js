@@ -21,4 +21,11 @@ describe('Telegram Widget document', () => {
     expect(WIDGET_HTML).toContain('next.version>=state.version');
     expect(WIDGET_HTML).toContain("if(state&&state.status==='active')say('Board ready.')");
   });
+  it('resolves horizontal swipes from pointer movement, not the pointerup target', () => {
+    expect(WIDGET_HTML).toContain('startX=e.clientX');
+    expect(WIDGET_HTML).toContain('deltaX=e.clientX-startX');
+    expect(WIDGET_HTML).toContain('const to=old+(deltaX>0?1:-1)');
+    expect(WIDGET_HTML).not.toContain("const tile=e.target;clearSelection();if(from<0)return;const to=tile");
+  });
+
 });
