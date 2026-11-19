@@ -259,7 +259,7 @@ Match-3 — основной способ получать дополнител�
 
 Технические границы приложения, авторизация Telegram Mini App и PWA, структура кода и разделение клиентской и серверной логики описаны отдельно: [docs/architecture.md](docs/architecture.md).
 
-## Запуск проекта
+## Version monitoring\n\nAutomated dependency updates, scheduled compatibility checks, and the update policy are described in [docs/version-policy.md](docs/version-policy.md).\n\n## Запуск проекта
 
 Локальная frontend-основа использует React, TypeScript и Vite. Требуется Node.js 20.19+ или 22.12+.
 
