@@ -32,6 +32,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify secret files are ignored
+        run: |
+          git check-ignore -q .env
+          git check-ignore -q .tgcloud/credentials
+          ! git check-ignore -q .env.example
+
       - name: Dependency security audit
         run: npm audit --audit-level=moderate
 
