@@ -43,6 +43,8 @@ Only JavaScript modules inside `tgcloud/` are deployed. The Match-3 engine there
 
 Code deployment and database migrations are separate operations. Schema changes must be reviewed and migrated deliberately; a code push must not be treated as a database migration.
 
+The persistence model now separates three concerns: `players` is the canonical Telegram identity; `player_game_states` is one versioned JSON state row per player, updated with compare-and-swap; `game_sessions` is a per-Widget-message Match-3 projection; and `discovered_recipes` is the durable recipe collection. Widget `chat_data` remains a compact display projection and must never become the full game-state store. All relationships are validated in application code because SQLite foreign-key enforcement is disabled in this runtime.
+
 ## Frontend foundation
 
 React + TypeScript + Vite is used for local development and the Mini App collection surface. The root `tgcloud.jsonc` points Telegram Serverless static hosting at the Vite `dist/` build and enables SPA fallback routing. The build output is deployed with the backend modules; the Mini App URL is assigned by Telegram after deployment. Telegram-specific integration belongs in small platform adapters, not inside domain logic. The Widget itself remains a standalone HTML document and must obey Telegram's sandbox and compressed-size limits. Its JavaScript must use only APIs supported by Telegram's documented Widget runtime profile.
@@ -118,4 +120,4 @@ Follow the supplied visual references closely. Preserve reference layouts, propo
 - Exact visual assets and screen layouts from the reference set.
 - Ingredient names, processing times, crop times, prices, XP curve, order cooldown.
 - Refrigerator unlock level.
-- Backend schema details beyond the first persisted Match-3 session.
+- The exact initial player-state payload and the full content catalogs for crops, ingredients, processing routes, orders, shop stock, and rewards.
