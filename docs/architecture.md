@@ -55,7 +55,7 @@ React + TypeScript + Vite is used for local development and the Mini App collect
 - `recipes`: discovered recipe collection. `tgcloud/lib/recipes.js` provides the canonical recipe key: tea base + order-independent additional ingredient multiset + hot/cold type. It intentionally excludes processing route and ingredient quality, so improving ingredients changes value but does not create a new recipe. `tgcloud/lib/player-recipes.js` persists first discoveries idempotently, and `tgcloud/endpoints/getCollection.js` exposes only the authenticated player's saved recipes to the Mini App.
 - `orders`: one active order, completion, cooldown. `tgcloud/lib/orders.js` selects only already-discovered recipe keys, refuses to replace an active order, checks the delivered recipe, and calculates the next availability boundary from an explicitly supplied cooldown. Reward values and cooldown duration remain configuration decisions.
 - `shop`: daily stock and direct tea sales.
-- `progression`: player levels, XP, unlocks, rewards.
+- `progression`: player levels, XP, unlocks, rewards. `tgcloud/lib/progression.js` implements only the agreed location gates: Garden and Workshop from the start, Meadow after the first completed order, Forest at level 10, and Plantation at level 20. XP thresholds and reward values remain unconfigured.
 - `platform`: Telegram Widget and Mini App integration.
 - `shared`: domain types, validation, and contracts.
 
