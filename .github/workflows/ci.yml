@@ -28,6 +28,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Check Telegram Serverless modules
+        run: npm run check:serverless
+
       - name: Run unit tests
         run: npm test
 
