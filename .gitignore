@@ -5,3 +5,4 @@ dist/
 !.env.example
 .DS_Store
 *.log
+\n# Telegram Serverless CLI credentials\n.tgcloud/\n
