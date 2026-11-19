@@ -70,12 +70,12 @@ These cannot be fully replaced by unit tests. Before calling a build playable, v
 - the Mini App calls `getProfile` through `Telegram.WebApp.Serverless.call()` and receives the profile without sending a client-selected user ID;
 - opening the local browser preview does not create an authenticated Telegram session or grant access to player data;
 - the Widget opens and reports readiness;
-- the initial sync request reaches the handler and returns the authoritative state;
+- the initial `chat_data` is treated as authoritative, and the Widget remains non-interactive until the persisted session is published as active;
 - horizontal drag input works without triggering chat scrolling;
 - valid Widget requests reach the handler;
 - the server response updates the visible board;
 - closing and reopening preserves the expected game state;
-- failed Widget data edits are recovered by a later open-time sync.
+- failed Widget data edits/commits are recoverable through the authoritative stale-state response or by reopening the run with `/play`.
 
 ## Release gate
 
