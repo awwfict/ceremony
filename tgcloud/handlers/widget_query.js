@@ -2,6 +2,7 @@ import { api, db } from 'sdk';
 import { and, eq } from 'sdk/db';
 import { gameSessions } from '../schema.js';
 import { makeSessionKey, processWidgetAction } from '../lib/widget-actions.js';
+import { validateWidgetQuery } from '../lib/widget-query-validation.js';
 
 function widgetState(session) {
   return JSON.stringify({
@@ -36,14 +37,9 @@ export default async function (query) {
   });
 
   try {
-    if (
-      !query.chat ||
-      query.chat.type !== 'private' ||
-      !Number.isSafeInteger(query.from?.id) ||
-      !Number.isSafeInteger(query.chat.id) ||
-      !Number.isSafeInteger(query.message_id)
-    ) {
-      await answer(JSON.stringify({ ok: false, code: 'UNSUPPORTED_CONTEXT' }));
+    const validationError = validateWidgetQuery(query);
+    if (validationError) {
+      await answer(JSON.stringify({ ok: false, code: validationError }));
       return;
     }
 
