@@ -75,6 +75,28 @@ describe("authoritative swap rules", () => {
     }
   });
 
+  it("rejects malformed persisted state without throwing", () => {
+    expect(applySwap(null, { from: 0, to: 1 }, 0, 20)).toMatchObject({
+      ok: false, reason: "invalid_swap", board: [], score: 0, moves: 20,
+    });
+    expect(applySwap(Array(55).fill(0), { from: 0, to: 1 }, 0, 20)).toMatchObject({
+      ok: false, reason: "invalid_swap", board: Array(55).fill(0),
+    });
+    expect(applySwap(Array(56).fill(0), { from: 0, to: 1 }, -1, 20)).toMatchObject({
+      ok: false, reason: "invalid_swap", score: 0,
+    });
+    expect(applySwap(Array(56).fill(0), { from: 0, to: 1 }, 0, -1)).toMatchObject({
+      ok: false, reason: "invalid_swap", moves: 0,
+    });
+  });
+
+  it("clamps finite random values to valid tile ids", () => {
+    const high = createBoard(() => 2);
+    const low = createBoard(() => -1);
+    expect(high.every((tile) => Number.isInteger(tile) && tile >= 0 && tile < 6)).toBe(true);
+    expect(low.every((tile) => Number.isInteger(tile) && tile >= 0 && tile < 6)).toBe(true);
+  });
+
   it("does not allow moves after the run ends", () => {
     const board = blankBoard();
     expect(applySwap(board, { from: 0, to: 1 }, 0, 0)).toMatchObject({

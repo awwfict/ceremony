@@ -14,8 +14,11 @@ export const TILE_TYPES = 6;
 const BOARD_SIZE = BOARD_WIDTH * BOARD_HEIGHT;
 
 /** @param {RandomSource} random */
-const randomTile = (random) =>
-  Math.min(TILE_TYPES - 1, Math.floor(random() * TILE_TYPES));
+const randomTile = (random) => {
+  const value = random();
+  if (!Number.isFinite(value)) throw new TypeError('Random source must return a finite number');
+  return Math.min(TILE_TYPES - 1, Math.max(0, Math.floor(value * TILE_TYPES)));
+};
 
 /** @param {Board} board */
 export function findMatches(board) {
@@ -98,6 +101,16 @@ function collapseAndRefill(board, random) {
  * @param {RandomSource} [random]
  * @returns {MoveResult}
  */
+function invalidSwapResult(board, score, moves) {
+  return {
+    ok: false,
+    reason: "invalid_swap",
+    board: Array.isArray(board) ? [...board] : [],
+    score: Number.isSafeInteger(score) && score >= 0 ? score : 0,
+    moves: Number.isSafeInteger(moves) && moves >= 0 ? moves : 0,
+  };
+}
+
 export function applySwap(board, swap, score, moves, random = Math.random) {
   const from = swap?.from;
   const to = swap?.to;
@@ -107,11 +120,16 @@ export function applySwap(board, swap, score, moves, random = Math.random) {
     Math.floor(from / BOARD_WIDTH) === Math.floor(to / BOARD_WIDTH) &&
     Math.abs(from - to) === 1;
 
-  if (moves <= 0) return { ok: false, reason: "run_finished", board: [...board], score, moves };
   if (!Array.isArray(board) || board.length !== BOARD_SIZE ||
-      !board.every((tile) => Number.isInteger(tile) && tile >= 0 && tile < TILE_TYPES) ||
-      !adjacentHorizontal || !Number.isFinite(score) || !Number.isInteger(moves)) {
-    return { ok: false, reason: "invalid_swap", board: [...board], score, moves };
+      !Number.isSafeInteger(score) || score < 0 ||
+      !Number.isSafeInteger(moves) || moves < 0) {
+    return invalidSwapResult(board, score, moves);
+  }
+
+  if (moves === 0) return { ok: false, reason: "run_finished", board: [...board], score, moves };
+  if (!board.every((tile) => Number.isInteger(tile) && tile >= 0 && tile < TILE_TYPES) ||
+      !adjacentHorizontal) {
+    return invalidSwapResult(board, score, moves);
   }
 
   const swapped = [...board];
@@ -135,10 +153,13 @@ export function applySwap(board, swap, score, moves, random = Math.random) {
     matches = findMatches(current);
   }
 
+  const nextScore = score + totalCleared * 10;
+  if (!Number.isSafeInteger(nextScore)) return invalidSwapResult(board, score, moves);
+
   return {
     ok: true,
     board: current,
-    score: score + totalCleared * 10,
+    score: nextScore,
     moves: moves - 1,
     cleared: totalCleared,
     cascades,
