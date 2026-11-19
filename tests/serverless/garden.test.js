@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { harvestCrop, plantCrop, waterCrop } from '../../tgcloud/lib/garden.js';
 
-const crop = { id: 'crop-a', unlocked: true, growDurationMs: 60_000 };
+const crop = { id: 'crop-a', seedItemId: 'seed-a', unlocked: true, growDurationMs: 60_000 };
 const garden = () => ({
   beds: [{ id: 'bed-a', crop: null }],
-  seeds: { 'crop-a': 2 },
+  seeds: { 'seed-a': 2 },
 });
 
 describe('garden crop lifecycle', () => {
@@ -13,7 +13,7 @@ describe('garden crop lifecycle', () => {
     expect(result).toMatchObject({
       ok: true,
       garden: {
-        seeds: { 'crop-a': 1 },
+        seeds: { 'seed-a': 1 },
         beds: [{ crop: { cropId: 'crop-a', plantedAt: 1_000, wateredAt: null, readyAt: null } }],
       },
     });
@@ -24,7 +24,7 @@ describe('garden crop lifecycle', () => {
       bedId: 'bed-a', crop: { ...crop, unlocked: false }, now: 1_000,
     })).toMatchObject({ ok: false, code: 'INVALID_INPUT' });
 
-    expect(plantCrop({ ...garden(), seeds: { 'crop-a': 0 } }, {
+    expect(plantCrop({ ...garden(), seeds: { 'seed-a': 0 } }, {
       bedId: 'bed-a', crop, now: 1_000,
     })).toMatchObject({ ok: false, code: 'NO_SEEDS' });
 
@@ -66,7 +66,7 @@ describe('garden crop lifecycle', () => {
         id: 'bed-a',
         crop: { cropId: 'crop-a', plantedAt: 10, wateredAt: 20, readyAt: null },
       }],
-      seeds: { 'crop-a': 1 },
+      seeds: { 'seed-a': 1 },
     };
     expect(harvestCrop(inconsistent, { bedId: 'bed-a', now: 100_000 }))
       .toMatchObject({ ok: false, code: 'INVALID_INPUT' });

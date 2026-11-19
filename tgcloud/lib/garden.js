@@ -39,7 +39,7 @@ function validateGarden(garden) {
  */
 export function plantCrop(garden, { bedId, crop, now }) {
   if (!validateGarden(garden) || !validId(bedId) || !validTimestamp(now) ||
-      !crop || !validId(crop.id) || crop.unlocked !== true ||
+      !crop || !validId(crop.id) || !validId(crop.seedItemId) || crop.unlocked !== true ||
       !Number.isSafeInteger(crop.growDurationMs) || crop.growDurationMs <= 0) {
     return invalid('INVALID_INPUT');
   }
@@ -48,7 +48,7 @@ export function plantCrop(garden, { bedId, crop, now }) {
   if (bedIndex < 0) return invalid('BED_NOT_FOUND');
   if (garden.beds[bedIndex].crop) return invalid('BED_OCCUPIED');
 
-  const seedCount = Object.hasOwn(garden.seeds, crop.id) ? garden.seeds[crop.id] : 0;
+  const seedCount = Object.hasOwn(garden.seeds, crop.seedItemId) ? garden.seeds[crop.seedItemId] : 0;
   if (!Number.isSafeInteger(seedCount) || seedCount <= 0) return invalid('NO_SEEDS');
 
   const beds = garden.beds.map((bed, index) => index === bedIndex ? {
@@ -65,7 +65,7 @@ export function plantCrop(garden, { bedId, crop, now }) {
     ok: true,
     garden: {
       beds,
-      seeds: { ...garden.seeds, [crop.id]: seedCount - 1 },
+      seeds: { ...garden.seeds, [crop.seedItemId]: seedCount - 1 },
     },
   };
 }

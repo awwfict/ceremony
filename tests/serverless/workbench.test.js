@@ -87,6 +87,21 @@ describe('ingredient-specific processing routes', () => {
     })).toMatchObject({ ok: false, code: 'NO_PROCESSING_STEP' });
   });
 
+  it('does not let a workstation turn ingredients directly into finished tea', () => {
+    const route = [{
+      inputItemId: 'fruit', inputStage: 'raw',
+      stationId: 'washing', outputItemId: 'finished-tea', outputStage: 'finished_tea',
+    }];
+    expect(processAtStation(basket(), {
+      currentItemId: 'fruit', currentStage: 'raw', route,
+      stationId: 'washing', unlockedStationIds: ['washing'], quantity: 1,
+    })).toMatchObject({ ok: false, code: 'INVALID_ROUTE' });
+    expect(processAtStation(basket(), {
+      currentItemId: 'finished-tea', currentStage: 'finished_tea', route: [],
+      stationId: 'washing', unlockedStationIds: ['washing'], quantity: 1,
+    })).toMatchObject({ ok: false, code: 'INVALID_INPUT' });
+  });
+
   it('rejects ambiguous catalog routes rather than choosing one silently', () => {
     const route = [
       { inputItemId: 'fruit', inputStage: 'raw', stationId: 'washing', outputItemId: 'a', outputStage: 'processed' },

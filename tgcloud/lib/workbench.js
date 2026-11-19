@@ -1,7 +1,7 @@
 import { transformBasketItem } from './basket.js';
 
 const validId = (value) => typeof value === 'string' && value.length > 0 && value.length <= 128;
-const VALID_STAGES = new Set(['raw', 'processed', 'finished_tea']);
+const PROCESSABLE_STAGES = new Set(['raw', 'processed']);
 
 function invalid(code) {
   return { ok: false, code };
@@ -20,7 +20,7 @@ export function processAtStation(basket, {
   quantity,
 }) {
   if (
-    !validId(currentItemId) || !VALID_STAGES.has(currentStage) ||
+    !validId(currentItemId) || !PROCESSABLE_STAGES.has(currentStage) ||
     !Array.isArray(route) || !validId(stationId) ||
     !Array.isArray(unlockedStationIds) ||
     !unlockedStationIds.every(validId) ||
@@ -41,8 +41,7 @@ export function processAtStation(basket, {
   if (
     !validId(step.stationId) ||
     !validId(step.outputItemId) ||
-    !VALID_STAGES.has(step.outputStage) ||
-    step.stationId === undefined
+    !PROCESSABLE_STAGES.has(step.outputStage)
   ) {
     return invalid('INVALID_ROUTE');
   }

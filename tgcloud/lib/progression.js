@@ -10,7 +10,7 @@ const LOCATIONS = Object.freeze([
 export function getLocationAccess({ completedOrderCount, level }) {
   if (
     !Number.isSafeInteger(completedOrderCount) || completedOrderCount < 0 ||
-    !Number.isSafeInteger(level) || level < 1
+    !Number.isSafeInteger(level) || level < 0
   ) {
     throw new TypeError('Invalid progression state');
   }
