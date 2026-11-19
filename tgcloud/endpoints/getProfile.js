@@ -1,3 +1,4 @@
+import { EndpointError } from 'sdk';
 import { ensureTelegramPlayer } from '../lib/player-profile-db.js';
 
 /**
@@ -7,7 +8,6 @@ import { ensureTelegramPlayer } from '../lib/player-profile-db.js';
 export default async function (_input, ctx) {
   const user = ctx?.initData?.user;
   if (!user) {
-    const { EndpointError } = await import('sdk');
     throw new EndpointError('Open Ceremony from Telegram to continue.', {
       code: 'TELEGRAM_AUTH_REQUIRED',
     });
