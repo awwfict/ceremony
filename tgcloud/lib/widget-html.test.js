@@ -27,5 +27,9 @@ describe('Telegram Widget document', () => {
     expect(WIDGET_HTML).toContain('const to=old+(deltaX>0?1:-1)');
     expect(WIDGET_HTML).not.toContain("const tile=e.target;clearSelection();if(from<0)return;const to=tile");
   });
+  it('captures the active pointer so pointerup is received even outside the board', () => {
+    expect(WIDGET_HTML).toContain('board.setPointerCapture(e.pointerId)');
+    expect(WIDGET_HTML).toContain("board.addEventListener('pointercancel'");
+  });
 
 });
