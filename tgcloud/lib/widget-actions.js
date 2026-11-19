@@ -1,0 +1,83 @@
+import { applySwap } from './match3.js';
+
+const SWAP_PATTERN = /^swap:(\d{1,2}):(\d{1,2}):(\d{1,10})$/;
+
+/**
+ * Widget requests are deliberately tiny (Telegram allows at most 64 bytes).
+ * The client sends intent plus the version it rendered, never a score or board.
+ * @param {unknown} raw
+ * @returns {{ type: 'swap', from: number, to: number, version: number } | null}
+ */
+export function parseWidgetAction(raw) {
+  if (typeof raw !== 'string' || raw.length > 64) return null;
+  const match = SWAP_PATTERN.exec(raw);
+  if (!match) return null;
+  const [, from, to, version] = match;
+  return {
+    type: 'swap',
+    from: Number(from),
+    to: Number(to),
+    version: Number(version),
+  };
+}
+
+/** @param {{ chatId: number, messageId: number }} message */
+export function makeSessionKey({ chatId, messageId }) {
+  if (!Number.isSafeInteger(chatId) || !Number.isSafeInteger(messageId)) {
+    throw new TypeError('Invalid Telegram message identity');
+  }
+  return `${chatId}:${messageId}`;
+}
+
+/**
+ * Resolve a requested move against a persisted session.
+ *
+ * The repository must implement compareAndSwapSession as one conditional
+ * database UPDATE using the expected version. Only one concurrent request for
+ * a given version can commit, which also makes Telegram query replays harmless.
+ *
+ * @param {{ userId: number, chatId: number, messageId: number, data: unknown }} input
+ * @param {{
+ *   getSession: (key: string) => Promise<any>,
+ *   compareAndSwapSession: (key: string, expectedVersion: number, next: any) => Promise<boolean>
+ * }} repository
+ * @returns {Promise<{ ok: boolean, code: string, session?: any }>}
+ */
+export async function processWidgetAction(input, repository) {
+  const action = parseWidgetAction(input.data);
+  if (!action) return { ok: false, code: 'INVALID_ACTION' };
+
+  const key = makeSessionKey({ chatId: input.chatId, messageId: input.messageId });
+  const session = await repository.getSession(key);
+  if (!session) return { ok: false, code: 'SESSION_NOT_FOUND' };
+  if (session.telegramUserId !== input.userId) return { ok: false, code: 'NOT_YOUR_SESSION' };
+  if (session.chatId !== input.chatId || session.messageId !== input.messageId) {
+    return { ok: false, code: 'SESSION_MISMATCH' };
+  }
+  if (session.status !== 'active') return { ok: false, code: 'RUN_FINISHED', session };
+  if (action.version !== session.version) return { ok: false, code: 'STALE_STATE', session };
+
+  const result = applySwap(
+    session.board,
+    { from: action.from, to: action.to },
+    session.score,
+    session.moves,
+  );
+  if (!result.ok) return { ok: false, code: result.reason.toUpperCase(), session };
+
+  const nextSession = {
+    ...session,
+    board: result.board,
+    score: result.score,
+    moves: result.moves,
+    version: session.version + 1,
+    status: result.moves <= 0 ? 'finished' : 'active',
+  };
+
+  const committed = await repository.compareAndSwapSession(key, session.version, nextSession);
+  if (!committed) {
+    const latest = await repository.getSession(key);
+    return { ok: false, code: 'STALE_STATE', session: latest ?? session };
+  }
+  return { ok: true, code: 'OK', session: nextSession };
+}
