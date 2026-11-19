@@ -25,12 +25,11 @@ export function selectOrderRecipe(discoveredRecipeKeys, random = Math.random) {
 
 /** Whether another order may be generated; an active order is never replaced. */
 export function canIssueOrder({ activeOrder, nextOrderAvailableAt, now }) {
-  if (
-    (activeOrder !== null && activeOrder !== undefined) ||
-    !validTimestamp(nextOrderAvailableAt) ||
-    !validTimestamp(now)
-  ) {
-    return { ok: false, code: activeOrder ? 'ORDER_ALREADY_ACTIVE' : 'INVALID_INPUT' };
+  if (activeOrder !== null && activeOrder !== undefined) {
+    return { ok: false, code: 'ORDER_ALREADY_ACTIVE' };
+  }
+  if (!validTimestamp(nextOrderAvailableAt) || !validTimestamp(now)) {
+    return invalid('INVALID_INPUT');
   }
   if (now < nextOrderAvailableAt) {
     return { ok: false, code: 'COOLDOWN', availableAt: nextOrderAvailableAt };
