@@ -43,8 +43,8 @@ export function plantCrop(garden, { bedId, crop, now }) {
   if (bedIndex < 0) return invalid('BED_NOT_FOUND');
   if (garden.beds[bedIndex].crop) return invalid('BED_OCCUPIED');
 
-  const seedCount = garden.seeds[crop.id] ?? 0;
-  if (seedCount <= 0) return invalid('NO_SEEDS');
+  const seedCount = Object.hasOwn(garden.seeds, crop.id) ? garden.seeds[crop.id] : 0;
+  if (!Number.isSafeInteger(seedCount) || seedCount <= 0) return invalid('NO_SEEDS');
 
   const beds = garden.beds.map((bed, index) => index === bedIndex ? {
     ...bed,
@@ -77,6 +77,7 @@ export function waterCrop(garden, { bedId, crop, now }) {
   if (bedIndex < 0) return invalid('BED_NOT_FOUND');
   const planted = garden.beds[bedIndex].crop;
   if (!planted) return invalid('BED_EMPTY');
+  if (now < planted.plantedAt) return invalid('INVALID_INPUT');
   if (planted.cropId !== crop.id) return invalid('CROP_MISMATCH');
   if (planted.wateredAt !== null && planted.wateredAt !== undefined) {
     return invalid('ALREADY_WATERED');
