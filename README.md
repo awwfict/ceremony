@@ -244,6 +244,8 @@ Animations should be short, smooth, and non-blocking.
 ## 12. Open design decisions
 
 The following parameters are intentionally not finalized:
+- Match-3 starting moves per run, score rules, and how score converts into resource rewards.
+- The exact tile/resource catalog and drop rules for each location.
 
 - names and properties of starting crops and ingredients;
 - exact growing and processing times;
