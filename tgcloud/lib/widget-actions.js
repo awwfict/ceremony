@@ -1,6 +1,6 @@
 import { applySwap } from './match3.js';
 
-const SWAP_PATTERN = /^swap:(\\d{1,2}):(\\d{1,2}):(\\d{1,10})$/;
+const SWAP_PATTERN = /^swap:(\d{1,2}):(\d{1,2}):(\d{1,10})$/;
 
 /**
  * Widget requests are deliberately tiny (Telegram allows at most 64 bytes).
