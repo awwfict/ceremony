@@ -121,6 +121,16 @@ describe('single active Match-3 Widget session', () => {
     expect(repository.current().lockToken).toBeNull();
   });
 
+  it('rejects an active session whose stored message identity is inconsistent', async () => {
+    const previous = activeSession({ sessionKey: '123:999' });
+    const repository = memoryRepository(previous);
+    const result = await registerWidgetSession({
+      telegramUserId: 123, chatId: 123, messageId: 21,
+      activeSession: previous, initialState: null, now: now(),
+    }, repository);
+    expect(result).toEqual({ ok: false, code: 'INVALID_ACTIVE_SESSION' });
+  });
+
   it('rejects a stale rebind if the active session changed concurrently', async () => {
     const previous = activeSession();
     const repository = memoryRepository(activeSession({ version: 5 }));

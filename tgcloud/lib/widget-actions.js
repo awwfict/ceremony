@@ -58,6 +58,24 @@ async function publishBestEffort(repository, session) {
  * @returns {Promise<{ ok: boolean, code: string, session?: any, syncPending?: boolean }>}
  */
 export async function processWidgetAction(input, repository) {
+  if (
+    !input || typeof input !== 'object' ||
+    !Number.isSafeInteger(input.userId) || input.userId <= 0 ||
+    !Number.isSafeInteger(input.chatId) || input.chatId <= 0 ||
+    !Number.isSafeInteger(input.messageId) || input.messageId <= 0
+  ) {
+    return { ok: false, code: 'INVALID_CONTEXT' };
+  }
+  if (
+    !repository ||
+    typeof repository.getSession !== 'function' ||
+    typeof repository.acquireSessionLock !== 'function' ||
+    typeof repository.releaseSessionLock !== 'function' ||
+    typeof repository.compareAndSwapSession !== 'function'
+  ) {
+    throw new TypeError('Invalid Widget action repository');
+  }
+
   const action = parseWidgetAction(input.data);
   if (!action) return { ok: false, code: 'INVALID_ACTION' };
 

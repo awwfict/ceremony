@@ -40,7 +40,7 @@ export async function registerWidgetSession({
 }, repository) {
   if (
     !validInteger(telegramUserId) || telegramUserId <= 0 ||
-    !validInteger(chatId) || !validInteger(messageId) || messageId <= 0 ||
+    !validInteger(chatId) || chatId <= 0 || !validInteger(messageId) || messageId <= 0 ||
     !validDate(now) ||
     !repository ||
     typeof repository.insertSession !== 'function' ||
@@ -55,6 +55,12 @@ export async function registerWidgetSession({
   if (activeSession !== null && activeSession !== undefined) {
     if (
       activeSession.telegramUserId !== telegramUserId ||
+      !validInteger(activeSession.chatId) || activeSession.chatId <= 0 ||
+      !validInteger(activeSession.messageId) || activeSession.messageId <= 0 ||
+      activeSession.sessionKey !== makeSessionKey({
+        chatId: activeSession.chatId,
+        messageId: activeSession.messageId,
+      }) ||
       activeSession.status !== 'active' ||
       !validBoard(activeSession.board) ||
       !validInteger(activeSession.score) || activeSession.score < 0 ||
