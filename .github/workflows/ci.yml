@@ -5,7 +5,7 @@ on:
   pull_request:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   quality:
@@ -23,17 +23,27 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Commit generated lockfile once
+        run: |
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile is already committed."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Add npm lockfile"
+            git push
+          fi
 
       - name: Dependency security audit
         run: npm audit --audit-level=moderate
-
-      - name: Upload generated lockfile (temporary)
-        uses: actions/upload-artifact@v4
-        with:
-          name: ceremony-package-lock
-          path: package-lock.json
-          if-no-files-found: error
 
       - name: Typecheck
         run: npm run typecheck
