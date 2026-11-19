@@ -8,6 +8,17 @@
 
 The Widget and Mini App are different Telegram products and must not be treated as interchangeable. The Widget is a self-contained HTML document with strict size and runtime limits. It cannot make network requests or load external assets. It sends compact player actions to the bot using `TelegramWidget.request()`.
 
+## Authentication and account identity
+
+Ceremony uses the Telegram account itself as the single player identity. There is no separate Ceremony password, email login, or client-selected user ID.
+
+- **Telegram Widget:** each `widget_query` contains Telegram-authenticated `from` data. The handler validates the private-chat context and binds the game session to that sender's Telegram ID.
+- **Telegram Mini App:** the Mini App calls Telegram Serverless endpoints through `Telegram.WebApp.Serverless.call()`. Telegram Serverless validates the Mini App `initData` before invoking an endpoint and supplies the verified user as `ctx.initData.user`. The endpoint must use this context value, never a user ID supplied in the request body or `initDataUnsafe` on the client.
+- **Canonical player:** `players.telegram_user_id` is the primary key. Widget sessions and all future progression tables reference this same Telegram ID. A first interaction creates the profile; later interactions refresh public profile metadata without changing the account key or creation date.
+- **No extra login screen:** when Ceremony is opened inside Telegram, authentication is automatic. A browser preview outside Telegram is not an authenticated game session. The separate Telegram Login Widget / OAuth flow is unnecessary for this Telegram-hosted Mini App.
+
+The bot token and Serverless credentials remain server-side. They must never be embedded in the Mini App bundle, Widget HTML, or client requests.
+
 ## Trust and state boundaries
 
 The backend is authoritative for all game state and rewards: board state, remaining moves, score, inventory, coins, XP, orders, unlocks, and discovered recipes. The client sends only an action (for example, a horizontal swap); it never submits a score or reward to be trusted.
