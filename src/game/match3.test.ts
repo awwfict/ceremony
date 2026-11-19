@@ -96,8 +96,8 @@ describe("authoritative swap rules", () => {
   it("clamps finite random values to valid tile ids", () => {
     const high = createBoard(() => 2);
     const low = createBoard(() => -1);
-    expect(high.every((tile) => Number.isInteger(tile) && tile >= 0 && tile < 6)).toBe(true);
-    expect(low.every((tile) => Number.isInteger(tile) && tile >= 0 && tile < 6)).toBe(true);
+    expect(high.every((tile: number) => Number.isInteger(tile) && tile >= 0 && tile < 6)).toBe(true);
+    expect(low.every((tile: number) => Number.isInteger(tile) && tile >= 0 && tile < 6)).toBe(true);
   });
 
   it("does not allow moves after the run ends", () => {

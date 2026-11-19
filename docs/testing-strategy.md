@@ -12,6 +12,7 @@ Match-3 cases:
 - board generation has the agreed 8 columns and 7 rows;
 - a generated board has no accidental starting matches;
 - only a horizontal neighbouring swap is accepted;
+- every generated and post-move board has at least one legal horizontal move, or is reshuffled without consuming a move;
 - non-adjacent, cross-row, malformed, and out-of-range swaps are rejected without changing state;
 - swaps that create no match are reverted and do not consume a move;
 - matches of 3+ are detected horizontally and vertically, including overlapping runs;

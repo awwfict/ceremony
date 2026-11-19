@@ -73,7 +73,7 @@ Grow tea bases and other garden crops; gather additional ingredients in Match-3 
 - Meadow: flowers and herbs; opens after the first completed order.
 - Forest: berries and forest plants; opens at level 10.
 - Plantation: fruits and citrus, with a changing daily fruit set; opens at level 20.
-- Match-3 runs continue while moves remain. A new run can be started after moves run out.
+- Match-3 runs continue while moves remain. If no valid horizontal swap remains, the board is reshuffled without consuming a move. A new run can be started after moves run out.
 
 ### Workbench
 

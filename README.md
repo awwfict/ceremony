@@ -61,6 +61,7 @@ The garden is a separate system and is not considered a Match-3 location.
 - When all moves are used, the current run ends.
 - The player can then start a new run.
 - Each location has its own theme and resource pool.
+- If no valid horizontal swap remains, the board is reshuffled without consuming a move.
 - In Plantation, the available fruit set changes daily.
 
 ## 4. Workshop and ingredient processing
