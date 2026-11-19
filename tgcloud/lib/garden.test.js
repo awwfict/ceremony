@@ -60,6 +60,18 @@ describe('garden crop lifecycle', () => {
       .toMatchObject({ ok: false, code: 'BED_EMPTY' });
   });
 
+  it('rejects inconsistent persisted crop timestamps', () => {
+    const inconsistent = {
+      beds: [{
+        id: 'bed-a',
+        crop: { cropId: 'crop-a', plantedAt: 10, wateredAt: 20, readyAt: null },
+      }],
+      seeds: { 'crop-a': 1 },
+    };
+    expect(harvestCrop(inconsistent, { bedId: 'bed-a', now: 100_000 }))
+      .toMatchObject({ ok: false, code: 'INVALID_INPUT' });
+  });
+
   it('rejects invalid timestamps and crop definitions', () => {
     expect(plantCrop(garden(), { bedId: 'bed-a', crop, now: -1 }))
       .toMatchObject({ ok: false, code: 'INVALID_INPUT' });
