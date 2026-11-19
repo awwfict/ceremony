@@ -30,6 +30,10 @@ const session = () => ({
   status: 'active',
 });
 
+const action = () => ({
+  userId: 7, chatId: 100, messageId: 200, data: 'swap:2:3:0',
+});
+
 describe('widget action payload', () => {
   it('accepts only compact versioned horizontal-swap commands', () => {
     expect(parseWidgetAction('swap:2:3:14')).toEqual({
@@ -44,9 +48,7 @@ describe('widget action payload', () => {
 describe('authoritative widget action processing', () => {
   it('commits one valid move and increments the session version', async () => {
     const repo = repositoryFor(session());
-    const result = await processWidgetAction({
-      userId: 7, chatId: 100, messageId: 200, data: 'swap:2:3:0',
-    }, repo);
+    const result = await processWidgetAction(action(), repo);
     expect(result.ok).toBe(true);
     expect(result.session.version).toBe(1);
     expect(result.session.moves).toBe(19);
@@ -56,16 +58,14 @@ describe('authoritative widget action processing', () => {
 
   it('does not let another Telegram user access the session', async () => {
     const repo = repositoryFor(session());
-    const result = await processWidgetAction({
-      userId: 8, chatId: 100, messageId: 200, data: 'swap:2:3:0',
-    }, repo);
+    const result = await processWidgetAction({ ...action(), userId: 8 }, repo);
     expect(result).toMatchObject({ ok: false, code: 'NOT_YOUR_SESSION' });
     expect(repo.current().version).toBe(0);
   });
 
   it('rejects a replay or stale board version without consuming another move', async () => {
     const repo = repositoryFor(session());
-    const input = { userId: 7, chatId: 100, messageId: 200, data: 'swap:2:3:0' };
+    const input = action();
     const first = await processWidgetAction(input, repo);
     const replay = await processWidgetAction(input, repo);
     expect(first.ok).toBe(true);
@@ -74,7 +74,7 @@ describe('authoritative widget action processing', () => {
     expect(repo.current().moves).toBe(19);
   });
 
-  it('publishes the new Widget state before committing the move', async () => {
+  it('commits the database state before publishing the Widget projection', async () => {
     const repo = repositoryFor(session());
     const order = [];
     repo.publishSession = async () => { order.push('publish'); };
@@ -83,27 +83,36 @@ describe('authoritative widget action processing', () => {
       order.push('commit');
       return compareAndSwap(...args);
     };
-    const result = await processWidgetAction({
-      userId: 7, chatId: 100, messageId: 200, data: 'swap:2:3:0',
-    }, repo);
+    const result = await processWidgetAction(action(), repo);
     expect(result.ok).toBe(true);
-    expect(order).toEqual(['publish', 'commit']);
+    expect(order).toEqual(['commit', 'publish']);
   });
 
-  it('does not consume a move when publishing the Widget state fails', async () => {
+  it('keeps a committed move when Telegram display synchronization fails', async () => {
     const repo = repositoryFor(session());
     repo.publishSession = async () => { throw new Error('Telegram edit failed'); };
-    await expect(processWidgetAction({
-      userId: 7, chatId: 100, messageId: 200, data: 'swap:2:3:0',
-    }, repo)).rejects.toThrow('Telegram edit failed');
-    expect(repo.current().version).toBe(0);
-    expect(repo.current().moves).toBe(20);
+    const result = await processWidgetAction(action(), repo);
+    expect(result).toMatchObject({ ok: true, code: 'OK', syncPending: true });
+    expect(result.session.version).toBe(1);
+    expect(repo.current().version).toBe(1);
+    expect(repo.current().moves).toBe(19);
+  });
+
+  it('rejects two concurrent actions for the same version after only one commit', async () => {
+    const repo = repositoryFor(session());
+    const results = await Promise.all([
+      processWidgetAction(action(), repo),
+      processWidgetAction(action(), repo),
+    ]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(results.filter((result) => result.code === 'STALE_STATE')).toHaveLength(1);
+    expect(repo.current().version).toBe(1);
+    expect(repo.current().moves).toBe(19);
   });
 
   it('rejects a command for a missing session', async () => {
     const repo = repositoryFor(null);
-    expect(await processWidgetAction({
-      userId: 7, chatId: 100, messageId: 200, data: 'swap:2:3:0',
-    }, repo)).toMatchObject({ ok: false, code: 'SESSION_NOT_FOUND' });
+    expect(await processWidgetAction(action(), repo))
+      .toMatchObject({ ok: false, code: 'SESSION_NOT_FOUND' });
   });
 });
