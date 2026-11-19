@@ -60,6 +60,9 @@ The Telegram SDK handler still needs runtime-level tests through `npx tgcloud ru
 
 These cannot be fully replaced by unit tests. Before calling a build playable, verify on a real Telegram iOS client:
 - the bot sends the Widget successfully;
+- the Widget session owner and the Mini App's verified `ctx.initData.user.id` resolve to the same canonical player profile;
+- the Mini App calls `getProfile` through `Telegram.WebApp.Serverless.call()` and receives the profile without sending a client-selected user ID;
+- opening the local browser preview does not create an authenticated Telegram session or grant access to player data;
 - the Widget opens and reports readiness;
 - the initial sync request reaches the handler and returns the authoritative state;
 - horizontal drag input works without triggering chat scrolling;
