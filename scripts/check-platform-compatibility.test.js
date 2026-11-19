@@ -26,6 +26,11 @@ describe('Telegram platform compatibility parsers', () => {
       .toBe('October 6, 2026');
   });
 
+  it('detects a date when the hosted documentation omits heading markup', () => {
+    expect(parseLatestServerlessChangeDate('Recent changes October 6, 2026 — CLI version 0.2.0'))
+      .toBe('October 6, 2026');
+  });
+
   it('returns null when a source format is not recognized', () => {
     expect(parseLatestBotApiVersion('No version here')).toBeNull();
     expect(parseLatestServerlessChangeDate('<h4>Getting started</h4>')).toBeNull();

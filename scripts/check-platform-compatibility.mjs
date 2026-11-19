@@ -14,7 +14,11 @@ export function parseLatestServerlessChangeDate(document) {
   if (htmlMatch) return htmlMatch[1];
 
   const markdownMatch = document.match(/^####\s+([A-Z][a-z]+\s+\d{1,2},\s+\d{4})\s*$/m);
-  return markdownMatch?.[1] ?? null;
+  if (markdownMatch) return markdownMatch[1];
+
+  // The hosted documentation may render the date without a semantic heading.
+  const plainTextMatch = document.match(/\b([A-Z][a-z]+\s+\d{1,2},\s+\d{4})\b/);
+  return plainTextMatch?.[1] ?? null;
 }
 
 async function fetchDocument(url) {
