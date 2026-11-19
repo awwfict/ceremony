@@ -50,6 +50,9 @@ jobs:
       - name: Check Telegram Serverless modules
         run: npm run check:serverless
 
+      - name: Validate Telegram Widget limits and sandbox rules
+        run: npm run check:widget
+
       - name: Run unit tests
         run: npm test
 
