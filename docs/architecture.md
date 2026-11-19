@@ -16,7 +16,9 @@ Telegram authenticates the sender of a \`widget_query\`. The handler must valida
 
 Every Widget query must be answered through \`answerWidgetQuery\` within 15 seconds, including rejected actions. The answer is returned to that Widget only. Persistent Widget display state is synchronized separately through \`editMessageWidgetData\`.
 
-The database is authoritative. A valid move is committed with a conditional version check before the Widget's display state is updated. The query answer immediately returns the committed state to the active Widget. If Telegram cannot update the stored \`chat_data\`, the next open-time \`sync\` request reconciles the display with the database. An unchanged \`editMessageWidgetData\` result is treated as success, as required by Telegram's API guidance.
+The database is authoritative. Each action acquires a short-lived per-session lease. For a valid move, the backend first updates the Widget projection, then commits the move with a conditional version-and-lease check, following Telegram's documented order. If the edit fails, the move is not consumed; if the database commit fails, the previous projection is restored best-effort. The query answer returns the authoritative session to the active Widget. An open-time `sync` request repairs persistent display state after interrupted or ambiguous requests. An unchanged `editMessageWidgetData` result is treated as success.
+
+
 
 ## Serverless backend
 

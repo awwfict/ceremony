@@ -115,6 +115,7 @@ describe('authoritative widget action processing', () => {
     expect(repo.current().version).toBe(0);
     expect(repo.current().moves).toBe(20);
     expect(publishCalls).toBe(2);
+    expect(result.syncPending).toBe(false);
     expect(repo.isLocked()).toBe(false);
   });
 
@@ -154,7 +155,8 @@ describe('authoritative widget action processing', () => {
     const published = [];
     repo.publishSession = async (value) => { published.push(structuredClone(value)); };
     repo.compareAndSwapSession = async () => { throw new Error('database unavailable'); };
-    await expect(processWidgetAction(action(), repo)).rejects.toThrow('database unavailable');
+    const result = await processWidgetAction(action(), repo);
+    expect(result).toMatchObject({ ok: false, code: 'TEMPORARY_ERROR', session: { version: 0 } });
     expect(published.map((value) => value.version)).toEqual([1, 0]);
     expect(repo.current().version).toBe(0);
     expect(repo.isLocked()).toBe(false);

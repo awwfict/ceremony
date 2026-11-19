@@ -16,7 +16,9 @@ The Widget sends compact actions through \`TelegramWidget.request(data)\`. For M
 
 The bot receives \`widget_query\` updates. The handler must validate the authenticated Telegram user, chat/message context, current persisted session, and requested move. It must answer every query within 15 seconds, including invalid or stale actions. Persistent Widget display data is changed separately from the query answer.
 
-The database is authoritative. A move is committed with a conditional version check, and the query answer returns the committed state to the active Widget. The handler then attempts to update Telegram's stored \`chat_data\`. If that update fails, the open-time \`sync\` request repairs the display from the database. An unchanged Widget data edit is treated as success.
+The database is authoritative. Each action acquires a short-lived per-session lease. A valid move updates Telegram's Widget data first, then commits through a conditional version-and-lease check. If the edit fails, no move is consumed; if the database commit fails, the handler attempts to restore the previous Widget data. An open-time `sync` request repairs persistent state after an interrupted request. An unchanged Widget data edit is treated as success.
+
+
 
 Before sending, measure the exact HTML with \`zlib.compress(html.encode(), 9)\` and check Telegram's current Widget limits. The final implementation must be tested in the real Telegram iOS client; a browser preview is not a substitute for Telegram's sandbox.
 

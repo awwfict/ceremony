@@ -131,8 +131,8 @@ export async function processWidgetAction(input, repository) {
     // fails ambiguously, try to restore the previous projection before returning.
     const published = await publishBestEffort(repository, nextSession);
     if (!published) {
-      await publishBestEffort(repository, session);
-      return { ok: false, code: 'SYNC_FAILED', session, syncPending: true };
+      const restored = await publishBestEffort(repository, session);
+      return { ok: false, code: 'SYNC_FAILED', session, syncPending: !restored };
     }
 
     let committed;
@@ -144,8 +144,9 @@ export async function processWidgetAction(input, repository) {
         nextSession,
       );
     } catch (error) {
-      await publishBestEffort(repository, session);
-      throw error;
+      const restored = await publishBestEffort(repository, session);
+      console.error('Widget session commit failed', error);
+      return { ok: false, code: 'TEMPORARY_ERROR', session, syncPending: !restored };
     }
 
     if (!committed) {
