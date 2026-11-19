@@ -6,9 +6,17 @@ import { WIDGET_HTML } from '../lib/widget-html.js';
 import { buildWidgetOptions } from '../lib/widget-message.js';
 
 export default async function (message) {
-  const command = (message.text ?? '').trim().split(/\s+/, 1)[0].split('@')[0];
+  if (!message || typeof message !== 'object') return;
+  const text = typeof message.text === 'string' ? message.text : '';
+  const command = text.trim().split(/\s+/, 1)[0].split('@')[0];
   if (command !== '/start' && command !== '/play') return;
-  if (message.chat?.type !== 'private' || !message.from?.id) {
+  if (!message.chat || !Number.isSafeInteger(message.chat.id)) return;
+  if (
+    message.chat.type !== 'private' ||
+    !Number.isSafeInteger(message.from?.id) ||
+    message.from.id <= 0 ||
+    message.chat.id !== message.from.id
+  ) {
     await api.sendMessage({
       chat_id: message.chat.id,
       text: 'Ceremony is currently available in a private chat with the bot.',
