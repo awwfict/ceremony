@@ -51,3 +51,15 @@ export const discoveredRecipes = table('discovered_recipes', {
     .on(t.telegramUserId, t.recipeKey),
   playerIdx: index('discovered_recipes_player_idx').on(t.telegramUserId),
 }));
+
+
+/**
+ * Canonical per-player game state shared by the Widget and Mini App.
+ * Widget chat_data remains a compact display projection, not the full state.
+ */
+export const playerGameStates = table('player_game_states', {
+  telegramUserId: integer('telegram_user_id').primaryKey(),
+  state: json('state').notNull(),
+  version: integer('version').notNull().default(0),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+});
