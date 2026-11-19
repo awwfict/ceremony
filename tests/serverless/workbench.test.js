@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import { processAtStation } from '../../tgcloud/lib/workbench.js';
+
+const basket = () => ({
+  stacks: [
+    { itemId: 'fruit', stage: 'raw', quantity: 2 },
+    { itemId: 'tea-leaf', stage: 'raw', quantity: 3 },
+  ],
+});
+
+describe('ingredient-specific processing routes', () => {
+  it('follows the next configured station for a fruit route', () => {
+    const route = [
+      {
+        inputItemId: 'fruit', inputStage: 'raw',
+        stationId: 'washing', outputItemId: 'washed-fruit', outputStage: 'processed',
+      },
+      {
+        inputItemId: 'washed-fruit', inputStage: 'processed',
+        stationId: 'cutting', outputItemId: 'cut-fruit', outputStage: 'processed',
+      },
+    ];
+
+    const washed = processAtStation(basket(), {
+      currentItemId: 'fruit', currentStage: 'raw', route,
+      stationId: 'washing', unlockedStationIds: ['washing', 'cutting'], quantity: 1,
+    });
+    expect(washed).toMatchObject({
+      ok: true,
+      basket: {
+        stacks: [
+          { itemId: 'fruit', stage: 'raw', quantity: 1 },
+          { itemId: 'tea-leaf', stage: 'raw', quantity: 3 },
+          { itemId: 'washed-fruit', stage: 'processed', quantity: 1 },
+        ],
+      },
+    });
+
+    const cut = processAtStation(washed.basket, {
+      currentItemId: 'washed-fruit', currentStage: 'processed', route,
+      stationId: 'cutting', unlockedStationIds: ['washing', 'cutting'], quantity: 1,
+    });
+    expect(cut.basket.stacks.at(-1)).toEqual({
+      itemId: 'cut-fruit', stage: 'processed', quantity: 1,
+    });
+  });
+
+  it('allows a different processing route for tea leaves', () => {
+    const route = [{
+      inputItemId: 'tea-leaf', inputStage: 'raw',
+      stationId: 'drying_fermentation',
+      outputItemId: 'processed-tea-leaf', outputStage: 'processed',
+    }];
+    const result = processAtStation(basket(), {
+      currentItemId: 'tea-leaf', currentStage: 'raw', route,
+      stationId: 'drying_fermentation',
+      unlockedStationIds: ['drying_fermentation'], quantity: 2,
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      basket: {
+        stacks: [
+          { itemId: 'fruit', stage: 'raw', quantity: 2 },
+          { itemId: 'tea-leaf', stage: 'raw', quantity: 1 },
+          { itemId: 'processed-tea-leaf', stage: 'processed', quantity: 2 },
+        ],
+      },
+    });
+  });
+
+  it('rejects locked stations, wrong stations, and missing route steps', () => {
+    const route = [{
+      inputItemId: 'fruit', inputStage: 'raw',
+      stationId: 'washing', outputItemId: 'washed-fruit', outputStage: 'processed',
+    }];
+    const input = {
+      currentItemId: 'fruit', currentStage: 'raw', route,
+      unlockedStationIds: [], quantity: 1,
+    };
+    expect(processAtStation(basket(), { ...input, stationId: 'washing' }))
+      .toMatchObject({ ok: false, code: 'STATION_LOCKED' });
+    expect(processAtStation(basket(), {
+      ...input, stationId: 'cutting', unlockedStationIds: ['washing'],
+    })).toMatchObject({ ok: false, code: 'WRONG_STATION' });
+    expect(processAtStation(basket(), {
+      ...input, currentItemId: 'unknown', stationId: 'washing', unlockedStationIds: ['washing'],
+    })).toMatchObject({ ok: false, code: 'NO_PROCESSING_STEP' });
+  });
+
+  it('rejects ambiguous catalog routes rather than choosing one silently', () => {
+    const route = [
+      { inputItemId: 'fruit', inputStage: 'raw', stationId: 'washing', outputItemId: 'a', outputStage: 'processed' },
+      { inputItemId: 'fruit', inputStage: 'raw', stationId: 'cutting', outputItemId: 'b', outputStage: 'processed' },
+    ];
+    expect(processAtStation(basket(), {
+      currentItemId: 'fruit', currentStage: 'raw', route,
+      stationId: 'washing', unlockedStationIds: ['washing', 'cutting'], quantity: 1,
+    })).toMatchObject({ ok: false, code: 'AMBIGUOUS_PROCESSING_ROUTE' });
+  });
+});
