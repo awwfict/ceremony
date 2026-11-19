@@ -56,12 +56,16 @@ export default function App() {
   const [area, setArea] = useState<Area>('Garden');
   const [telegramProfile, setTelegramProfile] = useState<TelegramPlayerProfile | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [previewMode, setPreviewMode] = useState(false);
 
   useEffect(() => {
     let active = true;
     authenticateWithTelegram()
       .then((profile) => {
-        if (active) setTelegramProfile(profile);
+        if (active) {
+          setTelegramProfile(profile);
+          setPreviewMode(profile === null);
+        }
       })
       .catch((error: unknown) => {
         if (active) {
@@ -115,6 +119,7 @@ export default function App() {
             <b>CEREMONY</b>
             <small>TEA GARDEN</small>
             {telegramProfile && <small className="account-label">SIGNED IN · {telegramProfile.firstName}</small>}
+            {previewMode && <small className="account-label">LOCAL PREVIEW · NOT SAVED</small>}
             {authError && <small className="account-label">TELEGRAM SIGN-IN REQUIRED</small>}
           </span>
         </button>
@@ -138,7 +143,7 @@ export default function App() {
           <GardenScene stage={stage} />
           <section className="garden-status">
             <div><span className="status-dot" /><span>YOUR GARDEN</span></div>
-            <p>{authError ? 'Please reopen Ceremony from its Telegram bot to verify your account.' : message}</p>
+            <p>{authError ? 'Please reopen Ceremony from its Telegram bot to verify your account.' : previewMode ? 'Local preview only. Progress is not saved; open Ceremony from Telegram to sign in.' : message}</p>
           </section>
           <section className="bed-controls" aria-live="polite">
             <div className="bed-progress">
