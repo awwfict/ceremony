@@ -29,6 +29,11 @@ describe('Telegram Widget document', () => {
     expect(WIDGET_HTML).toContain('const to=old+(deltaX>0?1:-1)');
     expect(WIDGET_HTML).not.toContain("const tile=e.target;clearSelection();if(from<0)return;const to=tile");
   });
+  it('does not expose the internal session version as a run number', () => {
+    expect(WIDGET_HTML).not.toContain('id="version"');
+    expect(WIDGET_HTML).not.toContain("Run '+(state.version+1)");
+  });
+
   it('respects Telegram request limits and reduced-motion preferences', () => {
     expect(WIDGET_HTML).toContain('requestTimes.length>=5');
     expect(WIDGET_HTML).toContain('now-t<5000');
