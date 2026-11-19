@@ -170,9 +170,11 @@ describe('authoritative widget action processing', () => {
 
   it('rejects invalid Telegram identities before accessing the repository', async () => {
     const repo = repositoryFor(session());
+    const getSession = vi.fn(repo.getSession);
+    repo.getSession = getSession;
     const result = await processWidgetAction({ ...action(), chatId: 0 }, repo);
     expect(result).toMatchObject({ ok: false, code: 'INVALID_CONTEXT' });
-    expect(repo.getSession).not.toHaveBeenCalled();
+    expect(getSession).not.toHaveBeenCalled();
   });
 
   it('rejects a command for a missing session', async () => {
