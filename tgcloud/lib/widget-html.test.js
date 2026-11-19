@@ -18,5 +18,7 @@ describe('Telegram Widget document', () => {
     expect(WIDGET_HTML).not.toContain('.closest(');
     expect(WIDGET_HTML).not.toContain('querySelectorAll(');
     expect(WIDGET_HTML).not.toContain('Georgia');
+    expect(WIDGET_HTML).toContain('next.version>=state.version');
+    expect(WIDGET_HTML).toContain("if(state&&state.status==='active')say('Board ready.')");
   });
 });

@@ -98,8 +98,10 @@ export async function processWidgetAction(input, repository) {
   };
 
   // Commit first. Telegram Widget data is a display projection, not the source
-  // of truth. If publishing fails, answerWidgetQuery still returns the committed
-  // state to this client and the next stale-version request can resync the view.
+  // of truth. This intentionally differs from Telegram's suggested edit-then-commit
+  // sequence: the conditional DB write prevents duplicate moves, the query answer
+  // returns the committed state immediately, and an open-time sync repairs chat_data
+  // if Telegram rejects the projection update.
   const committed = await repository.compareAndSwapSession(key, session.version, nextSession);
   if (!committed) {
     const latest = await repository.getSession(key);

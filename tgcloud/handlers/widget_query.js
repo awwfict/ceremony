@@ -65,11 +65,21 @@ export default async function (query) {
         .get(),
 
       publishSession: async (session) => {
-        await api.editMessageWidgetData({
-          chat_id: identity.chatId,
-          message_id: identity.messageId,
-          chat_data: widgetState(session),
-        });
+        try {
+          await api.editMessageWidgetData({
+            chat_id: identity.chatId,
+            message_id: identity.messageId,
+            chat_data: widgetState(session),
+          });
+        } catch (error) {
+          // Telegram reports an unchanged projection as a 400 error. The docs
+          // explicitly say to treat this no-op as success, not as a sync failure.
+          if (error?.code === 400 && /message is not modified/i.test(error.description ?? '')) {
+            return;
+          }
+          console.warn('Could not sync Telegram Widget state', error);
+          throw error;
+        }
       },
 
       compareAndSwapSession: async (key, expectedVersion, next) => {
