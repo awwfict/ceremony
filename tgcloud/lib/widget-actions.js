@@ -1,6 +1,6 @@
 import { applySwap } from './match3.js';
 
-const SWAP_PATTERN = /^swap:(\d{1,2}):(\d{1,2}):(\d{1,10})$/;
+const SWAP_PATTERN = /^swap:(\\d{1,2}):(\\d{1,2}):(\\d{1,10})$/;
 
 /**
  * Widget requests are deliberately tiny (Telegram allows at most 64 bytes).
@@ -29,12 +29,26 @@ export function makeSessionKey({ chatId, messageId }) {
   return `${chatId}:${messageId}`;
 }
 
+async function publishBestEffort(repository, session) {
+  if (!repository.publishSession) return true;
+  try {
+    await repository.publishSession(session);
+    return true;
+  } catch {
+    // The authoritative database state is already committed (or was read as
+    // current). The query response still returns it to this Widget instance.
+    // A later stale-version request can reconcile the persistent Widget data.
+    return false;
+  }
+}
+
 /**
  * Resolve a requested move against a persisted session.
  *
  * The repository must implement compareAndSwapSession as one conditional
  * database UPDATE using the expected version. Only one concurrent request for
- * a given version can commit, which also makes Telegram query replays harmless.
+ * a given version can commit. The database is authoritative; Widget display
+ * data is a recoverable projection of that state.
  *
  * @param {{ userId: number, chatId: number, messageId: number, data: unknown }} input
  * @param {{
@@ -42,7 +56,7 @@ export function makeSessionKey({ chatId, messageId }) {
  *   compareAndSwapSession: (key: string, expectedVersion: number, next: any) => Promise<boolean>,
  *   publishSession?: (next: any) => Promise<void>
  * }} repository
- * @returns {Promise<{ ok: boolean, code: string, session?: any }>}
+ * @returns {Promise<{ ok: boolean, code: string, session?: any, syncPending?: boolean }>}
  */
 export async function processWidgetAction(input, repository) {
   const action = parseWidgetAction(input.data);
@@ -57,8 +71,8 @@ export async function processWidgetAction(input, repository) {
   }
   if (session.status !== 'active') return { ok: false, code: 'RUN_FINISHED', session };
   if (action.version !== session.version) {
-    if (repository.publishSession) await repository.publishSession(session);
-    return { ok: false, code: 'STALE_STATE', session };
+    const published = await publishBestEffort(repository, session);
+    return { ok: false, code: 'STALE_STATE', session, syncPending: !published };
   }
 
   const result = applySwap(
@@ -78,15 +92,27 @@ export async function processWidgetAction(input, repository) {
     status: result.moves <= 0 ? 'finished' : 'active',
   };
 
-  // Publish first; only commit the authoritative turn if Telegram accepted the
-  // Widget state edit. If a concurrent request wins the version race, restore
-  // the latest committed state below.
-  if (repository.publishSession) await repository.publishSession(nextSession);
+  // Commit first. Telegram Widget data is a display projection, not the source
+  // of truth. If publishing fails, answerWidgetQuery still returns the committed
+  // state to this client and the next stale-version request can resync the view.
   const committed = await repository.compareAndSwapSession(key, session.version, nextSession);
   if (!committed) {
     const latest = await repository.getSession(key);
-    if (latest && repository.publishSession) await repository.publishSession(latest);
-    return { ok: false, code: 'STALE_STATE', session: latest ?? session };
+    const current = latest ?? session;
+    const published = await publishBestEffort(repository, current);
+    return {
+      ok: false,
+      code: 'STALE_STATE',
+      session: current,
+      syncPending: !published,
+    };
   }
-  return { ok: true, code: 'OK', session: nextSession };
+
+  const published = await publishBestEffort(repository, nextSession);
+  return {
+    ok: true,
+    code: 'OK',
+    session: nextSession,
+    syncPending: !published,
+  };
 }
