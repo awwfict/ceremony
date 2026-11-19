@@ -13,6 +13,8 @@ describe('Telegram Widget document', () => {
     expect(WIDGET_HTML).toContain('TelegramWidget.request');
     expect(WIDGET_HTML).toContain("TelegramWidget.request('sync')");
     expect(WIDGET_HTML).toContain('chatDataChanged');
+    expect(WIDGET_HTML).toContain("state.status==='initializing'");
+    expect(WIDGET_HTML).toContain("status: 'initializing'");
     expect(WIDGET_HTML).not.toContain('TelegramWidget.ready();requestSync()');
     expect(WIDGET_HTML).not.toContain('function settle()');
     expect(WIDGET_HTML).not.toContain('function fresh()');

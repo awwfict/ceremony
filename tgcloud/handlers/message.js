@@ -87,7 +87,7 @@ export default async function (message) {
     sent = await api.sendWidget(buildWidgetOptions({
       chatId: message.chat.id,
       html: WIDGET_HTML,
-      state: initialState,
+      state: { ...initialState, status: 'initializing' },
     }));
   } catch (error) {
     console.error('Could not send the Ceremony Widget', error);
@@ -104,8 +104,9 @@ export default async function (message) {
     return;
   }
 
+  let registeredResult;
   try {
-    const result = await registerTelegramWidgetSession({
+    registeredResult = await registerTelegramWidgetSession({
       telegramUserId: message.from.id,
       chatId: message.chat.id,
       messageId,
@@ -114,7 +115,7 @@ export default async function (message) {
       now: new Date(),
     });
 
-    if (!result.ok) {
+    if (!registeredResult.ok) {
       await removeWidget(message.chat.id, messageId);
       const messages = {
         SESSION_BUSY: 'A move is still being saved. Please wait a moment, then send /play again.',
@@ -123,20 +124,38 @@ export default async function (message) {
       };
       await api.sendMessage({
         chat_id: message.chat.id,
-        text: messages[result.code] || 'I could not reopen the game. Please try /play again.',
+        text: messages[registeredResult.code] || 'I could not reopen the game. Please try /play again.',
       });
       return;
     }
 
-    if (result.previous) {
-      await removeWidget(result.previous.chatId, result.previous.messageId);
+    const state = registeredResult.session;
+    await api.editMessageWidgetData({
+      chat_id: message.chat.id,
+      message_id: messageId,
+      chat_data: JSON.stringify({
+        board: state.board,
+        score: state.score,
+        moves: state.moves,
+        version: state.version,
+        status: 'active',
+      }),
+    });
+
+    if (registeredResult.previous) {
+      await removeWidget(registeredResult.previous.chatId, registeredResult.previous.messageId);
     }
   } catch (error) {
-    console.error('Could not register the Ceremony Widget session', error);
+    console.error('Could not finish opening the Ceremony Widget', error);
     await removeWidget(message.chat.id, messageId);
+    if (registeredResult?.previous) {
+      await removeWidget(registeredResult.previous.chatId, registeredResult.previous.messageId);
+    }
     await api.sendMessage({
       chat_id: message.chat.id,
-      text: 'I could not save this game just now. Please send /play to try again.',
+      text: registeredResult?.ok
+        ? 'Your run is saved. Send /play again to reopen it.'
+        : 'I could not save this game just now. Please send /play to try again.',
     });
   }
 }
