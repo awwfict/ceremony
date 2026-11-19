@@ -11,6 +11,7 @@ describe('Telegram Widget document', () => {
 
   it('uses Telegram requests rather than client-side score updates', () => {
     expect(WIDGET_HTML).toContain('TelegramWidget.request');
+    expect(WIDGET_HTML).toContain("TelegramWidget.request('sync')");
     expect(WIDGET_HTML).toContain('chatDataChanged');
     expect(WIDGET_HTML).not.toContain('function settle()');
     expect(WIDGET_HTML).not.toContain('function fresh()');

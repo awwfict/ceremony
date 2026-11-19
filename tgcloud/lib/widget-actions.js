@@ -10,6 +10,7 @@ const SWAP_PATTERN = /^swap:(\d{1,2}):(\d{1,2}):(\d{1,10})$/;
  */
 export function parseWidgetAction(raw) {
   if (typeof raw !== 'string' || raw.length > 64) return null;
+  if (raw === 'sync') return { type: 'sync' };
   const match = SWAP_PATTERN.exec(raw);
   if (!match) return null;
   const [, from, to, version] = match;
@@ -68,6 +69,10 @@ export async function processWidgetAction(input, repository) {
   if (session.telegramUserId !== input.userId) return { ok: false, code: 'NOT_YOUR_SESSION' };
   if (session.chatId !== input.chatId || session.messageId !== input.messageId) {
     return { ok: false, code: 'SESSION_MISMATCH' };
+  }
+  if (action.type === 'sync') {
+    const published = await publishBestEffort(repository, session);
+    return { ok: true, code: 'SYNCED', session, syncPending: !published };
   }
   if (session.status !== 'active') return { ok: false, code: 'RUN_FINISHED', session };
   if (action.version !== session.version) {

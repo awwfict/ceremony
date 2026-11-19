@@ -39,6 +39,7 @@ describe('widget action payload', () => {
     expect(parseWidgetAction('swap:2:3:14')).toEqual({
       type: 'swap', from: 2, to: 3, version: 14,
     });
+    expect(parseWidgetAction('sync')).toEqual({ type: 'sync' });
     for (const value of ['', 'swap:2:3', 'swap:2:3:-1', 'score:999', 'x'.repeat(65), 42]) {
       expect(parseWidgetAction(value)).toBeNull();
     }
@@ -46,6 +47,15 @@ describe('widget action payload', () => {
 });
 
 describe('authoritative widget action processing', () => {
+  it('publishes the latest authoritative state when a Widget opens', async () => {
+    const repo = repositoryFor(session());
+    const published = [];
+    repo.publishSession = async (value) => { published.push(structuredClone(value)); };
+    const result = await processWidgetAction({ ...action(), data: 'sync' }, repo);
+    expect(result).toMatchObject({ ok: true, code: 'SYNCED', session: { version: 0 } });
+    expect(published).toEqual([repo.current()]);
+  });
+
   it('commits one valid move and increments the session version', async () => {
     const repo = repositoryFor(session());
     const result = await processWidgetAction(action(), repo);
