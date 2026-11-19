@@ -123,3 +123,6 @@ Follow the supplied visual references closely. Preserve reference layouts, propo
 - Ingredient names, processing times, crop times, prices, XP curve, order cooldown.
 - Refrigerator unlock level.
 - The exact initial player-state payload and the full content catalogs for crops, ingredients, processing routes, orders, shop stock, and rewards.
+
+
+Match-3 session lifecycle: one active run per Telegram player. Reopening `/play` rebinds the existing run to a fresh Widget message without resetting progress; a new run is created only after the previous run has finished.
