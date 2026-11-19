@@ -15,10 +15,10 @@ interface TelegramServerlessError {
 interface TelegramWebApp {
   ready: () => void;
   Serverless?: {
-    call: (
+    call: <T>(
       name: string,
       input: Record<string, unknown>,
-      callback: (error: TelegramServerlessError | null, result?: TelegramPlayerProfile) => void,
+      callback: (error: TelegramServerlessError | null, result?: T) => void,
     ) => void;
   };
 }
@@ -32,28 +32,34 @@ declare global {
 }
 
 /**
- * The Serverless bridge forwards Telegram initData automatically.
- * Telegram validates it before getProfile runs; the client never sends a user ID.
+ * Serverless forwards Telegram initData automatically.
+ * The client never sends a player ID; endpoints derive identity from ctx.initData.user.
  */
-export function authenticateWithTelegram(): Promise<TelegramPlayerProfile | null> {
+export function callTelegramServerless<T>(
+  name: string,
+  input: Record<string, unknown> = {},
+): Promise<T | null> {
   const webApp = window.Telegram?.WebApp;
   const serverless = webApp?.Serverless;
-
   if (!webApp || !serverless) return Promise.resolve(null);
 
   webApp.ready();
-
   return new Promise((resolve, reject) => {
-    serverless.call!('getProfile', {}, (error, profile) => {
+    serverless.call<T>(name, input, (error, result) => {
       if (error) {
-        reject(new Error(error.message || 'Telegram authentication failed'));
+        reject(new Error(error.message || `Telegram Serverless call failed: ${name}`));
         return;
       }
-      if (!profile || !Number.isSafeInteger(profile.telegramUserId)) {
-        reject(new Error('The authenticated Telegram profile is invalid'));
-        return;
-      }
-      resolve(profile);
+      resolve(result ?? null);
     });
   });
+}
+
+export async function authenticateWithTelegram(): Promise<TelegramPlayerProfile | null> {
+  const profile = await callTelegramServerless<TelegramPlayerProfile>('getProfile');
+  if (profile === null) return null;
+  if (!Number.isSafeInteger(profile.telegramUserId) || profile.telegramUserId <= 0) {
+    throw new Error('The authenticated Telegram profile is invalid');
+  }
+  return profile;
 }

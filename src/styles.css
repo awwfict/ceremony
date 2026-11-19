@@ -2,154 +2,97 @@
 
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #3f4437;
+  color: #414638;
   background: #f3efe4;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   font-optical-sizing: auto;
   font-weight: 400;
-  --ink: #3f4437;
-  --muted: #858875;
-  --paper: #f3efe4;
-  --wood: #9a704b;
-  --wood-dark: #76543a;
+  --ink: #414638;
+  --line: #e2dccd;
+  --sage: #7f906c;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
-button { font: inherit; }
-button:focus-visible { outline: 3px solid #b77d60; outline-offset: 3px; }
-.game-shell {
-  width: min(100% - 36px, 560px);
+.collection-shell {
+  width: min(100% - 36px, 680px);
+  min-height: 100vh;
   margin: 0 auto;
-  padding: max(22px, env(safe-area-inset-top)) 0 max(28px, env(safe-area-inset-bottom));
+  padding: max(22px, env(safe-area-inset-top)) 0 max(26px, env(safe-area-inset-bottom));
 }
-.game-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.brand { display: flex; align-items: center; gap: 9px; border: 0; padding: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
-.brand-mark { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid #c8c3a9; border-radius: 50%; color: #7d896c; font: 600 17px 'Playfair Display', serif; }
-.brand b, .brand small { display: block; }
-.brand b { font-size: 10px; letter-spacing: .18em; }
-.brand small { margin-top: 3px; color: #9b9a85; font-size: 7px; letter-spacing: .22em; }
-.top-actions { display: flex; align-items: center; gap: 8px; }
-.collection-button, .seed-count { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 7px 10px; border: 1px solid #ded8c7; border-radius: 6px; background: #f8f5ed; color: #747b63; font-size: 10px; }
-.collection-button { cursor: pointer; }
-.collection-button > span:first-child { font-size: 15px; }
-.collection-button small { color: #aaa28c; font-size: 9px; }
-.seed-count { gap: 5px; }
-.seed-icon { color: #899b6e; font-size: 15px; }
-.seed-count b { color: #525a43; font-size: 13px; }
-.seed-count small { color: #a19a85; font-size: 7px; letter-spacing: .12em; }
-.garden-heading { padding: 36px 3px 19px; }
+.collection-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  display: grid; place-items: center; width: 38px; height: 38px;
+  border: 1px solid #c8c3a9; border-radius: 50%; color: var(--sage);
+  font: 600 18px 'Playfair Display', serif;
+}
+.brand-copy strong, .brand-copy small { display: block; }
+.brand-copy strong { font-size: 10px; letter-spacing: .18em; }
+.brand-copy small { margin-top: 4px; color: #9b9a85; font-size: 7px; letter-spacing: .2em; }
+.profile-label { color: #81856f; font-size: 10px; }
+.collection-heading { padding: 48px 2px 24px; border-bottom: 1px solid var(--line); }
 .eyebrow { margin: 0; color: #92947c; font-size: 8px; font-weight: 700; letter-spacing: .19em; }
-h1 { margin: 12px 0 9px; color: #414638; font: 600 clamp(36px, 9vw, 49px)/1.08 'Playfair Display', serif; letter-spacing: -.035em; }
-.subheading { margin: 0; color: #8c8d7b; font-size: 11px; }
-.garden-scene {
-  position: relative;
-  height: clamp(280px, 72vw, 370px);
-  overflow: hidden;
-  isolation: isolate;
-  border: 5px solid #e8e3d2;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #dce6d5 0%, #e8e8cb 48%, #b7c69b 100%);
-  box-shadow: 0 5px 15px #77785b18, inset 0 0 0 1px #ffffffa0;
+.heading-row { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+h1 { margin: 13px 0 0; color: var(--ink); font: 600 clamp(36px, 9vw, 50px)/1.05 'Playfair Display', serif; letter-spacing: -.035em; }
+.japanese-title { margin: 8px 0 0; color: #96967f; font: 17px 'Playfair Display', serif; }
+.recipe-count { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 62px; height: 62px; border: 1px solid #dcd6c4; border-radius: 50%; background: #f8f5ed; }
+.recipe-count strong { color: #68785a; font: 600 21px 'Playfair Display', serif; }
+.recipe-count span { margin-top: 2px; color: #a19b86; font-size: 6px; font-weight: 700; letter-spacing: .13em; }
+.collection-intro { max-width: 390px; margin: 18px 0 0; color: #858875; font-size: 11px; line-height: 1.65; }
+.collection-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 300px; padding: 34px 22px; text-align: center;
 }
-.scene-sun { position: absolute; top: 34px; right: 13%; width: 54px; height: 54px; border-radius: 50%; background: #f4e8bb; box-shadow: 0 0 34px #f5e7bb88; }
-.scene-cloud { position: absolute; height: 12px; border-radius: 50px; background: #f4f1df99; filter: blur(2px); }
-.cloud-one { top: 57px; left: 13%; width: 65px; }
-.cloud-two { top: 88px; right: 26%; width: 38px; }
-.mountain { position: absolute; bottom: 39%; width: 90%; height: 38%; border-radius: 50% 50% 0 0; }
-.mountain-back { left: -22%; background: #aab99a; transform: rotate(7deg); }
-.mountain-front { right: -25%; bottom: 35%; background: #91a783; transform: rotate(-8deg); }
-.garden-path { position: absolute; z-index: 1; left: 35%; bottom: -12%; width: 32%; height: 62%; background: linear-gradient(90deg, #b7a987, #d3c6a2 50%, #a99b7d); clip-path: polygon(32% 0, 70% 0, 100% 100%, 0 100%); opacity: .88; }
-.garden-plot { position: absolute; z-index: 2; left: 50%; bottom: 17%; width: 48%; height: 35%; transform: translateX(-50%) perspective(220px) rotateX(9deg); }
-.plot-edge { position: absolute; inset: -8px; border: 7px solid #92734e; border-radius: 5px; background: #b08a5c; box-shadow: 0 7px 0 #765d42, 0 12px 12px #49583b38; }
-.plot-soil { position: absolute; inset: 0; overflow: hidden; border: 1px solid #b38e64; border-radius: 2px; background: repeating-linear-gradient(0deg, transparent 0 31px, #8c684522 32px 33px), repeating-linear-gradient(90deg, transparent 0 31px, #8c684522 32px 33px), #aa8055; }
-.plot-label { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; gap: 4px; align-items: center; transform: translate(-50%, -50%); color: #f1e1c2; font-size: 7px; font-weight: 700; letter-spacing: .16em; white-space: nowrap; text-shadow: 0 1px 2px #73553966; }
-.plot-label b { font: 500 13px 'Playfair Display', serif; letter-spacing: .08em; }
-.soil-speck { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #76563b88; }
-.speck-one { left: 17%; top: 26%; }
-.speck-two { right: 22%; top: 64%; }
-.speck-three { left: 68%; top: 18%; }
-.tree { position: absolute; z-index: 1; bottom: 37%; width: 48px; height: 70px; }
-.tree::before, .tree::after, .tree i { content: ''; position: absolute; left: 50%; transform: translateX(-50%); border-radius: 50% 50% 44% 44%; background: #758e68; box-shadow: inset -5px -3px 0 #607d5c55; }
-.tree::before { bottom: 22px; width: 44px; height: 40px; }
-.tree::after { bottom: 39px; width: 30px; height: 29px; background: #849b72; }
-.tree i { bottom: 52px; width: 18px; height: 20px; background: #9bab7c; }
-.tree b { position: absolute; bottom: 0; left: 50%; width: 8px; height: 26px; transform: translateX(-50%); background: #876b4b; }
-.tree-left { left: 8%; transform: scale(.95); }
-.tree-right { right: 8%; bottom: 34%; transform: scale(1.2); }
-.scene-flower { position: absolute; z-index: 3; bottom: 9%; color: #d8a0a0; font-size: 20px; text-shadow: 0 1px 1px #7e765c66; }
-.flower-left { left: 12%; }
-.flower-right { right: 13%; bottom: 13%; color: #eee1b6; }
-.scene-caption { position: absolute; z-index: 3; left: 13px; top: 13px; display: flex; gap: 8px; align-items: center; color: #6f8064; font-size: 7px; font-weight: 700; letter-spacing: .16em; }
-.scene-caption span:last-child { color: #8c9879; font: 14px 'Playfair Display', serif; }
-.garden-status { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 2px 18px; border-bottom: 1px solid #e2dccd; }
-.garden-status > div { display: flex; align-items: center; gap: 7px; color: #727b60; font-size: 8px; font-weight: 700; letter-spacing: .13em; white-space: nowrap; }
-.status-dot { width: 6px; height: 6px; border-radius: 50%; background: #91a17a; box-shadow: 0 0 0 3px #91a17a22; }
-.garden-status p { margin: 0; color: #92917e; font-size: 9px; text-align: right; }
-.destination-area { padding: 19px 0 0; }
-.section-heading { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; color: #83866e; font-size: 8px; font-weight: 700; letter-spacing: .16em; }
-.section-heading small { color: #aaa58e; font: 12px 'Playfair Display', serif; }
-.signpost-list { display: grid; gap: 8px; }
-.wood-sign {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  width: 100%;
-  min-height: 62px;
-  padding: 9px 17px;
-  border: 1px solid #805e40;
-  border-radius: 4px;
-  color: #f5ead5;
-  text-align: left;
-  background: linear-gradient(180deg, #ad8259 0%, #956d49 48%, #88613f 100%);
-  box-shadow: inset 0 1px 0 #e4c39a88, inset 0 -2px 0 #694a3377, 0 3px 0 #76553a, 0 5px 9px #51462e20;
-  cursor: pointer;
-  transition: transform .16s ease, filter .16s ease;
+.state-mark {
+  display: grid; place-items: center; width: 54px; height: 54px;
+  border: 1px solid #d4d0bc; border-radius: 50%; color: #879371;
+  background: #f8f5ed; font: 600 22px 'Playfair Display', serif;
 }
-.wood-sign::before { content: ''; position: absolute; inset: 5px 7px; border: 1px solid #d7b58b55; border-radius: 2px; pointer-events: none; }
-.wood-sign:hover { filter: brightness(1.05); transform: translateY(-1px); }
-.wood-sign:active { transform: translateY(1px); }
-.sign-direction { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid #e1c29b77; border-radius: 50%; color: #f0d7b1; font-size: 15px; }
-.sign-copy { display: grid; gap: 3px; }
-.sign-copy strong { font: 600 17px 'Playfair Display', serif; }
-.sign-copy small { color: #e3ceb0; font-size: 8px; letter-spacing: .04em; }
-.sign-notch { position: absolute; right: 13px; width: 6px; height: 6px; border-top: 1px solid #f1d9b6aa; border-right: 1px solid #f1d9b6aa; transform: rotate(45deg); }
-.game-footer { padding: 24px 0 3px; color: #a5a18d; text-align: center; font-size: 7px; letter-spacing: .2em; }
-.game-footer span { padding: 0 5px; color: #c2a88c; }
-.coming-soon { min-height: 65vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-.coming-soon h1 { margin-bottom: 3px; }
-.japanese-title { margin: 0 0 20px; color: #9a9b82; font: 18px 'Playfair Display', serif; }
-.coming-soon > p:last-of-type { color: #858875; font-size: 12px; }
-.back-button { margin-top: 18px; padding: 10px 16px; border: 1px solid #d6ceba; border-radius: 5px; background: #f8f5ed; color: #747b63; cursor: pointer; }
-@media (min-width: 700px) {
-  .game-shell { padding-top: 34px; }
-  .garden-heading { padding-top: 48px; }
-  .garden-scene { height: 370px; }
-  .signpost-list { grid-template-columns: repeat(3, 1fr); }
-  .wood-sign { min-height: 76px; gap: 8px; padding: 9px 11px; }
-  .sign-copy strong { font-size: 15px; }
+.collection-state h2 { margin: 18px 0 7px; color: #555c49; font: 600 23px 'Playfair Display', serif; }
+.collection-state p { max-width: 330px; margin: 0; color: #8b8d7a; font-size: 11px; line-height: 1.7; }
+.collection-state small { margin-top: 16px; color: #a7a18e; font-size: 7px; letter-spacing: .13em; }
+.collection-error .state-mark { color: #a66f5d; }
+.recipe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; padding: 22px 0; }
+.recipe-card {
+  overflow: hidden; border: 1px solid #ded8c7; border-radius: 7px;
+  background: #faf7ef; box-shadow: 0 3px 12px #5e614015;
+}
+.recipe-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 11px 0; }
+.tea-type { color: #87916f; font-size: 7px; font-weight: 700; letter-spacing: .1em; }
+.tea-type-cold { color: #79949a; }
+.recipe-card time { color: #aaa38e; font-size: 8px; }
+.recipe-illustration {
+  position: relative; display: grid; place-items: center; height: 112px; margin: 10px 10px 0;
+  overflow: hidden; border-radius: 4px; background: linear-gradient(145deg, #e9eadb, #dce3d0);
+}
+.recipe-card:nth-child(3n + 2) .recipe-illustration { background: linear-gradient(145deg, #f1e4d5, #e8d5c5); }
+.recipe-card:nth-child(3n) .recipe-illustration { background: linear-gradient(145deg, #e4e9e3, #d5e0d9); }
+.tea-cup {
+  position: relative; display: grid; place-items: center; width: 58px; height: 58px;
+  border: 5px solid #f8f4e8; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b8b98b, #818b63 70%);
+  box-shadow: 0 6px 10px #5a624333, inset 0 1px 4px #ffffff88;
+  color: #f5efd9; font: 600 20px 'Playfair Display', serif;
+}
+.tea-cup::after { content: ''; position: absolute; left: 47px; top: 13px; width: 18px; height: 23px; border: 5px solid #f8f4e8; border-left: 0; border-radius: 0 14px 14px 0; }
+.tea-steam { position: absolute; top: 20px; width: 9px; height: 23px; border-left: 1px solid #a9a78c; border-radius: 50%; opacity: .7; }
+.steam-one { transform: translateX(-8px) rotate(12deg); }
+.steam-two { transform: translateX(7px) rotate(-12deg); }
+.recipe-copy { padding: 12px 13px 15px; }
+.recipe-eyebrow { margin: 0; color: #9a9b82; font-size: 7px; font-weight: 700; letter-spacing: .13em; }
+.recipe-copy h2 { margin: 6px 0 5px; color: #4d5442; font: 600 18px 'Playfair Display', serif; overflow-wrap: anywhere; }
+.recipe-ingredients { margin: 0; color: #898c78; font-size: 9px; line-height: 1.5; overflow-wrap: anywhere; }
+.collection-footer { display: flex; justify-content: center; gap: 9px; padding: 24px 0 4px; border-top: 1px solid var(--line); color: #a5a18d; font-size: 7px; letter-spacing: .16em; }
+.collection-footer span:last-child { color: #a9a18b; font: 12px 'Playfair Display', serif; letter-spacing: 0; }
+@media (max-width: 420px) {
+  .recipe-grid { gap: 9px; }
+  .recipe-card-top { align-items: flex-start; flex-direction: column; }
+  .recipe-illustration { height: 96px; margin: 8px 8px 0; }
+  .recipe-copy { padding: 10px 10px 13px; }
+  .recipe-copy h2 { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
-
-/* First playable garden loop */
-.plot-planted .plot-soil, .plot-watered .plot-soil, .plot-grown .plot-soil { display: grid; place-items: center; }
-.seedling { color: #d8e4b5; font: 46px/1 Georgia, serif; text-shadow: 0 2px 2px #53694788; transform: translateY(-3px); animation: sprout-in .35s ease-out both; }
-.seedling-small { font-size: 32px; transform: translateY(5px); }
-.grown-plant { color: #d5e0ad; font: 64px/1 Georgia, serif; text-shadow: 2px 3px 2px #53694788; animation: sprout-in .45s ease-out both; }
-@keyframes sprout-in { from { opacity: 0; transform: translateY(10px) scale(.75); } to { opacity: 1; transform: translateY(0) scale(1); } }
-.bed-controls { padding: 15px 0 19px; border-bottom: 1px solid #e2dccd; }
-.bed-progress { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 13px; color: #aaa58e; font-size: 8px; font-weight: 700; letter-spacing: .06em; }
-.bed-progress i { width: 18px; height: 1px; background: #d8d1bd; }
-.bed-progress .step-done { color: #788966; }
-.garden-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 9px 14px; border: 1px solid #778665; border-radius: 5px; background: linear-gradient(180deg, #899a75, #71835f); color: #fff9e9; box-shadow: inset 0 1px 0 #ffffff55, 0 3px 0 #59694b; cursor: pointer; transition: transform .15s ease, filter .15s ease; }
-.garden-action:hover:not(:disabled) { filter: brightness(1.05); }
-.garden-action:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 #ffffff55, 0 1px 0 #59694b; }
-.garden-action:disabled { opacity: .45; cursor: not-allowed; }
-.garden-action span { font: 600 17px 'Playfair Display', serif; }
-.garden-action small { color: #e7e8d5; font-size: 7px; font-weight: 700; letter-spacing: .16em; }
-.empty-note { margin: 9px 0 0; color: #9b806d; font-size: 10px; text-align: center; }
-@media (max-width: 380px) { .top-actions { gap: 5px; } .seed-count { padding: 6px 7px; gap: 4px; } .garden-status { align-items: flex-start; flex-direction: column; } .garden-status p { text-align: left; } }

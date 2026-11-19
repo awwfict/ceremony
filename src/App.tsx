@@ -1,182 +1,176 @@
 import { useEffect, useState } from 'react';
-import { authenticateWithTelegram, type TelegramPlayerProfile } from './platform/telegram-auth.js';
+import {
+  authenticateWithTelegram,
+  callTelegramServerless,
+  type TelegramPlayerProfile,
+} from './platform/telegram-auth.js';
 
-type Area = 'Garden' | 'Workshop' | 'Explore' | 'Collection' | 'Shop';
-type BedStage = 'empty' | 'planted' | 'watered' | 'grown';
-
-const destinations: { name: Area; japanese: string; note: string; direction: string }[] = [
-  { name: 'Workshop', japanese: '工房', note: 'Prepare & blend tea', direction: '↗' },
-  { name: 'Explore', japanese: '探索', note: 'Gather new ingredients', direction: '↖' },
-  { name: 'Shop', japanese: 'お店', note: 'Today’s little market', direction: '→' },
-];
-
-function GardenScene({ stage }: { stage: BedStage }) {
-  return (
-    <section className="garden-scene" aria-label="Your tea garden">
-      <div className="scene-sun" />
-      <div className="scene-cloud cloud-one" />
-      <div className="scene-cloud cloud-two" />
-      <div className="mountain mountain-back" />
-      <div className="mountain mountain-front" />
-      <div className="tree tree-left"><i /><b /></div>
-      <div className="tree tree-right"><i /><b /></div>
-      <div className="garden-path" />
-      <div className={`garden-plot plot-${stage}`}>
-        <div className="plot-edge" />
-        <div className="plot-soil">
-          {stage === 'planted' && <span className="seedling seedling-small">⌁</span>}
-          {stage === 'watered' && <span className="seedling">♧</span>}
-          {stage === 'grown' && <span className="grown-plant">♣</span>}
-          {stage === 'empty' && <span className="plot-label">YOUR FIRST BED <b>畑 · 01</b></span>}
-        </div>
-      </div>
-      <div className="scene-flower flower-left">✿</div>
-      <div className="scene-flower flower-right">✿</div>
-      <div className="scene-caption"><span>THE GARDEN</span><span>庭</span></div>
-    </section>
-  );
+interface DiscoveredRecipe {
+  id: number;
+  recipeKey: string;
+  baseIngredientId: string;
+  additionalIngredientIds: string[];
+  teaType: 'hot' | 'cold';
+  discoveredAt: string | number | Date;
 }
 
-function Signpost({ name, japanese, note, direction, onClick }: {
-  name: Area; japanese: string; note: string; direction: string; onClick: () => void;
-}) {
+interface CollectionResponse {
+  recipes: DiscoveredRecipe[];
+}
+
+function displayItemId(value: string): string {
+  return value.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function asDate(value: DiscoveredRecipe['discoveredAt']): Date {
+  return value instanceof Date ? value : new Date(value);
+}
+
+function formatDate(value: DiscoveredRecipe['discoveredAt']): string {
+  const date = asDate(value);
+  if (!Number.isFinite(date.getTime())) return '';
+  return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(date);
+}
+
+function formatDateTime(value: DiscoveredRecipe['discoveredAt']): string | undefined {
+  const date = asDate(value);
+  return Number.isFinite(date.getTime()) ? date.toISOString() : undefined;
+}
+
+function RecipeCard({ recipe }: { recipe: DiscoveredRecipe }) {
   return (
-    <button className="wood-sign" type="button" onClick={onClick}>
-      <span className="sign-direction">{direction}</span>
-      <span className="sign-copy">
-        <strong>{name}</strong>
-        <small>{japanese} · {note}</small>
-      </span>
-      <span className="sign-notch" />
-    </button>
+    <article className="recipe-card">
+      <div className="recipe-card-top">
+        <span className={`tea-type tea-type-${recipe.teaType}`}>
+          {recipe.teaType === 'hot' ? 'HOT TEA · 温' : 'COLD TEA · 冷'}
+        </span>
+        <time dateTime={formatDateTime(recipe.discoveredAt)}>
+          {formatDate(recipe.discoveredAt)}
+        </time>
+      </div>
+      <div className="recipe-illustration" aria-hidden="true">
+        <span className="tea-cup">茶</span>
+        <span className="tea-steam steam-one" />
+        <span className="tea-steam steam-two" />
+      </div>
+      <div className="recipe-copy">
+        <p className="recipe-eyebrow">TEA BASE · 茶葉</p>
+        <h2>{displayItemId(recipe.baseIngredientId)}</h2>
+        <p className="recipe-ingredients">
+          {recipe.additionalIngredientIds.length > 0
+            ? recipe.additionalIngredientIds.map(displayItemId).join(' · ')
+            : 'Base tea'}
+        </p>
+      </div>
+    </article>
   );
 }
 
 export default function App() {
-  const [area, setArea] = useState<Area>('Garden');
-  const [telegramProfile, setTelegramProfile] = useState<TelegramPlayerProfile | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [profile, setProfile] = useState<TelegramPlayerProfile | null>(null);
+  const [recipes, setRecipes] = useState<DiscoveredRecipe[]>([]);
+  const [loading, setLoading] = useState(true);
   const [previewMode, setPreviewMode] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    authenticateWithTelegram()
-      .then((profile) => {
-        if (active) {
-          setTelegramProfile(profile);
-          setPreviewMode(profile === null);
+
+    async function loadCollection() {
+      try {
+        const authenticatedProfile = await authenticateWithTelegram();
+        if (!active) return;
+        setProfile(authenticatedProfile);
+
+        if (!authenticatedProfile) {
+          setPreviewMode(true);
+          return;
         }
-      })
-      .catch((error: unknown) => {
-        if (active) {
-          setAuthError(error instanceof Error ? error.message : 'Telegram authentication failed');
+
+        const collection = await callTelegramServerless<CollectionResponse>('getCollection');
+        if (!collection || !Array.isArray(collection.recipes)) {
+          throw new Error('The recipe collection response is invalid.');
         }
-      });
+        if (active) setRecipes(collection.recipes);
+      } catch (cause) {
+        if (active) {
+          setError(cause instanceof Error ? cause.message : 'Could not load the recipe collection.');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void loadCollection();
     return () => { active = false; };
   }, []);
-  const [stage, setStage] = useState<BedStage>('empty');
-  const [seeds, setSeeds] = useState(10);
-  const [harvest, setHarvest] = useState(0);
-  const [message, setMessage] = useState('One small bed is waiting for its first seed.');
-
-  const plant = () => {
-    if (seeds < 1) return;
-    setSeeds((value) => value - 1);
-    setStage('planted');
-    setMessage('A little seed is tucked into the soil.');
-  };
-
-  const water = () => {
-    setStage('watered');
-    setMessage('Watered just once. Now let the garden do its thing.');
-  };
-
-  const grow = () => {
-    setStage('grown');
-    setMessage('A fresh tea plant is ready to harvest.');
-  };
-
-  const collect = () => {
-    setHarvest((value) => value + 1);
-    setStage('empty');
-    setMessage('Tea leaves collected. Your bed is ready for another seed.');
-  };
-
-  const action = stage === 'empty'
-    ? { label: 'Plant a tea seed', detail: 'PLANT · 種を植える', onClick: plant, disabled: seeds === 0 }
-    : stage === 'planted'
-      ? { label: 'Water the seed', detail: 'WATER · 水やり', onClick: water, disabled: false }
-      : stage === 'watered'
-        ? { label: 'Let a little time pass', detail: 'GROW · 成長', onClick: grow, disabled: false }
-        : { label: 'Harvest tea leaves', detail: 'HARVEST · 収穫', onClick: collect, disabled: false };
 
   return (
-    <main className="game-shell">
-      <header className="game-topbar">
-        <button className="brand" type="button" onClick={() => setArea('Garden')} aria-label="Return to garden">
+    <main className="collection-shell">
+      <header className="collection-topbar">
+        <div className="brand">
           <span className="brand-mark">茶</span>
-          <span>
-            <b>CEREMONY</b>
-            <small>TEA GARDEN</small>
-            {telegramProfile && <small className="account-label">SIGNED IN · {telegramProfile.firstName}</small>}
-            {previewMode && <small className="account-label">LOCAL PREVIEW · NOT SAVED</small>}
-            {authError && <small className="account-label">TELEGRAM SIGN-IN REQUIRED</small>}
+          <span className="brand-copy">
+            <strong>CEREMONY</strong>
+            <small>THE LITTLE TEA GARDEN</small>
           </span>
-        </button>
-        <div className="top-actions">
-          <div className="seed-count" aria-label={`${seeds} seeds remaining`}>
-            <span className="seed-icon">✿</span><b>{seeds}</b><small>SEEDS</small>
-          </div>
-          <div className="seed-count harvest-count" aria-label={`${harvest} tea leaves collected`}>
-            <span className="seed-icon">♧</span><b>{harvest}</b><small>LEAVES</small>
-          </div>
         </div>
+        {profile && <span className="profile-label">{profile.firstName}</span>}
       </header>
 
-      {area === 'Garden' ? (
-        <>
-          <section className="garden-heading">
-            <p className="eyebrow">WELCOME TO YOUR LITTLE WORLD · ようこそ</p>
-            <h1>A garden to grow<br />your own tea.</h1>
-            <p className="subheading">A little patch of earth, and plenty of time.</p>
-          </section>
-          <GardenScene stage={stage} />
-          <section className="garden-status">
-            <div><span className="status-dot" /><span>YOUR GARDEN</span></div>
-            <p>{authError ? 'Please reopen Ceremony from its Telegram bot to verify your account.' : previewMode ? 'Local preview only. Progress is not saved; open Ceremony from Telegram to sign in.' : message}</p>
-          </section>
-          <section className="bed-controls" aria-live="polite">
-            <div className="bed-progress">
-              <span className={stage !== 'empty' ? 'step-done' : ''}>01 Plant</span>
-              <i />
-              <span className={stage === 'watered' || stage === 'grown' ? 'step-done' : ''}>02 Water</span>
-              <i />
-              <span className={stage === 'grown' ? 'step-done' : ''}>03 Harvest</span>
-            </div>
-            <button className="garden-action" type="button" onClick={action.onClick} disabled={action.disabled}>
-              <span>{action.label}</span><small>{action.detail}</small>
-            </button>
-            {stage === 'empty' && seeds === 0 && <p className="empty-note">No seeds left in your pouch.</p>}
-          </section>
-          <section className="destination-area">
-            <div className="section-heading"><span>WHERE TO NEXT?</span><small>行き先</small></div>
-            <div className="signpost-list">
-              {destinations.map((item) => (
-                <Signpost key={item.name} {...item} onClick={() => setArea(item.name)} />
-              ))}
-            </div>
-          </section>
-          <footer className="game-footer">TAKE YOUR TIME <span>·</span> ゆっくりしてね</footer>
-        </>
+      <section className="collection-heading">
+        <p className="eyebrow">YOUR DISCOVERIES · あなたの発見</p>
+        <div className="heading-row">
+          <div>
+            <h1>Recipe book</h1>
+            <p className="japanese-title">レシピ図鑑</p>
+          </div>
+          <div className="recipe-count" aria-label={`${recipes.length} discovered recipes`}>
+            <strong>{recipes.length}</strong>
+            <span>RECIPES</span>
+          </div>
+        </div>
+        <p className="collection-intro">
+          Every new combination is kept here, so you can return to your favourite teas.
+        </p>
+      </section>
+
+      {loading ? (
+        <section className="collection-state" aria-live="polite">
+          <span className="state-mark">茶</span>
+          <p>Opening your tea book…</p>
+        </section>
+      ) : error ? (
+        <section className="collection-state collection-error" role="alert">
+          <span className="state-mark">!</span>
+          <h2>Could not open the collection</h2>
+          <p>{error}</p>
+          <small>Try reopening the book from Ceremony in Telegram.</small>
+        </section>
+      ) : previewMode ? (
+        <section className="collection-state">
+          <span className="state-mark">茶</span>
+          <h2>Your tea book lives in Telegram</h2>
+          <p>Open Ceremony from its Telegram bot to see recipes saved to your account.</p>
+          <small>Browser preview · progress is not loaded or saved</small>
+        </section>
+      ) : recipes.length === 0 ? (
+        <section className="collection-state">
+          <span className="state-mark">茶</span>
+          <h2>A blank page, for now.</h2>
+          <p>Your recipes will appear here automatically as you discover new tea combinations.</p>
+          <small>NEW DISCOVERIES ARE SAVED AUTOMATICALLY · 自動保存</small>
+        </section>
       ) : (
-        <section className="coming-soon">
-          <p className="eyebrow">CEREMONY · 茶の庭</p>
-          <h1>{area}</h1>
-          <p className="japanese-title">{area === 'Workshop' ? '工房' : area === 'Explore' ? '探索' : area === 'Collection' ? '図鑑' : 'お店'}</p>
-          <p>This part of the garden is still being prepared.</p>
-          <button className="back-button" type="button" onClick={() => setArea('Garden')}>← Back to garden</button>
+        <section className="recipe-grid" aria-label="Discovered tea recipes">
+          {recipes.map((recipe) => <RecipeCard key={recipe.recipeKey} recipe={recipe} />)}
         </section>
       )}
+
+      <footer className="collection-footer">
+        <span>KEEP A LITTLE RECORD</span>
+        <span>小さな記録</span>
+      </footer>
     </main>
   );
 }

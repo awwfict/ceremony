@@ -4,7 +4,7 @@
 
 The game runs inside Telegram and uses two connected interfaces:
 - **Telegram Widget** in a bot message — the primary game screen, including Match-3.
-- **Telegram Mini App** — a separate screen for the collection and recipe book.
+- **Telegram Mini App** — a separate screen for the collection and recipe book. It is a read-only collection view, not a second game screen.
 
 Both interfaces share one Telegram account and one game progression. Authentication is automatic when the Mini App is opened inside Telegram: Telegram verifies its launch data before the backend endpoint runs. There is no separate Ceremony password or login form. A Widget and a Mini App are different technologies with different capabilities and constraints.
 
