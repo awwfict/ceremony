@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { harvestCrop, plantCrop, waterCrop } from '../../tgcloud/lib/garden.js';
+import { createInitialGarden, harvestCrop, plantCrop, waterCrop } from '../../tgcloud/lib/garden.js';
 
 const crop = { id: 'crop-a', seedItemId: 'seed-a', unlocked: true, growDurationMs: 60_000 };
 const garden = () => ({
@@ -8,6 +8,27 @@ const garden = () => ({
 });
 
 describe('garden crop lifecycle', () => {
+  it('creates exactly one starting bed from explicit seed catalog data', () => {
+    const result = createInitialGarden({
+      bedId: 'bed-1',
+      seedCounts: { 'seed-a': 2, 'seed-b': 3 },
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      garden: {
+        beds: [{ id: 'bed-1', crop: null }],
+        seeds: { 'seed-a': 2, 'seed-b': 3 },
+      },
+    });
+  });
+
+  it('rejects an empty or invalid initial seed inventory', () => {
+    expect(createInitialGarden({ bedId: 'bed-1', seedCounts: {} }))
+      .toMatchObject({ ok: false, code: 'INVALID_INPUT' });
+    expect(createInitialGarden({ bedId: 'bed-1', seedCounts: { 'seed-a': -1 } }))
+      .toMatchObject({ ok: false, code: 'INVALID_INPUT' });
+  });
+
   it('plants an unlocked crop and consumes one seed', () => {
     const result = plantCrop(garden(), { bedId: 'bed-a', crop, now: 1_000 });
     expect(result).toMatchObject({

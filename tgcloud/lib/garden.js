@@ -27,8 +27,8 @@ function validateGarden(garden) {
       )) return false;
     }
   }
-  for (const [cropId, count] of Object.entries(garden.seeds)) {
-    if (!validId(cropId) || !Number.isSafeInteger(count) || count < 0) return false;
+  for (const [seedItemId, count] of Object.entries(garden.seeds)) {
+    if (!validId(seedItemId) || !Number.isSafeInteger(count) || count < 0) return false;
   }
   return true;
 }
@@ -37,6 +37,29 @@ function validateGarden(garden) {
  * Plant an already-unlocked crop in an empty bed.
  * Growing duration is supplied by the crop definition; this module invents no timings.
  */
+/** Create the agreed single starting bed using explicit seed inventory from the game catalog. */
+export function createInitialGarden({ bedId, seedCounts }) {
+  if (
+    !validId(bedId) ||
+    !seedCounts || typeof seedCounts !== 'object' || Array.isArray(seedCounts) ||
+    Object.keys(seedCounts).length === 0 ||
+    Object.entries(seedCounts).some(([seedItemId, count]) =>
+      !validId(seedItemId) || !Number.isSafeInteger(count) || count < 0
+    ) ||
+    Object.values(seedCounts).every((count) => count === 0)
+  ) {
+    return invalid('INVALID_INPUT');
+  }
+
+  return {
+    ok: true,
+    garden: {
+      beds: [{ id: bedId, crop: null }],
+      seeds: { ...seedCounts },
+    },
+  };
+}
+
 export function plantCrop(garden, { bedId, crop, now }) {
   if (!validateGarden(garden) || !validId(bedId) || !validTimestamp(now) ||
       !crop || !validId(crop.id) || !validId(crop.seedItemId) || crop.unlocked !== true ||
@@ -48,7 +71,9 @@ export function plantCrop(garden, { bedId, crop, now }) {
   if (bedIndex < 0) return invalid('BED_NOT_FOUND');
   if (garden.beds[bedIndex].crop) return invalid('BED_OCCUPIED');
 
-  const seedCount = Object.hasOwn(garden.seeds, crop.seedItemId) ? garden.seeds[crop.seedItemId] : 0;
+  const seedCount = Object.prototype.hasOwnProperty.call(garden.seeds, crop.seedItemId)
+    ? garden.seeds[crop.seedItemId]
+    : 0;
   if (!Number.isSafeInteger(seedCount) || seedCount <= 0) return invalid('NO_SEEDS');
 
   const beds = garden.beds.map((bed, index) => index === bedIndex ? {
