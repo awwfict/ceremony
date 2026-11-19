@@ -21,6 +21,12 @@ Before sending, measure the exact HTML with `zlib.compress(html.encode(), 9)` an
 ## Current status
 
 - `match3.html`: standalone mechanics prototype.
-- `tgcloud/lib/match3.js`: shared authoritative match-3 rules, used by tests and intended for the Serverless handler.
-- `src/game/match3.ts`: typed frontend re-export of the shared implementation.
-- No Widget sender, `widget_query` handler, persistent session schema, deployment, or playable Telegram message has been connected yet.
+- `tgcloud/lib/match3.js`: shared authoritative match-3 rules.
+- `tgcloud/lib/widget-actions.js`: compact action parsing, ownership/version validation, and optimistic session updates.
+- `tgcloud/lib/widget-html.js`: production Widget HTML, which reads server-owned chat state and sends versioned swap requests.
+- `tgcloud/schema.js`: persistent match-3 session table.
+- `tgcloud/handlers/message.js`: sends a new game Widget on `/start` or `/play` and creates its session.
+- `tgcloud/handlers/widget_query.js`: validates swaps, updates the Widget state, and answers each query.
+- `src/game/match3.ts`: typed frontend re-export of the shared match-3 implementation.
+
+The code is committed but not deployed to Telegram Serverless. The bot still needs a real deployment, database migration, and a real Telegram iOS test before this can be called playable.
