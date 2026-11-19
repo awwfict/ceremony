@@ -6,7 +6,6 @@ import {
 } from './platform/telegram-auth.js';
 
 interface DiscoveredRecipe {
-  id: number;
   recipeKey: string;
   baseIngredientId: string;
   additionalIngredientIds: string[];

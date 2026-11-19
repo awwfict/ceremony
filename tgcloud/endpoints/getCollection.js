@@ -15,6 +15,13 @@ export default async function (_input, ctx) {
   }
 
   const profile = await ensureTelegramPlayer(user);
-  const recipes = await listTelegramPlayerRecipes(profile.telegramUserId);
+  const rows = await listTelegramPlayerRecipes(profile.telegramUserId);
+  const recipes = rows.map((row) => ({
+    recipeKey: row.recipeKey,
+    baseIngredientId: row.baseIngredientId,
+    additionalIngredientIds: row.additionalIngredientIds,
+    teaType: row.teaType,
+    discoveredAt: row.discoveredAt,
+  }));
   return { recipes };
 }
