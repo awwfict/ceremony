@@ -10,7 +10,7 @@
     "typecheck": "tsc -b --pretty",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check:serverless": "node --check tgcloud/schema.js && node --check tgcloud/handlers/message.js && node --check tgcloud/handlers/widget_query.js && node --check tgcloud/lib/match3.js && node --check tgcloud/lib/widget-actions.js && node --check tgcloud/lib/widget-html.js",
+    "check:serverless": "node --check tgcloud/schema.js && node --check tgcloud/handlers/message.js && node --check tgcloud/handlers/widget_query.js && node --check tgcloud/lib/match3.js && node --check tgcloud/lib/widget-actions.js && node --check tgcloud/lib/widget-html.js && node --check tgcloud/lib/widget-message.js",
     "check:platform": "node scripts/check-platform-compatibility.mjs"
   },
   "dependencies": {

@@ -3,6 +3,7 @@ import { gameSessions } from '../schema.js';
 import { createBoard, STARTING_MOVES } from '../lib/match3.js';
 import { makeSessionKey } from '../lib/widget-actions.js';
 import { WIDGET_HTML } from '../lib/widget-html.js';
+import { buildWidgetOptions } from '../lib/widget-message.js';
 
 export default async function (message) {
   const command = (message.text ?? '').trim().split(/\s+/, 1)[0].split('@')[0];
@@ -24,15 +25,11 @@ export default async function (message) {
     status: 'active',
   };
 
-  const sent = await api.sendWidget({
-    chat_id: message.chat.id,
+  const sent = await api.sendWidget(buildWidgetOptions({
+    chatId: message.chat.id,
     html: WIDGET_HTML,
-    caption: 'Ceremony · Match-3 茶',
-    allow_queries: true,
-    chat_data: JSON.stringify(initialState),
-    width: 0,
-    height: 0,
-  });
+    state: initialState,
+  }));
 
   const messageId = sent?.message_id;
   if (!Number.isSafeInteger(messageId)) {
