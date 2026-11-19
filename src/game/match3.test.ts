@@ -63,8 +63,8 @@ describe("authoritative swap rules", () => {
   it("resolves a valid match, updates score and consumes exactly one move", () => {
     const board = Array.from({ length: 56 }, (_, i) => (i % 6));
     // Arrange a guaranteed horizontal match after swapping index 0 with index 1.
-    board[0] = 1; board[1] = 0; board[2] = 0; board[3] = 0;
-    const result = applySwap(board, { from: 0, to: 1 }, 0, 20, constantRandom(0.99));
+    board[0] = 0; board[1] = 0; board[2] = 1; board[3] = 0;
+    const result = applySwap(board, { from: 2, to: 3 }, 0, 20, constantRandom(0.99));
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.moves).toBe(19);
