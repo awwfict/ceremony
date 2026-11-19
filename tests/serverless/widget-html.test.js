@@ -29,6 +29,12 @@ describe('Telegram Widget document', () => {
     expect(WIDGET_HTML).toContain('const to=old+(deltaX>0?1:-1)');
     expect(WIDGET_HTML).not.toContain("const tile=e.target;clearSelection();if(from<0)return;const to=tile");
   });
+  it('respects Telegram request limits and reduced-motion preferences', () => {
+    expect(WIDGET_HTML).toContain('requestTimes.length>=5');
+    expect(WIDGET_HTML).toContain('now-t<5000');
+    expect(WIDGET_HTML).toContain('prefers-reduced-motion:reduce');
+  });
+
   it('keeps horizontal drag controls outside Telegram’s 20px back-gesture edge zone', () => {
     expect(WIDGET_HTML).toContain('padding:10px 22px');
     expect(WIDGET_HTML).toContain('touch-action:pan-y');
