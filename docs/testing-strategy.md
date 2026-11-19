@@ -20,6 +20,12 @@ Match-3 cases:
 - moves never become negative and a finished run cannot accept more moves;
 - score and resource rewards are calculated on the server, never accepted from client-supplied totals.
 
+Additional domain coverage:
+- garden planting consumes one seed, watering can happen only once, and harvest is gated by the server-supplied readiness timestamp;
+- the shared basket stores raw ingredients, processed ingredients, and finished tea together, rejects negative/insufficient stock, and transforms stages atomically;
+- recipe identity is independent of ingredient order, processing route, and ingredient quality, while hot/cold variants remain distinct;
+- orders can be selected only from discovered recipes, an active order cannot be replaced, and the next-order cooldown is applied from explicit configuration.
+
 ### 2. Backend action-service tests
 
 The shared Widget action service is tested with an in-memory repository implementing the same read / compare-and-swap contract as the database adapter. It currently covers:
@@ -77,4 +83,4 @@ Do not deploy a playable build unless typecheck, unit tests, and handler tests p
 
 ## Tooling decision
 
-Use Vitest for the shared JavaScript domain and action-service modules. Use Telegram Serverless' `npx tgcloud run` for the SDK-bound handler, then verify the full interaction on a real Telegram iOS client. Keep SDK-specific behavior out of the pure action-service tests.
+Use Vitest for the shared JavaScript domain and action-service modules. Use Telegram Serverless' `npx tgcloud run` for the SDK-bound handler, then verify the full interaction on a real Telegram iOS client. Keep SDK-specific behavior out of the pure action-service tests. Keep all Vitest files under `tests/` (outside `tgcloud/`): Telegram Serverless deploys JavaScript modules from its `tgcloud/` module tree, so test files must never be shipped as runtime modules.
