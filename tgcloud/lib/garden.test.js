@@ -66,5 +66,9 @@ describe('garden crop lifecycle', () => {
     expect(waterCrop(garden(), {
       bedId: 'bed-a', crop: { ...crop, growDurationMs: 0 }, now: 1,
     })).toMatchObject({ ok: false, code: 'INVALID_INPUT' });
+
+    const planted = plantCrop(garden(), { bedId: 'bed-a', crop, now: 10 });
+    expect(waterCrop(planted.garden, { bedId: 'bed-a', crop, now: 9 }))
+      .toMatchObject({ ok: false, code: 'INVALID_INPUT' });
   });
 });
