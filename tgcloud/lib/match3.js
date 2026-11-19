@@ -72,7 +72,51 @@ export function createBoard(random = Math.random) {
     }
     board.push(value);
   }
+  return ensurePlayable(board, random);
+}
+
+export function hasAvailableMove(board) {
+  if (!Array.isArray(board) || board.length !== BOARD_SIZE || findMatches(board).length > 0) {
+    return false;
+  }
+  for (let y = 0; y < BOARD_HEIGHT; y++) {
+    for (let x = 0; x < BOARD_WIDTH - 1; x++) {
+      const from = y * BOARD_WIDTH + x;
+      const swapped = [...board];
+      [swapped[from], swapped[from + 1]] = [swapped[from + 1], swapped[from]];
+      if (findMatches(swapped).length > 0) return true;
+    }
+  }
+  return false;
+}
+
+function fallbackPlayableBoard() {
+  const board = Array.from(
+    { length: BOARD_SIZE },
+    (_, index) => ((index % BOARD_WIDTH) + Math.floor(index / BOARD_WIDTH) * 2) % TILE_TYPES,
+  );
+  board[0] = 0;
+  board[1] = 0;
+  board[2] = 1;
+  board[3] = 0;
   return board;
+}
+
+function ensurePlayable(board, random) {
+  if (findMatches(board).length === 0 && hasAvailableMove(board)) return board;
+
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const shuffled = [...board];
+    for (let index = shuffled.length - 1; index > 0; index--) {
+      const value = random();
+      if (!Number.isFinite(value)) throw new TypeError('Random source must return a finite number');
+      const target = Math.min(index, Math.max(0, Math.floor(value * (index + 1))));
+      [shuffled[index], shuffled[target]] = [shuffled[target], shuffled[index]];
+    }
+    if (findMatches(shuffled).length === 0 && hasAvailableMove(shuffled)) return shuffled;
+  }
+
+  return fallbackPlayableBoard();
 }
 
 /** @param {Board} board @param {RandomSource} random */
@@ -156,6 +200,7 @@ export function applySwap(board, swap, score, moves, random = Math.random) {
   const nextScore = score + totalCleared * 10;
   if (!Number.isSafeInteger(nextScore)) return invalidSwapResult(board, score, moves);
 
+  current = ensurePlayable(current, random);
   return {
     ok: true,
     board: current,

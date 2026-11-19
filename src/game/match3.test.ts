@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  applySwap, BOARD_HEIGHT, BOARD_WIDTH, createBoard, findMatches, STARTING_MOVES,
+  applySwap, BOARD_HEIGHT, BOARD_WIDTH, createBoard, findMatches, hasAvailableMove, STARTING_MOVES,
 } from "./match3";
 
 const constantRandom = (value = 0.2) => () => value;
@@ -18,7 +18,9 @@ describe("Match-3 board", () => {
     for (let seed = 0; seed < 50; seed++) {
       let n = seed;
       const random = () => ((n = (n * 9301 + 49297) % 233280) / 233280);
-      expect(findMatches(createBoard(random))).toEqual([]);
+      const board = createBoard(random);
+      expect(findMatches(board)).toEqual([]);
+      expect(hasAvailableMove(board)).toBe(true);
     }
   });
 
@@ -72,6 +74,7 @@ describe("authoritative swap rules", () => {
       expect(result.cleared).toBeGreaterThanOrEqual(3);
       expect(result.board).toHaveLength(56);
       expect(result.board.every((tile) => tile >= 0 && tile < 6)).toBe(true);
+      expect(hasAvailableMove(result.board)).toBe(true);
     }
   });
 
