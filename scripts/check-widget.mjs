@@ -1,8 +1,8 @@
-import { gzipSync } from 'node:zlib';
+import { deflateSync } from 'node:zlib';
 import { WIDGET_HTML } from '../tgcloud/lib/widget-html.js';
 
 const html = Buffer.from(WIDGET_HTML, 'utf8');
-const compressed = gzipSync(html, { level: 9 });
+const compressed = deflateSync(html, { level: 9 });
 const failures = [];
 
 if (html.byteLength > 32 * 1024) {
