@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { processAtStation } from '../../tgcloud/lib/workbench.js';
+import { INITIAL_STATION_IDS, processAtStation } from '../../tgcloud/lib/workbench.js';
 
 const basket = () => ({
   stacks: [
@@ -9,6 +9,10 @@ const basket = () => ({
 });
 
 describe('ingredient-specific processing routes', () => {
+  it('starts with only the agreed workbench stations', () => {
+    expect(INITIAL_STATION_IDS).toEqual(['basket', 'washing', 'drying_fermentation']);
+  });
+
   it('follows the next configured station for a fruit route', () => {
     const route = [
       {

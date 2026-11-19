@@ -1,5 +1,7 @@
 import { transformBasketItem } from './basket.js';
 
+export const INITIAL_STATION_IDS = Object.freeze(['basket', 'washing', 'drying_fermentation']);
+
 const validId = (value) => typeof value === 'string' && value.length > 0 && value.length <= 128;
 const PROCESSABLE_STAGES = new Set(['raw', 'processed']);
 
