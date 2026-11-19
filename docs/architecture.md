@@ -126,3 +126,5 @@ Follow the supplied visual references closely. Preserve reference layouts, propo
 
 
 Match-3 session lifecycle: one active run per Telegram player. Reopening `/play` rebinds the existing run to a fresh Widget message without resetting progress; a new run is created only after the previous run has finished.
+
+Widget initialization is two-phase: `sendWidget` carries an `initializing` chat state, the backend creates or rebinds the session row, and only then publishes the `active` chat state with `editMessageWidgetData`. The widget disables input until that state arrives. This avoids accepting a tap before its session exists in the database. The initial chat state is authoritative, so the widget does not issue an automatic startup sync.
