@@ -1,18 +1,26 @@
-# Telegram Match-3 widget
+# Telegram Match-3 Widget
 
-The game board is a Telegram Widget embedded in a bot message. It is not the Mini App.
+The game board is a Telegram Widget embedded directly in a bot message. It is not a Mini App.
 
-- The Mini App is reserved for the recipe book.
-- The first board prototype is `match3.html`: 8 columns × 7 rows, horizontal-only drag swaps, 20 moves, match scoring and gravity.
+- The Widget is the primary game surface.
+- The Mini App is reserved for the recipe book / collection.
+- `match3.html` is the current mechanics prototype: 8 columns × 7 rows, horizontal-only drag swaps, 20 moves, match scoring and gravity.
 - The prototype uses inline CSS and JavaScript, system fonts and emoji tiles. It has no network calls or external assets.
-- It is a mechanics prototype, not final art or a connected/persistent game.
+- It is not yet connected to the backend and its local score/state must never be used as an authoritative game result.
 
-## Telegram integration still required
+## Widget constraints and integration
 
-The bot must send the HTML using Bot API `sendWidget` with `allow_queries` enabled when server-authoritative moves are connected. Widget actions are sent through `TelegramWidget.request()`; the bot receives `widget_query` updates and writes the updated `chat_data`. Do not trust client-side score, inventory or rewards.
+A Widget is a self-contained HTML document with strict uncompressed and compressed size limits. It runs in Telegram's sandbox: no network requests and no external scripts, styles, fonts, or images. Keep assets inline or use compact built-in/system rendering.
 
-Before sending, measure the exact HTML with Python `zlib.compress(html.encode(), 9)`; Telegram limits it to 32 KB uncompressed and 4096 bytes compressed. The bot integration must be tested on a real Telegram iOS client. A browser preview is not a substitute for Telegram's QuickJS sandbox.
+The Widget sends compact actions through `TelegramWidget.request(data)`. For match-3, the client should send only a requested horizontal swap; it must not send or decide the resulting score, inventory, or rewards.
+
+The bot receives `widget_query` updates. The handler must validate the authenticated Telegram user, chat/message context, current persisted session, and requested move. It must answer every query within 15 seconds, including invalid or stale actions. Persistent Widget display data is changed separately from the query answer.
+
+Before sending, measure the exact HTML with `zlib.compress(html.encode(), 9)` and check Telegram's current Widget limits. The final implementation must be tested in the real Telegram iOS client; a browser preview is not a substitute for Telegram's sandbox.
 
 ## Current status
 
-The HTML prototype has been committed, but no bot sender, Serverless handler, deployment, or playable Telegram message has been connected yet.
+- `match3.html`: standalone mechanics prototype.
+- `tgcloud/lib/match3.js`: shared authoritative match-3 rules, used by tests and intended for the Serverless handler.
+- `src/game/match3.ts`: typed frontend re-export of the shared implementation.
+- No Widget sender, `widget_query` handler, persistent session schema, deployment, or playable Telegram message has been connected yet.
