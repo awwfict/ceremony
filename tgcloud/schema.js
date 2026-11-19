@@ -1,0 +1,22 @@
+import { table, integer, text, json, index } from 'sdk/db';
+
+/**
+ * One authoritative match-3 run per Telegram Widget message.
+ * The composite message identity is stored as a stable text key because the
+ * same player may have multiple historical game messages.
+ */
+export const gameSessions = table('game_sessions', {
+  sessionKey: text('session_key').primaryKey(),
+  telegramUserId: integer('telegram_user_id').notNull(),
+  chatId: integer('chat_id').notNull(),
+  messageId: integer('message_id').notNull(),
+  board: json('board').notNull(),
+  score: integer('score').notNull().default(0),
+  moves: integer('moves').notNull(),
+  version: integer('version').notNull().default(0),
+  status: text('status').notNull().default('active'),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+}, (t) => ({
+  ownerIdx: index('game_sessions_owner_idx').on(t.telegramUserId),
+  messageIdx: index('game_sessions_message_idx').on(t.chatId, t.messageId),
+}));
