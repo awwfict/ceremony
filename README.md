@@ -266,7 +266,7 @@ Automated dependency updates, periodic compatibility checks, and update rules ar
 
 ## Running the project
 
-The local frontend foundation uses React, TypeScript, and Vite. Node.js 20.19+ or 22.12+ is required.
+The Mini App frontend uses React, TypeScript, and Vite. `tgcloud.jsonc` configures Telegram Serverless to host the production build from `dist/` as a single-page app. Node.js 20.19+ or 22.12+ is required.
 
 ```bash
 npm install
