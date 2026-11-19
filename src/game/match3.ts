@@ -9,4 +9,3 @@ export {
   STARTING_MOVES,
   TILE_TYPES,
 } from "../../tgcloud/lib/match3.js";
-export type { Board, MoveResult, RandomSource, Swap } from "../../tgcloud/lib/match3.js";
