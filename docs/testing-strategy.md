@@ -18,19 +18,20 @@ Match-3 cases:
 - moves never become negative and a finished run cannot accept more moves;
 - score and resource rewards are calculated on the server, never accepted from client-supplied totals.
 
-### 2. Backend handler tests
-Run handlers with mocked Telegram SDK and mocked storage:
-- /start creates or loads the correct player state;
-- widget_query payloads are validated and routed;
-- one player's update cannot read or modify another player's state;
-- malformed, oversized, stale and unsupported requests fail safely;
-- duplicate/replayed requests do not award resources twice;
-- storage failures return a safe error and do not partially apply rewards;
-- successful moves persist the authoritative board, moves, score and earned resources.
+### 2. Backend action-service tests
+The shared widget action service is tested with an in-memory repository implementing the same read / compare-and-swap contract as the database adapter. It currently covers:
+- compact widget action parsing and payload length limits;
+- one player's update cannot modify another player's session;
+- missing sessions and stale board versions are rejected;
+- duplicate/replayed requests cannot consume a second move;
+- a successful move increments the persisted session version and updates board, moves and score;
+- the Widget state is published before a move is committed, so a failed Telegram edit does not consume a turn.
+
+The Telegram SDK handler still needs runtime-level tests through `npx tgcloud run` and a test bot. Do not treat the action-service tests as a substitute for those checks.
 
 ### 3. Persistence tests
 - a saved game can be loaded after a fresh handler invocation;
-- concurrent/repeated updates cannot duplicate a move or reward;
+- concurrent/repeated updates cannot duplicate a move or reward; the session version is used as an optimistic compare-and-swap guard;
 - schema/version migration preserves player progress;
 - initial player state is created exactly once.
 
@@ -49,4 +50,4 @@ Do not deploy a playable build unless typecheck, unit tests and handler tests pa
 
 ## Tooling decision
 
-Use a TypeScript-compatible test runner for domain and handler tests. Finalise the runner and handler test harness after confirming the exact Telegram Serverless SDK/runtime APIs, rather than guessing at undocumented mocks.
+Use Vitest for the shared JavaScript domain and action-service modules. Use Telegram Serverless' `npx tgcloud run` for the SDK-bound handler, then verify the full interaction on a real Telegram iOS client. Keep SDK-specific behavior out of the pure action-service tests.
