@@ -52,7 +52,7 @@ React + TypeScript + Vite is used for local development and the Mini App collect
 - `garden`: beds, seeds, planting, watering, harvest. The first pure domain module is `tgcloud/lib/garden.js`; it accepts server-owned crop definitions and explicit timestamps, consumes one seed on planting, permits one watering, and gates harvest on the supplied readiness duration. It contains no crop catalog or invented timing values.
 - `exploration`: Match-3 locations, moves, resource drops.
 - `workbench`: ingredient processing and tea mixing.
-- `recipes`: discovered recipe collection.
+- `recipes`: discovered recipe collection. `tgcloud/lib/recipes.js` provides the canonical recipe key: tea base + order-independent additional ingredient multiset + hot/cold type. It intentionally excludes processing route and ingredient quality, so improving ingredients changes value but does not create a new recipe.
 - `orders`: one active order, completion, cooldown.
 - `shop`: daily stock and direct tea sales.
 - `progression`: player levels, XP, unlocks, rewards.
