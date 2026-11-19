@@ -5,6 +5,16 @@ import { table, integer, text, json, index } from 'sdk/db';
  * The composite message identity is stored as a stable text key because the
  * same player may have multiple historical game messages.
  */
+export const players = table('players', {
+  telegramUserId: integer('telegram_user_id').primaryKey(),
+  username: text('username'),
+  firstName: text('first_name').notNull(),
+  lastName: text('last_name'),
+  languageCode: text('language_code'),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+});
+
 export const gameSessions = table('game_sessions', {
   sessionKey: text('session_key').primaryKey(),
   telegramUserId: integer('telegram_user_id').notNull(),
