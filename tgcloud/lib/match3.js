@@ -53,18 +53,20 @@ export function findMatches(board) {
 /** @param {RandomSource} [random] */
 export function createBoard(random = Math.random) {
   const board = [];
+  const createsInitialMatch = (index, value) =>
+    (index % BOARD_WIDTH >= 2 && board[index - 1] === value && board[index - 2] === value) ||
+    (index >= BOARD_WIDTH * 2 && board[index - BOARD_WIDTH] === value && board[index - BOARD_WIDTH * 2] === value);
+
   for (let i = 0; i < BOARD_SIZE; i++) {
-    let value;
+    let value = randomTile(random);
     let attempts = 0;
-    do {
+    while (createsInitialMatch(i, value) && attempts++ < TILE_TYPES * 2) {
       value = randomTile(random);
-      attempts++;
-      // A defensive bound prevents a broken injected RNG from hanging forever.
-      if (attempts > 100) value = (board[i - 1] + 1) % TILE_TYPES;
-    } while (
-      (i % BOARD_WIDTH >= 2 && board[i - 1] === value && board[i - 2] === value) ||
-      (i >= BOARD_WIDTH * 2 && board[i - BOARD_WIDTH] === value && board[i - BOARD_WIDTH * 2] === value)
-    );
+    }
+    if (createsInitialMatch(i, value)) {
+      value = Array.from({ length: TILE_TYPES }, (_, tile) => tile)
+        .find((tile) => !createsInitialMatch(i, tile));
+    }
     board.push(value);
   }
   return board;
