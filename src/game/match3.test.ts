@@ -4,7 +4,7 @@ import {
 } from "./match3";
 
 const constantRandom = (value = 0.2) => () => value;
-const blankBoard = () => Array(BOARD_WIDTH * BOARD_HEIGHT).fill(0);
+const blankBoard = () => Array(BOARD_WIDTH * BOARD_HEIGHT).fill(-1);
 
 describe("Match-3 board", () => {
   it("uses the agreed 8 by 7 dimensions", () => {
