@@ -29,6 +29,11 @@ describe('Telegram Widget document', () => {
     expect(WIDGET_HTML).toContain('const to=old+(deltaX>0?1:-1)');
     expect(WIDGET_HTML).not.toContain("const tile=e.target;clearSelection();if(from<0)return;const to=tile");
   });
+  it('keeps horizontal drag controls outside Telegram’s 20px back-gesture edge zone', () => {
+    expect(WIDGET_HTML).toContain('padding:10px 22px');
+    expect(WIDGET_HTML).toContain('touch-action:pan-y');
+  });
+
   it('captures the active pointer so pointerup is received even outside the board', () => {
     expect(WIDGET_HTML).toContain('board.setPointerCapture(e.pointerId)');
     expect(WIDGET_HTML).toContain("board.addEventListener('pointercancel'");
