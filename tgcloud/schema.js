@@ -1,9 +1,8 @@
 import { table, integer, text, json, index, uniqueIndex, sql } from 'sdk/db';
 
 /**
- * One authoritative match-3 run per Telegram Widget message.
- * The composite message identity is stored as a stable text key because the
- * same player may have multiple historical game messages.
+ * Match-3 run history is bound to Widget messages. A partial unique index
+ * allows only one active run per player while retaining finished runs.
  */
 export const players = table('players', {
   telegramUserId: integer('telegram_user_id').primaryKey(),
