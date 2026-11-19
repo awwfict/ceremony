@@ -49,7 +49,7 @@ React + TypeScript + Vite is used for local development and the Mini App collect
 
 ## Suggested code domains
 
-- `garden`: beds, seeds, planting, watering, harvest.
+- `garden`: beds, seeds, planting, watering, harvest. The first pure domain module is `tgcloud/lib/garden.js`; it accepts server-owned crop definitions and explicit timestamps, consumes one seed on planting, permits one watering, and gates harvest on the supplied readiness duration. It contains no crop catalog or invented timing values.
 - `exploration`: Match-3 locations, moves, resource drops.
 - `workbench`: ingredient processing and tea mixing.
 - `recipes`: discovered recipe collection.
