@@ -1,22 +1,36 @@
 # Architecture and product boundaries
 
-## Product targets
+## Product surfaces
 
-- Telegram Mini App as the primary in-app experience.
-- Installable PWA on iPhone through Safari.
-- One account and one saved game across both entry points.
+- **Telegram Widget** is the primary game surface. The match-3 board is embedded directly in a bot message and runs in Telegram's Widget sandbox.
+- **Telegram Mini App** is reserved for the recipe book / collection.
+- The bot's Telegram Serverless project is the backend and persistent data store for the first version. A separate VPS or external database is not required for the initial release.
+
+The Widget and Mini App are different Telegram products and must not be treated as interchangeable. The Widget is a self-contained HTML document with strict size and runtime limits. It cannot make network requests or load external assets. It sends compact player actions to the bot using `TelegramWidget.request()`.
+
+## Trust and state boundaries
+
+The backend is authoritative for all game state and rewards: board state, remaining moves, score, inventory, coins, XP, orders, unlocks, and discovered recipes. The client sends only an action (for example, a horizontal swap); it never submits a score or reward to be trusted.
+
+Telegram authenticates the sender of a `widget_query`. The handler must validate the action against the current persisted game session and associate the session with the authenticated Telegram user and the correct chat/message context. Malformed, stale, unsupported, and replayed actions must not award anything.
+
+Every Widget query must be answered through `answerWidgetQuery` within 15 seconds, including rejected actions. The answer is returned to that Widget only. Persistent Widget display state is updated separately through the relevant Widget data method when that integration is added.
+
+## Serverless backend
+
+Telegram Serverless provides the bot runtime, Bot API SDK, and SQLite-backed persistent database. Deployed backend modules live under `tgcloud/`:
+
+- `tgcloud/handlers/`: flat update-handler directory, including `widget_query.js`.
+- `tgcloud/lib/`: shared domain logic and backend services.
+- `tgcloud/schema.js`: database schema.
+
+Only JavaScript modules inside `tgcloud/` are deployed. The match-3 engine therefore lives in `tgcloud/lib/match3.js`; frontend TypeScript imports that same module through a thin typed re-export. This avoids maintaining two independent implementations of game rules.
+
+Code deployment and database migrations are separate operations. Schema changes must be reviewed and migrated deliberately; a code push must not be treated as a database migration.
 
 ## Frontend foundation
 
-React + TypeScript + Vite. The frontend is kept independent of the Telegram container wherever possible so the same application can run as a PWA. Telegram-specific integration belongs in a small platform adapter, not inside gameplay components.
-
-## Backend boundary
-
-The client must never be authoritative for coins, inventory, XP, orders, unlocks, or recipe discovery. Those changes must be validated and persisted by the backend.
-
-Telegram Mini App authentication must validate Telegram `initData` on the server. The PWA sign-in flow must resolve to the same account identity. Never trust a Telegram user ID sent by the browser without verified authentication.
-
-The exact serverless runtime, database provider, and deployment route are intentionally left for a separate implementation decision after checking the available hosting environment. Do not put bot tokens or private credentials in frontend environment variables.
+React + TypeScript + Vite is used for local development and the Mini App collection surface. Telegram-specific integration belongs in small platform adapters, not inside domain logic. The Widget itself remains a standalone HTML document and must obey Telegram's sandbox and compressed-size limits.
 
 ## Suggested code domains
 
@@ -26,9 +40,9 @@ The exact serverless runtime, database provider, and deployment route are intent
 - `recipes`: discovered recipe collection.
 - `orders`: one active order, completion, cooldown.
 - `shop`: daily stock and direct tea sales.
-- `progression`: XP, levels, unlocks, rewards.
-- `platform`: Telegram Mini App and PWA integration.
-- `shared`: domain types, validation schemas, API contracts.
+- `progression`: player levels, XP, unlocks, rewards.
+- `platform`: Telegram Widget and Mini App integration.
+- `shared`: domain types, validation, and contracts.
 
 Keep content data-driven where practical: locations, ingredients, processing rules, recipes, shop stock pools, and rewards should be extendable without rewriting the core flow.
 
@@ -37,14 +51,12 @@ Keep content data-driven where practical: locations, ingredients, processing rul
 ### Starting state
 
 - 10 basic seeds and one garden bed.
-- Only the starting ingredients and basic tea recipes are available initially.
+- Only starting ingredients and basic tea recipes are available initially.
 - One basic order is available at the beginning.
 
 ### Core loop
 
-Grow tea bases and other garden crops; gather additional ingredients in match-3 locations; process ingredients at the appropriate stations; freely mix a tea base with additional ingredients and choose hot or cold; automatically save newly discovered recipes; fulfill orders or sell finished tea directly.
-
-Processing route depends on the ingredient. Recipe identity depends on the ingredient combination and hot/cold type, not on the processing method.
+Grow tea bases and other garden crops; gather additional ingredients in match-3 locations; process ingredients at the appropriate stations; freely mix a tea base with additional ingredients and choose hot or cold; automatically save newly discovered recipes; fulfill orders or sell finished teas directly.
 
 ### Garden
 
@@ -82,13 +94,13 @@ Processing route depends on the ingredient. Recipe identity depends on the ingre
 - Orders and tea sales earn coins. Coins buy garden beds, seeds, and cosmetics/decor.
 - Coins do not directly buy match-3 ingredients.
 
-### Visual direction
+## Visual direction
 
-Follow the supplied visual references closely rather than inventing a new art direction. Preserve the reference layouts, proportions, palette, materials, and lighting when implementing corresponding screens. Use wooden directional signposts for location navigation. The interface uses English with Japanese accents. Add short, smooth, non-blocking animations to interactive game elements.
+Follow the supplied visual references closely. Preserve reference layouts, proportions, palette, materials, and lighting when implementing corresponding screens. Use wooden directional signposts for location navigation. The interface uses English with Japanese accents. Add short, smooth, non-blocking animations.
 
 ## Not decided yet
 
 - Exact visual assets and screen layouts from the reference set.
 - Ingredient names, processing times, crop times, prices, XP curve, order cooldown.
 - Refrigerator unlock level.
-- Backend runtime, database, hosting, and deployment details.
+- Backend schema details beyond the first persisted match-3 session.
