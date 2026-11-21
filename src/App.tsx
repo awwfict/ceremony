@@ -36,22 +36,34 @@ function formatDateTime(value: DiscoveredRecipe['discoveredAt']): string | undef
   return Number.isFinite(date.getTime()) ? date.toISOString() : undefined;
 }
 
-function RecipeCard({ recipe }: { recipe: DiscoveredRecipe }) {
+function TeaIllustration({ teaType }: { teaType: 'hot' | 'cold' }) {
   return (
-    <article className="recipe-card">
+    <div className={`tea-illustration tea-illustration-${teaType}`} aria-hidden="true">
+      <span className="tea-shadow" />
+      <span className="tea-saucer" />
+      <span className="tea-cup-shape">
+        <span className="tea-liquid" />
+        <span className="tea-handle" />
+      </span>
+      {teaType === 'hot' && <span className="tea-steam"><i /><i /><i /></span>}
+      {teaType === 'cold' && <span className="ice-cube ice-cube-one" />}
+      <span className="tea-leaf leaf-one" />
+      <span className="tea-leaf leaf-two" />
+    </div>
+  );
+}
+
+function RecipeCard({ recipe, index }: { recipe: DiscoveredRecipe; index: number }) {
+  return (
+    <article className={`recipe-card recipe-card-${index % 3}`}>
       <div className="recipe-card-top">
         <span className={`tea-type tea-type-${recipe.teaType}`}>
+          <span className="tea-type-dot" />
           {recipe.teaType === 'hot' ? 'HOT TEA · 温' : 'COLD TEA · 冷'}
         </span>
-        <time dateTime={formatDateTime(recipe.discoveredAt)}>
-          {formatDate(recipe.discoveredAt)}
-        </time>
+        <time dateTime={formatDateTime(recipe.discoveredAt)}>{formatDate(recipe.discoveredAt)}</time>
       </div>
-      <div className="recipe-illustration" aria-hidden="true">
-        <span className="tea-cup">茶</span>
-        <span className="tea-steam steam-one" />
-        <span className="tea-steam steam-two" />
-      </div>
+      <TeaIllustration teaType={recipe.teaType} />
       <div className="recipe-copy">
         <p className="recipe-eyebrow">TEA BASE · 茶葉</p>
         <h2>{displayItemId(recipe.baseIngredientId)}</h2>
@@ -61,7 +73,34 @@ function RecipeCard({ recipe }: { recipe: DiscoveredRecipe }) {
             : 'Base tea'}
         </p>
       </div>
+      <div className="recipe-card-foot"><span>DISCOVERED RECIPE</span><span>図鑑</span></div>
     </article>
+  );
+}
+
+function GardenHeader() {
+  return (
+    <div className="garden-header-art" aria-hidden="true">
+      <div className="sky-hill sky-hill-back" />
+      <div className="sky-hill sky-hill-front" />
+      <div className="garden-island">
+        <div className="island-top">
+          <span className="garden-path" />
+          <span className="garden-plot plot-one"><i /><i /><i /><i /></span>
+          <span className="garden-plot plot-two"><i /><i /><i /><i /></span>
+          <span className="garden-tree tree-one"><i /></span>
+          <span className="garden-tree tree-two"><i /></span>
+          <span className="garden-flower flower-one">✿</span>
+          <span className="garden-flower flower-two">✿</span>
+          <span className="garden-stone stone-one" />
+          <span className="garden-stone stone-two" />
+        </div>
+        <div className="island-side" />
+      </div>
+      <span className="island-shadow" />
+      <span className="floating-leaf leaf-a" />
+      <span className="floating-leaf leaf-b" />
+    </div>
   );
 }
 
@@ -105,8 +144,8 @@ export default function App() {
   }, []);
 
   return (
-    <main className="collection-shell">
-      <header className="collection-topbar">
+    <main className="game-shell">
+      <header className="game-topbar">
         <div className="brand">
           <span className="brand-mark">茶</span>
           <span className="brand-copy">
@@ -117,20 +156,22 @@ export default function App() {
         {profile && <span className="profile-label">{profile.firstName}</span>}
       </header>
 
+      <GardenHeader />
+
       <section className="collection-heading">
-        <p className="eyebrow">YOUR DISCOVERIES · あなたの発見</p>
+        <div className="section-kicker"><span /> YOUR LITTLE ARCHIVE <span>·</span> あなたの記録</div>
         <div className="heading-row">
           <div>
             <h1>Recipe book</h1>
             <p className="japanese-title">レシピ図鑑</p>
           </div>
-          <div className="recipe-count" aria-label={`${recipes.length} discovered recipes`}>
+          <div className="recipe-count">
             <strong>{recipes.length}</strong>
             <span>RECIPES</span>
           </div>
         </div>
         <p className="collection-intro">
-          Every new combination is kept here, so you can return to your favourite teas.
+          A record of the teas you have discovered in your garden. Each new blend finds a place on these pages.
         </p>
       </section>
 
@@ -154,7 +195,7 @@ export default function App() {
           <small>Browser preview · progress is not loaded or saved</small>
         </section>
       ) : recipes.length === 0 ? (
-        <section className="collection-state">
+        <section className="collection-state empty-state">
           <span className="state-mark">茶</span>
           <h2>A blank page, for now.</h2>
           <p>Your recipes will appear here automatically as you discover new tea combinations.</p>
@@ -162,13 +203,17 @@ export default function App() {
         </section>
       ) : (
         <section className="recipe-grid" aria-label="Discovered tea recipes">
-          {recipes.map((recipe) => <RecipeCard key={recipe.recipeKey} recipe={recipe} />)}
+          {recipes.map((recipe, index) => (
+            <RecipeCard key={recipe.recipeKey} recipe={recipe} index={index} />
+          ))}
         </section>
       )}
 
       <footer className="collection-footer">
+        <span className="footer-rule" />
         <span>KEEP A LITTLE RECORD</span>
         <span>小さな記録</span>
+        <span className="footer-rule" />
       </footer>
     </main>
   );
