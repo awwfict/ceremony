@@ -2,52 +2,66 @@
 
 ## Product surfaces
 
-- **Telegram Widget** is the primary game surface. The Match-3 board is embedded directly in a bot message and runs in Telegram's Widget sandbox.
-- **Telegram Mini App** is reserved for the recipe book / collection.
-- The bot's Telegram Serverless project is the backend and persistent data store for the first version. A separate VPS or external database is not required for the initial release.
+Ceremony is a Telegram-native game with several complementary interfaces. They share one player identity and one authoritative game state, but each surface has a distinct job.
 
-The Widget and Mini App are different Telegram products and must not be treated as interchangeable. The Widget is a self-contained HTML document with strict size and runtime limits. It cannot make network requests or load external assets. It sends compact player actions to the bot using `TelegramWidget.request()`.
+- **Bot messages and inline keyboards** are the navigation layer and the default way to access ordinary game actions. The bot sends the main menu, location choices, shop stock, order cards, confirmations, status updates, and notifications. Buttons use callback queries or message links as appropriate. The bot should edit an existing menu/message when that is clearer than sending another message, so the chat does not become cluttered.
+- **Telegram Widget** hosts compact, interactive game scenes directly in bot messages. The Match-3 board is one Widget scene. The garden is another suitable Widget scene: it can show the player's beds and support planting, watering, and harvesting. Additional focused scenes can be added when they benefit from direct interaction. A Widget is not the whole game shell and should not be forced to contain every menu or system.
+- **Telegram Mini App** is a separate, richer surface for content that benefits from browsing and a larger canvas. The recipe book and collection live here. It can grow to include other reference/browsing screens when there is a clear need, but it is not the mandatory home for all gameplay.
+- **The Telegram bot** launches the experience, handles commands, routes callbacks, sends notifications, and delivers Widgets.
+- **The self-hosted backend** is the single authority for authentication, game rules, progression, economy, persistence, and coordination between all Telegram surfaces. Telegram Serverless is not part of the target architecture.
+
+The interfaces are complementary, not interchangeable. Use a normal bot message or keyboard for navigation and short decisions; use a Widget for a focused interactive scene; use the Mini App for richer browsing and collection views. Avoid duplicating game rules in clients.
 
 ## Authentication and account identity
 
 Ceremony uses the Telegram account itself as the single player identity. There is no separate Ceremony password, email login, or client-selected user ID.
 
-- **Telegram Widget:** each `widget_query` contains Telegram-authenticated `from` data. The handler validates the private-chat context and binds the game session to that sender's Telegram ID.
-- **Telegram Mini App:** the Mini App calls Telegram Serverless endpoints through `Telegram.WebApp.Serverless.call()`. Telegram Serverless validates the Mini App `initData` before invoking an endpoint and supplies the verified user as `ctx.initData.user`. The endpoint must use this context value, never a user ID supplied in the request body or `initDataUnsafe` on the client.
-- **Canonical player:** `players.telegram_user_id` is the primary key. Widget sessions and all future progression tables reference this same Telegram ID. A first interaction creates the profile; later interactions refresh public profile metadata without changing the account key or creation date. Telegram Serverless currently runs SQLite with foreign-key enforcement disabled, so relationships use ordinary ID columns and must be enforced by application-level ownership checks.
-- **No extra login screen:** when Ceremony is opened inside Telegram, authentication is automatic. A browser preview outside Telegram is not an authenticated game session. The separate Telegram Login Widget / OAuth flow is unnecessary for this Telegram-hosted Mini App.
+- **Bot messages and callback queries:** the backend validates the Telegram update and uses the authenticated sender's Telegram ID. Callback payloads identify an action or target, never the player identity.
+- **Telegram Widget:** each Widget query is bound to Telegram-authenticated sender data. The handler validates the private-chat context and associates the action with that sender and the expected chat/message/session.
+- **Telegram Mini App:** the Mini App sends Telegram's raw launch `initData` to the self-hosted backend. The backend validates its signature and freshness using the bot token before trusting the user identity. Never trust `initDataUnsafe`, a client-supplied Telegram ID, or an unverified user object.
+- **Canonical player:** `players.telegram_user_id` is the stable player key. Bot interactions, Widget sessions, and Mini App requests resolve to the same player. A first valid interaction creates the profile; later interactions may refresh public profile metadata without changing the account key or creation date.
+- **No extra login screen:** when Ceremony is opened inside Telegram, authentication is automatic after server-side validation. A browser preview outside Telegram is not an authenticated game session.
 
-The bot token and Serverless credentials remain server-side. They must never be embedded in the Mini App bundle, Widget HTML, or client requests.
+The bot token and all database credentials remain server-side. They must never be embedded in the Mini App bundle, Widget HTML, callback data, or client requests.
 
 ## Trust and state boundaries
 
-The backend is authoritative for all game state and rewards: board state, remaining moves, score, inventory, coins, XP, orders, unlocks, and discovered recipes. The client sends only an action (for example, a horizontal swap); it never submits a score or reward to be trusted.
+The backend is authoritative for all game state and rewards: board state, remaining moves, crop readiness, beds, seeds, inventory, coins, XP, orders, unlocks, and discovered recipes. Clients submit intents (for example, a horizontal swap, plant seed, water bed, collect harvest, buy item, or open a collection); they never submit trusted scores, balances, rewards, crop timers, or ownership.
 
-Telegram authenticates the sender of a `widget_query`. The handler must validate the action against the current persisted game session and associate the session with the authenticated Telegram user and the correct chat/message context. Malformed, stale, unsupported, and replayed actions must not award anything.
+Every incoming Telegram update is validated and routed by the backend. For every action, the backend derives the player from Telegram-authenticated data, checks ownership and current state, validates the action, applies domain rules, persists the result, and only then returns or publishes the updated view. Malformed, stale, unsupported, duplicate, and replayed actions must not award anything.
 
-Every Widget query must be answered through `answerWidgetQuery` within 15 seconds, including rejected actions. The answer is returned to that Widget only. Persistent Widget display state is synchronized separately through `editMessageWidgetData`.
+Widget queries must be answered within Telegram's required response window, including rejected actions. The response is scoped to the originating Widget. Persistent Widget display state is synchronized separately through the appropriate Bot API operation. Keep Widget payloads compact: they are a display projection, not the canonical game-state store.
 
-The database is authoritative. Each action acquires a short-lived per-session lease. For a valid move, the backend first updates the Widget projection, then commits the move with a conditional version-and-lease check, following Telegram's documented order. If the edit fails, the move is not consumed; if the database commit fails, the previous projection is restored best-effort. The query answer returns the authoritative session to the active Widget. A `sync` action remains available for explicit display-state repair. The Widget does not issue it automatically on startup: its initial `chat_data` is authoritative, and the message handler activates the Widget only after the database session is committed. An unchanged `editMessageWidgetData` result is treated as success.
+Callback query handlers must acknowledge callbacks promptly, enforce ownership, validate callback payloads, and make mutations idempotent. Do not place secrets or authoritative state in callback data; callback data is only a compact action reference.
 
+The database is authoritative. Mutations that can race (Match-3 moves, purchases, harvests, order delivery, or station transformations) must use transactions or versioned compare-and-swap / idempotency protections. A Telegram message edit failing must not silently grant or consume a reward. Recovery should reload and republish the authoritative state.
 
+## Self-hosted backend
 
-## Serverless backend
+The game backend runs on the user's existing server. It is a conventional application service, independent of Telegram Serverless. The implementation should keep the HTTP/API layer, Telegram update transport, domain services, and persistence adapters separated.
 
-Telegram Serverless provides the bot runtime, Bot API SDK, and SQLite-backed persistent database. Deployed backend modules live under `tgcloud/`:
+Target responsibilities:
 
-- `tgcloud/handlers/`: flat update-handler directory, including `message.js` and `widget_query.js`.
-- `tgcloud/lib/`: shared domain logic and backend services.
-- `tgcloud/schema.js`: database schema, including the per-player `discovered_recipes` table with a unique `(telegram_user_id, recipe_key)` constraint.
+- **HTTP API:** authenticated endpoints for Mini App reads and actions, health checks, and operational/admin functions where needed.
+- **Telegram update receiver:** a webhook endpoint (or a separately managed polling process if deployment requires it) for bot updates, callback queries, and Widget queries. Use one deliberate update-delivery strategy; do not run webhook and polling simultaneously for the same bot.
+- **Bot delivery adapter:** sends and edits messages, inline keyboards, and Widget messages through Telegram Bot API. Telegram-specific formatting stays in this adapter.
+- **Domain services:** Match-3, garden, basket, workbench, recipes, orders, shop, economy, and progression. These modules remain independent of HTTP frameworks, Telegram SDKs, and database drivers.
+- **Persistence:** a database adapter implementing explicit repository contracts. Keep schema migrations separate from application deployment, and preserve player ownership constraints and transactional guarantees.
+- **Background work:** scheduled shop refreshes, crop readiness notifications, order cooldowns, and other delayed tasks run as backend jobs, not as client timers.
 
-Only JavaScript modules inside `tgcloud/` are deployed. The Match-3 engine therefore lives in `tgcloud/lib/match3.js`; frontend TypeScript imports that same module through a thin typed re-export. This avoids maintaining two independent implementations of game rules.
+The exact server framework and database are deployment choices and must not be guessed from the repository. Select adapters to fit the existing host and operational setup. Do not introduce a second hosting platform or managed Serverless runtime without a specific requirement.
 
-Code deployment and database migrations are separate operations. Schema changes must be reviewed and migrated deliberately; a code push must not be treated as a database migration.
+Only platform adapters should know about Telegram SDK/API details. Domain modules receive dependencies through explicit interfaces and remain testable with in-memory repositories and deterministic clocks/randomness.
 
-The persistence model now separates four concerns: `players` is the canonical Telegram identity; `player_game_states` is one versioned JSON state row per player, updated with compare-and-swap; `game_sessions` is a per-Widget-message Match-3 projection; and `discovered_recipes` is the durable recipe collection. Widget `chat_data` remains a compact display projection and must never become the full game-state store. All relationships are validated in application code because SQLite foreign-key enforcement is disabled in this runtime.
+## Frontend and Widget foundation
 
-## Frontend foundation
+React + TypeScript + Vite remains the development foundation for the Mini App collection surface. Its production assets are served from the user's own server (or the user's existing static hosting setup), not Telegram Serverless. The Mini App talks to the self-hosted API through a small platform adapter. The backend validates Telegram `initData` on every authenticated session establishment and derives the player identity itself.
 
-React + TypeScript + Vite is used for local development and the Mini App collection surface. The root `tgcloud.jsonc` points Telegram Serverless static hosting at the Vite `dist/` build and enables SPA fallback routing. The build output is deployed with the backend modules; the Mini App URL is assigned by Telegram after deployment. Telegram-specific integration belongs in small platform adapters, not inside domain logic. The Widget itself remains a standalone HTML document and must obey Telegram's sandbox and compressed-size limits. Its JavaScript must use only APIs supported by Telegram's documented Widget runtime profile.
+The Telegram Widget remains a self-contained HTML document and must obey Telegram's documented sandbox, runtime, and payload-size constraints. It must not contain domain rules or secrets. It sends compact action intents through Telegram's Widget request mechanism; the bot update receiver forwards those intents to the same domain services used by other surfaces.
+
+Bot menus and ordinary messages are also part of the product UI. Keep their copy, keyboard layouts, callback identifiers, and navigation state organized as a bot presentation layer rather than scattering strings and callback parsing through domain modules.
+
+The shared Match-3 engine remains a single source of truth imported by the Widget/backend-compatible modules; do not maintain a second implementation of game rules in the browser. The garden Widget should likewise render server-provided bed/crop state and submit actions, while crop definitions, growth timestamps, seed consumption, and harvest validation remain server-owned.
 
 ## Suggested code domains
 
