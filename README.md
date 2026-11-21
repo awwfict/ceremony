@@ -197,20 +197,11 @@ Completing the first order unlocks Meadow. The player then gradually unlocks new
 
 ## 11. Interface and visual direction
 
-### Overall aesthetic
+The supplied reference archive and its `note.txt` are the primary visual source of truth. The owner explicitly prefers a project-wide visual language built from distinct, readable "blocks"; references marked with 💟 are priority examples, and filenames/notes may explain the reason each image was saved. PuffPals is named as a graphics reference, not as something to copy.
 
-A cozy, contemporary world inspired by a Japanese tea garden. This is not a strict historical reconstruction: the priority is a cohesive atmosphere, soft lighting, natural materials, and expressive game objects.
+Ceremony should remain clearly a game: stylized, illustrated, readable, and intentionally art-directed. The natural Japanese garden atmosphere should be translated into game-ready forms rather than photographic backgrounds or photorealistic assets. The block principle applies across environment composition, locations, objects, UI panels, and Match-3 pieces; it does not mean forcing organic plants into literal cubes.
 
-Main visual references:
-- milky and cream tones;
-- sage and muted greens;
-- dusty pink and muted red accents;
-- wood, ceramic, and paper labels;
-- botanical illustrations and small decorative stamps.
-
-**The supplied project visual references are the primary source of truth.** When implementing the corresponding screens, preserve their composition, proportions, palette, materials, and lighting instead of inventing a different visual style.
-
-Background scenes may be more painterly, while game objects — cups, plants, fruit, ingredients, and Match-3 tiles — should be dimensional, crisp, and easy to distinguish. Do not force every element into one rendering technique.
+Do not impose a generic cozy/pastel/kawaii template, a uniformly pink palette, or one rendering technique on every asset. The exact visual rules are documented in [docs/visual-direction.md](docs/visual-direction.md), based on the supplied reference archive. Use the original references—not newly invented substitute references—as the authority when producing screens and assets.
 
 ### Languages
 
@@ -225,20 +216,11 @@ Examples:
 
 ### Navigation
 
-Navigation between game locations uses wooden directional signposts with arrows, integrated into the environment. These should not look like ordinary flat tabs.
-
-Signposts should feel like game objects: dimensional wood, rounded edges, soft shadows, neat English labels, and small Japanese subtitles. Locked locations remain visible but visually muted.
+Navigation between game locations uses wooden directional signposts with arrows, integrated into the environment. These should not look like ordinary flat tabs. Their final shape, materials, and detail level must follow the supplied UI and environment references.
 
 ### Animations
 
-Animate elements wherever it improves the feeling of a living world:
-- new items and rewards appearing;
-- harvesting;
-- location unlocks;
-- interactions with signposts and objects;
-- transitions between screens.
-
-Animations should be short, smooth, and non-blocking.
+Use the supplied animation references to establish motion character. Animations should be purposeful, readable, and non-blocking, with small idle motion and clear feedback for meaningful player actions.
 
 ---
 
