@@ -44,6 +44,16 @@ The backend follows Telegram's documented edit-then-commit sequence. A short-liv
 
 The Telegram adapter and update receiver still need runtime-level tests against a test bot and the chosen self-hosted deployment. Do not treat action-service tests as a substitute for those checks.
 
+### 3. Bot presentation and cross-surface tests
+
+- `/start` and `/play` produce the expected menu or resume the active game without resetting progress;
+- inline keyboard callbacks are acknowledged promptly, validate payloads, enforce player ownership, and cannot be replayed to duplicate purchases or rewards;
+- menu navigation edits the intended message where appropriate and does not create uncontrolled chat spam;
+- shop, order, workshop, and location actions all call shared domain services rather than implementing game rules in callback handlers;
+- the garden Widget renders server-owned bed/crop state and validates planting, one-time watering, and harvesting on the backend;
+- Match-3 and garden Widgets, bot commands/callbacks, and Mini App requests all resolve to the same canonical player state;
+- Telegram message or Widget display-update failures do not grant rewards, consume inventory, or silently lose committed state; reopening or refreshing republishes the authoritative state.
+
 ### 3. Telegram authentication tests
 
 - a Telegram Widget session is bound to the authenticated `widget_query.from.id`, never a client-supplied player ID;
