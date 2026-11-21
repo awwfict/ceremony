@@ -63,6 +63,12 @@ Bot menus and ordinary messages are also part of the product UI. Keep their copy
 
 The shared Match-3 engine remains a single source of truth imported by the Widget/backend-compatible modules; do not maintain a second implementation of game rules in the browser. The garden Widget should likewise render server-provided bed/crop state and submit actions, while crop definitions, growth timestamps, seed consumption, and harvest validation remain server-owned.
 
+## Migration notes for the current repository
+
+The current repository still contains Telegram Serverless-specific packaging and adapters under `tgcloud/`, plus Mini App calls that target the old runtime. Those paths describe the implementation being migrated, not the target deployment architecture above. Do not treat the existing `tgcloud.jsonc` or SDK imports as requirements for the self-hosted backend.
+
+During migration, preserve and extract the existing domain modules and their tests. Replace the Serverless handler/database adapters with ordinary Telegram Bot API update handling, a self-hosted HTTP API, and a database adapter selected for the user's existing server. Keep the Widget message/query lifecycle and the bot's menu/callback layer, but route their actions into the same domain services and canonical player-state repository. The exact backend framework, database engine, and process manager remain deployment decisions until the existing server environment is inspected.
+
 ## Suggested code domains
 
 - `garden`: beds, seeds, planting, watering, harvest. `tgcloud/lib/garden.js` implements the crop lifecycle with explicit server-owned definitions and timestamps. `tgcloud/lib/garden-state.js` applies those actions to the canonical player-state snapshot and credits harvested ingredients to the shared basket. The caller persists the returned state through the versioned compare-and-swap repository. Crop names, seed distribution, and growing durations remain configuration decisions.
