@@ -6,7 +6,7 @@ Testing is part of implementation, not a post-launch task.
 
 ### 1. Domain unit tests
 
-Keep gameplay rules independent from Telegram Serverless and persistence. Use deterministic random-number injection so tests never depend on luck.
+Keep gameplay rules independent from the Telegram transport and persistence. Use deterministic random-number injection so tests never depend on luck.
 
 Match-3 cases:
 - board generation has the agreed 8 columns and 7 rows;
@@ -42,17 +42,17 @@ The shared Widget action service is tested with an in-memory repository implemen
 
 The backend follows Telegram's documented edit-then-commit sequence. A short-lived database lease prevents two requests for the same session from racing through the Widget edit, and a conditional update checks both the expected version and the lease token before committing. The lease expires automatically if a handler is interrupted.
 
-The Telegram SDK handler still needs runtime-level tests through `npx tgcloud run` and a test bot. Do not treat the action-service tests as a substitute for those checks.
+The Telegram adapter and update receiver still need runtime-level tests against a test bot and the chosen self-hosted deployment. Do not treat action-service tests as a substitute for those checks.
 
 ### 3. Telegram authentication tests
 
 - a Telegram Widget session is bound to the authenticated `widget_query.from.id`, never a client-supplied player ID;
-- a Mini App endpoint uses only the platform-verified `ctx.initData.user`;
+- a Mini App endpoint validates raw Telegram `initData` on the self-hosted backend and derives the user only from the verified payload;
 - missing, malformed, non-positive, and unsafe Telegram IDs are rejected;
 - a new Telegram user creates exactly one canonical player profile;
 - concurrent first-login requests recover from a unique-key race without creating duplicate accounts;
 - later launches update profile metadata while preserving the Telegram ID and original creation timestamp;
-- a Mini App call without valid Telegram init data is rejected by the Serverless platform before the endpoint runs;
+- a Mini App request without valid or fresh Telegram `initData` is rejected by the self-hosted backend;
 - browser preview mode is clearly separate from authenticated Telegram use.
 
 ### 4. Persistence tests
@@ -67,7 +67,7 @@ The Telegram SDK handler still needs runtime-level tests through `npx tgcloud ru
 These cannot be fully replaced by unit tests. Before calling a build playable, verify on a real Telegram iOS client:
 - the bot sends the Widget successfully;
 - the Widget session owner and the Mini App's verified `ctx.initData.user.id` resolve to the same canonical player profile;
-- the Mini App calls `getProfile` through `Telegram.WebApp.Serverless.call()` and receives the profile without sending a client-selected user ID;
+- the Mini App calls `getProfile` through the authenticated self-hosted API adapter and receives the profile without sending a client-selected user ID;
 - opening the local browser preview does not create an authenticated Telegram session or grant access to player data;
 - the Widget opens and reports readiness;
 - the initial `chat_data` is treated as authoritative, and the Widget remains non-interactive until the persisted session is published as active;
@@ -83,6 +83,6 @@ Do not deploy a playable build unless typecheck, unit tests, and handler tests p
 
 ## Tooling decision
 
-Use Vitest for the shared JavaScript domain and action-service modules. Use Telegram Serverless' `npx tgcloud run` for the SDK-bound handler, then verify the full interaction on a real Telegram iOS client. Keep SDK-specific behavior out of the pure action-service tests. Keep all Vitest files under `tests/` (outside `tgcloud/`): Telegram Serverless deploys JavaScript modules from its `tgcloud/` module tree, so test files must never be shipped as runtime modules.
+Use Vitest for the shared JavaScript domain and action-service modules. Run the Telegram adapter and update receiver against a test bot in the self-hosted runtime, then verify the full interaction on real Telegram clients. Keep Telegram API behavior out of pure domain/action-service tests. Keep all Vitest files under `tests/`, outside runtime source directories, so test files are never shipped as production modules.
 
 Message-handler tests cover private-chat enforcement, profile initialization, active-run resumption, Widget persistence before activation, and recovery after activation failure.
