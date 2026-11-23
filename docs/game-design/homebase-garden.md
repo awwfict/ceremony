@@ -17,7 +17,7 @@ Homebase is the player's persistent garden, separate from the Match-3 gathering 
 - Additional beds can be purchased with coins.
 - The player can plant any crop already unlocked through progression.
 - New crops become available gradually as the player progresses.
-- Seeds may appear in the daily shop.
+- Seeds are sold through the Shop. The seed catalog is intended to be mostly static, with possible exceptional or limited-time availability; see [Shop](shop.md).
 
 The exact identities of the 10 starting seeds are not yet specified.
 
@@ -65,7 +65,7 @@ The following details remain open:
 - Farm fields are the defining interactive feature of this location.
 - Additional beds can be purchased with coins.
 - Crops can be planted only if their seeds are available/unlocked.
-- Seeds may appear in the daily shop.
+- Seeds are sold through the Shop; see [Shop](shop.md).
 - Crop growth duration is related to seed rarity/availability.
 - Harvested crops cannot be sold directly.
 
