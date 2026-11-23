@@ -5,7 +5,9 @@ This directory contains the player-facing game rules and content design. The rep
 ## Documents
 
 - [Match-3 locations and resources](match3-locations.md) — location identities, unlocks, resource categories, board rules, tile roster framework, and open design questions.
-- [Homebase and garden](homebase-garden.md) — starting garden, planting beds, watering can, well, growth, and unresolved garden rules.\n- [Shop](shop.md) — the three Shop tabs, seed catalog, rotating offers, and open stock rules.
+- [Homebase and garden](homebase-garden.md) — starting garden, planting beds, watering can, well, growth, and unresolved garden rules.
+- [Workshop and tea](workshop-and-tea.md) — ingredient processing, storage, tea preparation, and progression.
+- [Shop](shop.md) — the three Shop tabs, seed catalog, rotating offers, and open stock rules.
 
 ## Status vocabulary
 
