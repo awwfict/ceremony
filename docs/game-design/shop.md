@@ -44,6 +44,19 @@ Examples discussed:
 
 The exact placement rules, supported spaces, and catalog remain open.
 
+## Screen presentation and visual references
+
+The Shop is opened from the game interface; it is not a navigable physical location in the world. Its screen may nevertheless be visually framed as a small market stall or shop counter, with a display/window that presents the goods.
+
+The screen has three selectable tabs: **Seeds**, **Items**, and **Furniture**. Selecting a tab changes the displayed shop presentation and the products shown, rather than merely filtering an unchanged generic list.
+
+Relevant supplied references in the asset archive:
+- `ui/screens/market.jpg` — a direct shop-screen reference: a stall-like counter with goods displayed on shelves/crates, item prices and quantities, and a visible offer-refresh timer. Treat it as interface/layout inspiration, not a requirement to copy its exact structure.
+- `landscape/asssets/buildings/shop.jpg` — a small standalone shop-stall visual. This can inform the illustrated shop/vitrine framing even though the Shop itself opens as a screen.
+- `experience/market & finance/128a4566c4770cab9219efe11ea1d3eb.jpg` — a market interior with produce displays and shelving; useful as a reference for arranging visible goods.
+
+These are references, not final approved art or a decision that the player physically visits a shop building.
+
 ## Rotating offers
 
 In addition to the mostly static seed catalog, the Shop has a rotating selection of **three featured purchasable items**.
