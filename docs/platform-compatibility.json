@@ -1,12 +1,15 @@
 {
   "telegramBotApi": {
-    "reviewedVersion": "10.4",
+    "reviewedVersion": "10.5",
     "changelogUrl": "https://core.telegram.org/bots/api-changelog.md",
     "requiredFeatures": [
       "sendWidget",
       "answerWidgetQuery",
       "editMessageWidgetData",
-      "widget_query"
+      "widget_query",
+      "setMySettings",
+      "callback_query_mode",
+      "has_topic_sidebar"
     ]
   },
   "telegramServerless": {
