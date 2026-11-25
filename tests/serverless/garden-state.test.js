@@ -99,7 +99,7 @@ describe('canonical garden state transitions', () => {
     }, crops)).toMatchObject({ ok: false, code: 'INVALID_INPUT' });
     expect(applyGardenAction(initialState(), {
       type: 'plant', bedId: 'bed-1', cropId: 'mint', now: 1,
-    }, [{ ...crops[0], id: 'duplicate' }, { ...crops[0] }]))
+    }, [{ ...crops[0] }, { ...crops[0] }]))
       .toMatchObject({ ok: false, code: 'INVALID_INPUT' });
     expect(applyGardenAction(initialState(), {
       type: 'unknown', bedId: 'bed-1', now: 1,
