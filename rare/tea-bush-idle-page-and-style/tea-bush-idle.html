@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ceremony · Tea bush idle</title>
+<style>
+  :root { color-scheme: light; font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px;
+    color: #34422d; background: linear-gradient(180deg,#dbe6bd 0%,#bdd08c 55%,#8aa55c 100%); }
+  main { width: min(100%, 520px); text-align: center; }
+  h1 { margin: 0 0 6px; font-size: clamp(1.25rem,4vw,1.7rem); font-weight: 750; letter-spacing: -.03em; }
+  p { margin: 0 auto 18px; max-width: 34ch; color: #4e603e; line-height: 1.45; }
+  .stage { position: relative; isolation: isolate; display: grid; place-items: end center; width: min(100%,440px); aspect-ratio: 1; margin: auto; overflow: hidden;
+    border: 1px solid rgb(255 255 255 / .34); border-radius: 28px;
+    background: radial-gradient(ellipse at 50% 84%,#8ea75f 0 24%,transparent 24.5%), linear-gradient(180deg,#c9d99d,#a9c479 68%,#98b267); }
+  .plant { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 91%; will-change: transform; }
+  .ground { position: absolute; z-index: 0; bottom: 5%; left: 50%; width: 48%; height: 5%; border-radius: 50%; transform: translateX(-50%); background: rgb(66 83 44 / .23); filter: blur(9px); }
+  .controls { display:flex; justify-content:center; align-items:center; gap:12px; margin-top:16px; }
+  button { min-height:44px; border:1px solid #758e4d; border-radius:999px; padding:10px 18px; color:#34422d; background:#edf2dc; font:inherit; font-weight:700; cursor:pointer; }
+  button:hover { background:#f8f9ed; }
+  button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  .note { margin-top:12px; font-size:.84rem; color:#405338; }
+  @media (prefers-reduced-motion: reduce) { .plant { will-change: auto; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tea bush · idle loop</h1>
+  <p>A quiet breeze test using the approved PNG. The illustration stays intact; the whole sprite moves continuously around its ground contact.</p>
+  <section class="stage" aria-label="Animated tea bush preview">
+    <span class="ground" aria-hidden="true"></span>
+    <img class="plant" src="approved-tea-plant.png" alt="A softly sculpted green tea bush">
+  </section>
+  <div class="controls"><button id="toggle" type="button" aria-pressed="false">Pause motion</button></div>
+  <div class="note">Prototype only · not added to the game</div>
+</main>
+<script>
+  const plant = document.querySelector('.plant');
+  const button = document.querySelector('#toggle');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = 5200;
+  let elapsed = 0;
+  let lastTime = null;
+  let frame = 0;
+  let paused = reduceMotion.matches;
+
+  function tick(now) {
+    if (lastTime !== null) elapsed += now - lastTime;
+    lastTime = now;
+    const phase = (elapsed % duration) / duration * Math.PI * 2;
+    const angle = 1.2 * Math.sin(phase);
+    const bob = -1.5 * (1 - Math.cos(phase)) / 2;
+    plant.style.transform = `translate3d(0, ${bob.toFixed(3)}px, 0) rotate(${angle.toFixed(3)}deg)`;
+    frame = requestAnimationFrame(tick);
+  }
+
+  function syncMotion() {
+    cancelAnimationFrame(frame);
+    lastTime = null;
+    if (!paused && !reduceMotion.matches && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+
+  button.addEventListener('click', () => {
+    paused = !paused;
+    button.textContent = paused ? 'Resume motion' : 'Pause motion';
+    button.setAttribute('aria-pressed', String(paused));
+    syncMotion();
+  });
+  document.addEventListener('visibilitychange', syncMotion);
+  reduceMotion.addEventListener?.('change', event => {
+    if (event.matches) {
+      paused = true;
+      button.textContent = 'Motion reduced by system';
+      button.disabled = true;
+      button.setAttribute('aria-pressed', 'true');
+    }
+    syncMotion();
+  });
+  if (reduceMotion.matches) {
+    button.textContent = 'Motion reduced by system';
+    button.disabled = true;
+    button.setAttribute('aria-pressed', 'true');
+  } else {
+    syncMotion();
+  }
+</script>
+</body>
+</html>
