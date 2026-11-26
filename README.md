@@ -27,7 +27,7 @@ The player is not limited to fulfilling orders: tea can also be created and sold
 
 The garden is available from the beginning of the game.
 
-- The player starts with one garden bed and 10 basic seeds.
+- The player starts with one garden bed and 10 green tea seeds.
 - Each bed can grow one crop at a time.
 - Additional beds can be purchased with coins.
 - The player can plant any crop already unlocked through progression.
@@ -133,7 +133,7 @@ Rules:
 - After an order is completed, the next one appears only after a cooldown.
 - The cooldown duration has not been decided yet.
 
-The first order is a simple basic tea. Completing it unlocks Meadow.
+The first order is **hot green tea with no additional ingredients**. It introduces the starting tea base and basic tea preparation. Completing it unlocks Meadow.
 
 ## 7. Shop and tea sales
 
@@ -188,7 +188,7 @@ Coins cannot be used to buy Match-3 ingredients directly. Additional ingredients
 
 Starting state:
 - one garden bed;
-- 10 basic seeds;
+- 10 green tea seeds;
 - basic ingredients and simple recipes;
 - one initial order;
 - basic workshop stations.
@@ -227,8 +227,7 @@ Use the supplied animation references to establish motion character. Animations 
 ## 12. Open design decisions
 
 The following parameters are intentionally not finalized:
-- The exact identities and distribution of the 10 starting seeds.
-- The exact composition and tea type of the first basic-tea recipe/order.
+- The exact processing route and preparation steps for the first hot green tea order.
 - Match-3 starting moves per run, score rules, and how score converts into resource rewards.
 - The exact tile/resource catalog and drop rules for each location.
 - Names and properties of starting crops and ingredients;
