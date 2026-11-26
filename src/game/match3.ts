@@ -1,5 +1,4 @@
-// The match-3 rules live in tgcloud/lib so the browser and Telegram backend
-// execute the exact same implementation.
+// The Match-3 rules live in the platform-independent browser game domain.
 export {
   applySwap,
   createBoard,
@@ -9,4 +8,4 @@ export {
   BOARD_WIDTH,
   STARTING_MOVES,
   TILE_TYPES,
-} from "../../tgcloud/lib/match3.js";
+} from "./domain/match3.js";

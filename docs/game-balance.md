@@ -39,15 +39,15 @@ This file registers numerical tuning and content values. TBD means the design ha
 
 ## Configuration principles
 
-- Keep tunable values in validated, versioned server-side configuration or catalogues.
-- Validate ranges and references in CI or at startup.
+- Keep tunable values in validated, versioned game configuration or catalogues. The current prototype reads these values in the browser; they are not trusted online authority.
+- Validate ranges and references in CI or when loading the local configuration.
 - Use deterministic configuration snapshots where changing values mid-session could affect outcomes.
 - Inject clocks and random-number sources for reproducible tests.
 - Separate stable content identifiers from prices, durations, and weights.
-- Never trust client-supplied prices, XP, score, rewards, crop readiness, or inventory totals.
+- Do not present browser-supplied prices, XP, score, rewards, crop readiness, or inventory totals as authoritative online state. A separately approved conventional online service would need its own validation design.
 
 ## Tuning workflow
 
-Implement the core loop with explicit configuration fields; add privacy-conscious telemetry for progression and resource flows; simulate for runaway coin generation, stalled progression, dominant recipes, and resource bottlenecks; tune configuration and run regression/economy tests; record approved changes here and in decisions.md.
+Implement the core loop with explicit configuration fields; simulate for runaway coin generation, stalled progression, dominant recipes, and resource bottlenecks; tune configuration and run regression/economy tests; record approved changes here and in decisions.md. Do not imply that the browser-only prototype has telemetry or a server-side configuration service.
 
 This is a parameter register, not approval to choose arbitrary values. Numerical proposals remain proposed until approved.

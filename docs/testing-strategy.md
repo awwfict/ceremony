@@ -1,98 +1,25 @@
-# Ceremony backend testing strategy
+# Testing strategy
 
-Testing is part of implementation, not a post-launch task.
+Ceremony is currently a browser-only game with local device persistence. Test coverage is focused on deterministic domain rules and the web client's build/type safety. No Telegram, Serverless, hosted API or database integration tests are part of this target.
 
-## Test layers
+## Domain tests
 
-### 1. Domain unit tests
+Keep deterministic tests in `tests/domain/` and `src/game/`:
 
-Keep gameplay rules independent from the Telegram transport and persistence. Use deterministic random-number injection so tests never depend on luck.
+- garden starts from explicit seed and bed data; planting consumes one seed; watering is one-time; harvest is readiness-gated;
+- basket accepts only valid stages/quantities and transforms stock atomically;
+- workbench follows the configured route and rejects wrong/locked stations;
+- recipe identity is canonical and distinguishes hot/cold variants;
+- orders select only discovered recipe keys, do not replace an active order, and validate delivery;
+- Match-3 preserves the 8 × 7, horizontal-swap, rollback, cascade/refill and reshuffle rules;
+- economy and progression helpers validate inputs and preserve their documented limits.
 
-Match-3 cases:
-- board generation has the agreed 8 columns and 7 rows;
-- a generated board has no accidental starting matches;
-- only a horizontal neighbouring swap is accepted;
-- every generated and post-move board has at least one legal horizontal move, or is reshuffled without consuming a move;
-- non-adjacent, cross-row, malformed, and out-of-range swaps are rejected without changing state;
-- swaps that create no match are reverted and do not consume a move;
-- matches of 3+ are detected horizontally and vertically, including overlapping runs;
-- cascades, gravity, and refill resolve consistently;
-- moves never become negative and a finished run cannot accept more moves;
-- score and resource rewards are calculated on the server, never accepted from client-supplied totals.
+Use injectable clocks and random sources where supported. Do not add fixtures that appear to approve unresolved balance or content values.
 
-Additional domain coverage:
-- garden planting consumes one seed, watering can happen only once, and harvest is gated by the server-supplied readiness timestamp;
-- the shared basket stores raw ingredients, processed ingredients, and finished tea together, rejects negative/insufficient stock, and transforms stages atomically;
-- recipe identity is independent of ingredient order, processing route, and ingredient quality, while hot/cold variants remain distinct;
-- orders can be selected only from discovered recipes, an active order cannot be replaced, and the next-order cooldown is applied from explicit configuration.
+## Web client checks
 
-### 2. Backend action-service tests
+Run `npm run typecheck`, `npm test`, and `npm run build`. Inspect the responsive game shell at iPhone portrait width for safe-area spacing, readable controls and fixed bottom navigation. Check that browser reload retains local preview progress and that empty/corrupt local storage does not prevent the game from opening.
 
-The shared Widget action service is tested with an in-memory repository implementing the same read / compare-and-swap contract as the database adapter. It currently covers:
-- compact `swap` and `sync` action parsing and payload length limits;
-- one player's update cannot modify another player's session;
-- missing sessions and stale board versions are rejected;
-- duplicate/replayed requests cannot consume a second move;
-- a successful move increments the persisted session version and updates board, moves, and score;
-- a short-lived per-session lease serializes concurrent actions;
-- a move is committed only after Telegram accepts the Widget data edit;
-- a failed Widget edit does not consume a move and triggers a best-effort restore of the previous state;
-- a database commit failure triggers a best-effort restore of the previous Widget state;
-- opening a Widget requests the latest authoritative state and republishes it to Telegram.
+## Product boundaries
 
-The backend follows Telegram's documented edit-then-commit sequence. A short-lived database lease prevents two requests for the same session from racing through the Widget edit, and a conditional update checks both the expected version and the lease token before committing. The lease expires automatically if a handler is interrupted.
-
-The Telegram adapter and update receiver still need runtime-level tests against a test bot and the chosen self-hosted deployment. Do not treat action-service tests as a substitute for those checks.
-
-### 3. Bot presentation and cross-surface tests
-
-- `/start` and `/play` produce the expected menu or resume the active game without resetting progress;
-- inline keyboard callbacks are acknowledged promptly, validate payloads, enforce player ownership, and cannot be replayed to duplicate purchases or rewards;
-- menu navigation edits the intended message where appropriate and does not create uncontrolled chat spam;
-- shop, order, workshop, and location actions all call shared domain services rather than implementing game rules in callback handlers;
-- the garden Widget renders server-owned bed/crop state and validates planting, one-time watering, and harvesting on the backend;
-- Match-3 and garden Widgets, bot commands/callbacks, and Mini App requests all resolve to the same canonical player state;
-- Telegram message or Widget display-update failures do not grant rewards, consume inventory, or silently lose committed state; reopening or refreshing republishes the authoritative state.
-
-### 3. Telegram authentication tests
-
-- a Telegram Widget session is bound to the authenticated `widget_query.from.id`, never a client-supplied player ID;
-- a Mini App endpoint validates raw Telegram `initData` on the self-hosted backend and derives the user only from the verified payload;
-- missing, malformed, non-positive, and unsafe Telegram IDs are rejected;
-- a new Telegram user creates exactly one canonical player profile;
-- concurrent first-login requests recover from a unique-key race without creating duplicate accounts;
-- later launches update profile metadata while preserving the Telegram ID and original creation timestamp;
-- a Mini App request without valid or fresh Telegram `initData` is rejected by the self-hosted backend;
-- browser preview mode is clearly separate from authenticated Telegram use.
-
-### 4. Persistence tests
-
-- a saved game can be loaded after a fresh handler invocation;
-- concurrent/repeated updates cannot duplicate a move or reward; the session version is used as an optimistic compare-and-swap guard;
-- schema/version migration preserves player progress;
-- initial player state is created exactly once.
-
-### 5. Telegram integration checks
-
-These cannot be fully replaced by unit tests. Before calling a build playable, verify on a real Telegram iOS client:
-- the bot sends the Widget successfully;
-- the Widget session owner and the Mini App's verified `ctx.initData.user.id` resolve to the same canonical player profile;
-- the Mini App calls `getProfile` through the authenticated self-hosted API adapter and receives the profile without sending a client-selected user ID;
-- opening the local browser preview does not create an authenticated Telegram session or grant access to player data;
-- the Widget opens and reports readiness;
-- the initial `chat_data` is treated as authoritative, and the Widget remains non-interactive until the persisted session is published as active;
-- horizontal drag input works without triggering chat scrolling;
-- valid Widget requests reach the handler;
-- the server response updates the visible board;
-- closing and reopening preserves the expected game state;
-- failed Widget data edits/commits are recoverable through the authoritative stale-state response or by reopening the run with `/play`.
-
-## Release gate
-
-Do not deploy a playable build unless typecheck, unit tests, and handler tests pass. Record real-device Telegram checks separately; a browser preview is not proof that the Telegram Widget runtime works.
-
-## Tooling decision
-
-Use Vitest for the shared JavaScript domain and action-service modules. Run the Telegram adapter and update receiver against a test bot in the self-hosted runtime, then verify the full interaction on real Telegram clients. Keep Telegram API behavior out of pure domain/action-service tests. Keep all Vitest files under `tests/`, outside runtime source directories, so test files are never shipped as production modules.
-
-Message-handler tests cover private-chat enforcement, profile initialization, active-run resumption, Widget persistence before activation, and recovery after activation failure.
+The browser save is local convenience, not online identity, cross-device synchronization or a trusted economy. Do not test or document server endpoints, Telegram launch validation, bot delivery, hosted functions, database migrations or online multiplayer as implemented in this branch.

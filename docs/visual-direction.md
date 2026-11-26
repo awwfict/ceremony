@@ -72,9 +72,9 @@ The interface should feel assembled from designed components rather than a gener
 - Use modular panels and cards with consistent spacing, corner treatment, borders, and shadows.
 - Make buttons and controls visually distinct from decorative stickers.
 - Use the supplied icon and sticker references as evidence for the appropriate level of detail and visual personality.
-- Keep typography legible at Telegram mobile sizes.
+- Keep typography and touch targets legible at iPhone mobile sizes.
 - Japanese decorative text must be accurate; do not generate pseudo-Japanese glyphs or use decorative Japanese text as meaningless filler.
-- Keep the same component language across bot message cards, Widget scenes, and Mini App screens, while adapting density to each surface.
+- Keep the same component language across Homebase, Workshop, Match-3, order, shop, and collection views while adapting density to each screen.
 
 ## Match-3
 
@@ -95,10 +95,7 @@ Use the supplied animation references to define motion character:
 
 ## Cross-surface consistency
 
-The same visual identity must work across the agreed Telegram surfaces:
-- Bot messages and inline keyboards: compact, clear, component-like presentation.
-- Telegram Widgets: focused interactive scenes such as Match-3 and garden beds.
-- Mini App: richer browsing surfaces such as the recipe book and collection.
+The same visual identity must work across the browser game's physical locations and interface views, including garden, Workshop, Match-3 scenes, orders, shop, and recipe collection. The site—not Telegram—is the primary game surface.
 
 Do not force every surface into one layout. Reuse visual tokens and component rules while respecting each surface's interaction and screen constraints.
 
@@ -142,6 +139,6 @@ A visual change is ready when:
 - it respects the project-wide block/composition principle;
 - it remains stylized and game-readable rather than photographic;
 - it shares coherent scale, lighting, edge, and detail rules with neighbouring assets;
-- it works at its actual Telegram/mobile display size;
+- it works at iPhone mobile display size and supports touch interaction;
 - it does not reduce gameplay clarity or change gameplay rules;
-- it feels like Ceremony across bot, Widget, and Mini App surfaces.
+- it feels like Ceremony across all browser-game screens.

@@ -4,21 +4,23 @@ This document separates agreed constraints from unresolved questions. Update it 
 
 ## Agreed platform decisions
 
+The current target is browser-only. The old Telegram-first assumptions are superseded for this branch.
+
 | ID | Decision | Status |
 |---|---|---|
-| PLAT-01 | Bot messages, Telegram Widgets, and Mini App are complementary surfaces. | Agreed |
-| PLAT-02 | Backend is self-hosted on the user's existing server. | Agreed |
-| PLAT-03 | Telegram Serverless is excluded from target architecture. | Agreed |
-| PLAT-04 | Telegram Widget has no direct internet connection and must not call backend or load remote assets. | Agreed |
-| PLAT-05 | Mini App is a separate WebView and may call the self-hosted API using server-verified launch data. | Agreed |
-| PLAT-06 | Telegram account is canonical identity; no separate Ceremony password/login. | Agreed |
-| PLAT-07 | Backend owns rules, player state, progression, economy, persistence, and rewards. | Agreed |
+| PLAT-01 | The primary game surface is a mobile-first website designed first for iPhone Safari; browser play does not require Telegram. | Agreed |
+| PLAT-02 | The first playable preview may persist local-only progress on the device; it is not an authoritative online economy or cross-device save. | Agreed for prototype |
+| PLAT-03 | The current prototype is browser-only and uses no API server, database service, Telegram runtime, or Serverless functions. | Agreed |
+| PLAT-04 | Existing React + TypeScript + Vite and the documented domain modules are retained as implementation foundation. | Agreed |
+| PLAT-05 | Online multiplayer/economy rewards require server validation; never trust client-supplied identity, score, balances, or rewards. | Agreed |
+| PLAT-06 | Optional future account linking/server synchronization needs a separate decision and must not use a Serverless runtime. | Agreed |
+| PLAT-07 | No production hosting/backend migration or Git commit/push is implied by the prototype work. | Agreed |
 
 ## Agreed gameplay decisions
 
 | ID | Decision | Status |
 |---|---|---|
-| GAME-01 | Start with one garden bed and 10 basic seeds. | Agreed |
+| GAME-01 | Start with one garden bed and 10 green tea seeds. | Agreed |
 | GAME-02 | One crop per bed; plant, water once, wait, harvest. | Agreed |
 | GAME-03 | Harvested crops become ingredients and cannot be sold directly. | Agreed |
 | GAME-04 | Meadow unlocks after first completed order; Forest at level 10; Plantation at level 20. | Agreed |
@@ -36,23 +38,21 @@ This document separates agreed constraints from unresolved questions. Update it 
 
 ## Visual direction constraints
 
-The supplied reference archive and notes are the primary visual source. Ceremony should be stylized, illustrated, readable, and art-directed, not photorealistic. Avoid a generic cozy/pastel/kawaii template or uniformly pink palette. Translate the natural Japanese garden atmosphere into game-ready forms. Location navigation uses wooden directional signposts with arrows. English is the primary UI language; Japanese is a secondary decorative layer and must be accurate. PuffPals is a graphics reference, not a target to copy. See visual-direction.md.
+The supplied reference archive and notes are the primary visual source. Ceremony should be stylized, illustrated, readable, and art-directed, not photorealistic. Avoid a generic cozy/pastel/kawaii template or uniformly pink palette. Translate the natural Japanese garden atmosphere into game-ready forms. Location navigation uses wooden directional signposts with arrows. English is the primary UI language; Japanese is a secondary decorative layer and must be accurate. PuffPals is a graphics reference, not a target to copy. See [visual-direction.md](visual-direction.md).
 
 ## Implementation constraints
 
-- Backend is the authority for transitions and rewards.
-- Widget uses Telegram's Widget request/update lifecycle and has no direct network access.
-- Mini App sends raw Telegram initData for server-side verification; never trust initDataUnsafe or a client-supplied Telegram ID.
-- Mutations require ownership checks, validation, replay protection, and transaction or versioned concurrency control.
-- Backend framework and database must fit the user's existing server; do not assume a stack from the old prototype.
-- Bot, Widget, and Mini App actions use the same domain services.
+- The browser client uses `src/game/domain/` for shared game rules and local device persistence for the prototype.
+- No Serverless function, hosted runtime, Telegram SDK, API server, or database service is included in the current target.
+- Do not mistake local browser state for trusted online progression. Any future online economy must have a separately approved conventional backend and server-side validation.
+- Keep temporary preview timings, shortcuts, move limits, yields, and reward values visibly labelled and isolated from domain algorithms.
 
 ## Open decisions
 
 | ID | Question | Status |
 |---|---|---|
-| OPEN-01 | Which crops/items make up the 10 starting seeds? | Unresolved |
-| OPEN-02 | What is the first tea recipe and order? | Unresolved |
+| OPEN-01 | Which crops/items make up the 10 starting seeds? | Resolved: all 10 are green tea seeds. |
+| OPEN-02 | What is the first tea recipe and order? | Resolved: hot green tea with no additional ingredients. |
 | OPEN-03 | How many moves per Match-3 run? | Unresolved |
 | OPEN-04 | How are score and matches converted into resource rewards? | Unresolved |
 | OPEN-05 | What are location tile catalogues, spawn weights, and drop quantities? | Unresolved |
@@ -65,4 +65,4 @@ The supplied reference archive and notes are the primary visual source. Ceremony
 | OPEN-12 | What are XP thresholds and level rewards? | Unresolved |
 | OPEN-13 | What are daily shop pools and selection weights? | Unresolved |
 
-No proposals are approved by this document. Test fixtures may use clearly labelled temporary values but must not be mistaken for design decisions.
+Unresolved questions remain open and are not approved by this document. Test fixtures and temporary prototype balance values must be clearly labelled and must not be mistaken for design decisions.
