@@ -11,7 +11,8 @@ Homebase is the player's persistent garden, separate from the Match-3 gathering 
 ## Starting state
 
 - The garden starts with **one planting bed**.
-- The player starts with **10 basic seeds**.
+- The player starts with **10 green tea seeds**.
+- All 10 starting seeds are for the green tea crop.
 - Each bed can grow one crop at a time.
 - Each bed holds one plant type at a time.
 - Additional beds can be purchased with coins.
@@ -19,7 +20,7 @@ Homebase is the player's persistent garden, separate from the Match-3 gathering 
 - New crops become available gradually as the player progresses.
 - Seeds are sold through the Shop. The seed catalog is intended to be mostly static, with possible exceptional or limited-time availability; see [Shop](shop.md).
 
-The exact identities of the 10 starting seeds are not yet specified.
+Green tea is the selected starting tea base; the 10 starting seeds allow the player to grow its crop in Homebase.
 
 ## Growing cycle
 
@@ -83,18 +84,17 @@ The exact layout, landmarks, planting-bed appearance, seasonal details, and deco
 
 ## Open decisions
 
-1. Which exact 10 basic seeds are included in the starting inventory?
-2. Which crops can be grown in Homebase, and how are additional seeds obtained?
-3. What are the growth durations and crop-specific differences?
-4. What are the unlock or cost requirements for additional beds?
-5. What are the exact uses of harvested crops in workshop processing and recipes?
-6. Which garden interactions, upgrades, and decorative features become available over progression?
-7. What are the final Homebase layout, landmarks, and environment details?
-8. Can a planted crop be removed or replaced before harvest?
+1. Which additional crops can be grown in Homebase, and how are their seeds obtained?
+2. What are the growth durations and crop-specific differences?
+3. What are the unlock or cost requirements for additional beds?
+4. What are the exact uses of harvested crops in workshop processing and recipes?
+5. Which garden interactions, upgrades, and decorative features become available over progression?
+6. What are the final Homebase layout, landmarks, and environment details?
+7. Can a planted crop be removed or replaced before harvest?
 
 ## Confirmed design boundary
 
-Homebase is the starting location; it contains farm fields; the initial garden has one planting bed and 10 basic seeds; each bed holds one plant type at a time; crops are planted, watered once, grown, and harvested; harvested crops cannot be sold directly. A watering can with a water level and a well for refilling are part of the garden interaction notes. Exact crop identities, timers, water quantities, expansion rules, downstream uses, and detailed environment design remain open.
+Homebase is the starting location; it contains farm fields; the initial garden has one planting bed and 10 green tea seeds; all 10 starting seeds are for the green tea crop; each bed holds one plant type at a time; crops are planted, watered once, grown, and harvested; harvested crops cannot be sold directly. A watering can with a water level and a well for refilling are part of the garden interaction notes. Exact crop identities beyond the starting green tea crop, timers, water quantities, expansion rules, downstream uses, and detailed environment design remain open.
 
 ---
 Source migration: this document incorporates the Homebase collection item from the Craft document “Match-3 & Resource Design” / “Match-3 Locations” collection. The original item was retained as a distinct location entry rather than folded into the Match-3 location roster, because Homebase is explicitly a separate garden system.
