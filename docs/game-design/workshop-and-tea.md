@@ -30,6 +30,12 @@ Tea mixing is freeform: the player combines ingredients rather than selecting on
 
 Recipes are discovered through experimentation and recorded in the Collection. Exact mixing rules, quantities, valid combinations, preparation steps, and recipe-discovery feedback remain open.
 
+## Starting tea base
+
+Green tea is the selected starting tea base. It gives the player a recognizable tea foundation associated with a cultivated plant, while keeping it distinct from herbal ingredients gathered in the Meadow.
+
+The exact plant/seed implementation and its processing route are still to be defined.
+
 ## Relationship to other game systems
 
 - Homebase supplies crops grown from seeds purchased in the Shop.
@@ -55,7 +61,8 @@ Its exact visual layout, whether it is represented as a building/room on the Hom
 7. How are hot and cold preparations differentiated?
 8. How are newly discovered recipes presented and recorded?
 9. What is the final Workshop layout and how does the player enter it from Homebase?
+10. What is the exact plant/seed implementation and processing route for the starting green tea base?
 
 ## Confirmed design boundary
 
-The Workshop combines ingredient processing, storage, and tea preparation. Washing, drying, and fermentation are available from the start; cutting and the fridge unlock later. Tea mixing is freeform and supports hot and cold preparations. A separate Kitchen location is not needed. Detailed processing routes, timing, capacities, mixing rules, and spatial layout remain open.
+The Workshop combines ingredient processing, storage, and tea preparation. Washing, drying, and fermentation are available from the start; cutting and the fridge unlock later. Tea mixing is freeform and supports hot and cold preparations. Green tea is the selected starting tea base. A separate Kitchen location is not needed. Detailed processing routes, timing, capacities, mixing rules, and spatial layout remain open.
