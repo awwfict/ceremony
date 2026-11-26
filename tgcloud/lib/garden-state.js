@@ -50,6 +50,10 @@ export function applyGardenAction(state, action, crops) {
     return { ok: true, state: { ...state, garden: result.garden } };
   }
 
+  if (action.type !== 'water' && action.type !== 'harvest') {
+    return invalid('UNSUPPORTED_ACTION');
+  }
+
   const bed = state.garden.beds?.find((entry) => entry.id === action.bedId);
   if (!bed?.crop) return invalid('BED_EMPTY');
   const crop = findCrop(crops, bed.crop.cropId);
@@ -61,19 +65,15 @@ export function applyGardenAction(state, action, crops) {
     return { ok: true, state: { ...state, garden: result.garden } };
   }
 
-  if (action.type === 'harvest') {
-    const harvested = harvestCrop(state.garden, { bedId: action.bedId, now: action.now });
-    if (!harvested.ok) return harvested;
-    const basketResult = addToBasket(state.basket, {
-      itemId: crop.harvestItemId, stage: 'raw', quantity: 1,
-    });
-    if (!basketResult.ok) return basketResult;
-    return {
-      ok: true,
-      state: { ...state, garden: harvested.garden, basket: basketResult.basket },
-      harvestedItemId: crop.harvestItemId,
-    };
-  }
-
-  return invalid('UNSUPPORTED_ACTION');
+  const harvested = harvestCrop(state.garden, { bedId: action.bedId, now: action.now });
+  if (!harvested.ok) return harvested;
+  const basketResult = addToBasket(state.basket, {
+    itemId: crop.harvestItemId, stage: 'raw', quantity: 1,
+  });
+  if (!basketResult.ok) return basketResult;
+  return {
+    ok: true,
+    state: { ...state, garden: harvested.garden, basket: basketResult.basket },
+    harvestedItemId: crop.harvestItemId,
+  };
 }
