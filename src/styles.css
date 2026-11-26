@@ -361,218 +361,34 @@ body { background:linear-gradient(180deg,#a6cf9f 0%,#c2dc88 58%,#d9d47c 100%); }
 .offer-slot { min-width:0;min-height:48px;display:flex;align-items:center;gap:5px;padding:5px;border:1px solid #8c633b;border-radius:4px;background:#f1e4b6;color:#3c593a; }.offer-slot>span { flex:none;color:#a07847;font-size:8px;font-weight:900; }.offer-slot>div { min-width:0;display:grid;gap:2px; }.offer-slot strong { overflow:hidden;color:#405d3d;font-size:8px;white-space:nowrap; }.offer-slot small { color:#748055;font-size:7px;white-space:nowrap; }
 @media (max-width:380px) { .location-stage { height:260px; }.workshop-stage { height:235px; }.garden-bed-hit { left:20%;top:23%;width:29%;height:24%; } }
 
-
-/* Ceremony art rebuild: use the supplied illustrated garden and Match-3 artwork. */
-:root {
-  --game-ink: #51402f;
-  --game-green: #68804d;
-  --game-green-dark: #45613e;
-  --game-leaf: #9bb96b;
-  --game-paper: #fff4df;
-  --game-edge: #916441;
-  --game-wood: #a97546;
-  --game-gold: #e6c47b;
-  --game-shadow: #5b4631;
-}
-body {
-  background:
-    radial-gradient(ellipse at 14% 4%, #fff9eb 0, transparent 35%),
-    radial-gradient(ellipse at 88% 28%, #f5e2d9 0, transparent 34%),
-    linear-gradient(180deg, #f5ead7 0%, #e8e6ca 58%, #dce5cb 100%);
-  background-attachment: fixed;
-}
-.game-shell { width: min(100%, 560px); }
-.game-topbar .brand-mark {
-  border: 2px solid #a77a52;
-  border-radius: 13px;
-  background: #fff1d9;
-  box-shadow: inset 0 0 0 2px #fffaf0, 0 3px 0 #b98d63;
-  color: #9c6570;
-}
-.game-topbar .brand strong { color: #59432f; letter-spacing: .18em; }
-.game-topbar .brand small { color: #8b7961; }
-.topbar-status .level-badge, .wallet {
-  border: 1px solid #b89469;
-  border-radius: 9px;
-  background: #fff2d9;
-  box-shadow: 0 2px 0 #c6a27b;
-  color: #6b7449;
-}
-.save-note { color: #7b8060; }
-.page-heading h1 {
-  color: #574431;
-  font: 700 27px/1.05 Georgia, "Times New Roman", serif;
-  text-shadow: none;
-}
-.location-stage {
-  height: auto;
-  aspect-ratio: 1.18 / 1;
-  overflow: hidden;
-  border: 3px solid #a7794e;
-  border-radius: 17px;
-  background: #f8edda;
-  box-shadow: 0 4px 0 #795538, 0 8px 18px #72533822;
-}
-.location-stage > .modular-scene,
-.meadow-scene-strip > .modular-scene {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-.scene-illustration {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 50%;
-  user-select: none;
-  pointer-events: none;
-}
-.scene-caption { display: none; }
-.stage-label {
-  top: 9px;
-  left: 9px;
-  padding: 6px 9px;
-  border: 1px solid #b68b5c;
-  border-radius: 7px;
-  background: #fff4df;
-  color: #72543a;
-  box-shadow: 0 2px 0 #d6b68b;
-  font-size: 8px;
-  letter-spacing: .12em;
-}
-.garden-bed-hit {
-  left: 58%;
-  top: 43%;
-  width: 27%;
-  height: 19%;
-  border: 2px dashed #fff2c4;
-  border-radius: 10px;
-  background: #e7b5a02a;
-  color: #fff9e7;
-  text-shadow: 0 1px 3px #57402e;
-  font-size: 8px;
-}
-.world-signs { right: 10px; bottom: 10px; gap: 7px; }
-.wood-sign {
-  min-height: 38px;
-  padding: 0 11px;
-  border: 2px solid #795033;
-  border-radius: 7px;
-  background: linear-gradient(180deg, #c28e58, #9b673d);
-  box-shadow: 0 3px 0 #704a31, inset 0 1px 0 #e2bb83;
-  color: #fff4dd;
-  font-size: 9px;
-}
-.field-controls, .seed-picker, .workshop-console, .order-board, .shop-empty,
-.recipe-row, .meadow-start, .collection-count {
-  border-color: #c7a77e;
-  border-radius: 12px;
-  background: #fff4df;
-  box-shadow: 0 3px 0 #d1b18b;
-}
-.field-status strong, .picker-heading, .seed-option strong,
-.basket-bar strong, .shelf-item strong, .tea-mix-row strong,
-.order-board-head h2, .order-item strong, .shop-empty h2,
-.recipe-row strong, .collection-empty h2 {
-  color: #59442f;
-}
-.field-status small, .shelf-item small, .tea-mix-row small,
-.order-request, .order-item small, .shop-empty p, .shop-note {
-  color: #89775f;
-}
-.field-symbol, .seed-art, .shelf-icon, .basket-mark, .recipe-token, .tea-cup-token {
-  border: 1px solid #c5a77d;
-  border-radius: 9px;
-  background: #f6e5c8;
-  color: #6d8050;
-}
-.game-action {
-  border: 2px solid #557246;
-  border-radius: 9px;
-  background: linear-gradient(180deg, #91ad68, #6f8d50);
-  box-shadow: 0 3px 0 #48613e, inset 0 1px 0 #bed18f;
-  color: #fff8e7;
-  text-shadow: 0 1px #4b633e;
-}
-.workshop-stage { height: clamp(215px, 57vw, 270px); aspect-ratio: auto; }
-.scene-workshop .scene-illustration { object-position: 54% 26%; }
-.meadow-scene-strip {
-  height: 128px;
-  border: 2px solid #a7794e;
-  border-radius: 12px;
-  background: #f7ead5;
-  box-shadow: 0 3px 0 #795538;
-}
-.scene-meadow .scene-illustration { object-position: 50% 74%; }
-.scene-back {
-  border-color: #795033;
-  border-radius: 7px;
-  background: linear-gradient(#c28e58, #9b673d);
-  color: #fff4dd;
-}
-.meadow-hud .hud-score, .meadow-hud .hud-moves {
-  border-color: #c7a77e;
-  border-radius: 9px;
-  background: #fff4df;
-  box-shadow: 0 2px 0 #d1b18b;
-}
-.match-board {
-  gap: 5px;
-  padding: 9px;
-  border: 3px solid #a7794e;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #d6b27f, #b88958);
-  box-shadow: 0 4px 0 #795538, inset 0 2px 0 #f0d9b4;
-}
-.match-tile {
-  padding: 2px;
-  border: 1px solid #c7a477;
-  border-radius: 9px;
-  background: #f8edda;
-  box-shadow: 0 2px 0 #b88f62, inset 0 1px 0 #fff9e9;
-}
-.match-art-raster {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 6px;
-  background-repeat: no-repeat;
-  background-size: 600% 100%;
-  filter: drop-shadow(0 1px 1px #5d472b35);
-}
-.match-tile.tile-selected {
-  border: 2px solid #e8a4ad;
-  box-shadow: 0 0 0 2px #fff1d9, 0 3px 0 #a96d5c;
-}
-.bottom-nav {
-  border: 2px solid #a7794e;
-  border-bottom: 0;
-  border-radius: 15px 15px 0 0;
-  background: #fff4dfed;
-  box-shadow: 0 -3px 0 #d8b98d, 0 -7px 18px #59432f16;
-}
-.nav-item { color: #9b8669; }
-.nav-item.active {
-  border: 1px solid #d5a1a0;
-  background: #f4dcd5;
-  color: #775044;
-  box-shadow: inset 0 1px 0 #fff4e5;
-}
-.notice {
-  border-color: #d2b18a;
-  border-radius: 10px;
-  background: #fff4df;
-  color: #715b43;
-}
-@media (max-width: 380px) {
-  .location-stage { aspect-ratio: 1.12 / 1; height: auto; }
-  .garden-bed-hit { left: 57%; top: 43%; width: 28%; height: 19%; }
-  .world-signs { right: 7px; bottom: 8px; }
-  .wood-sign { min-height: 34px; padding: 0 8px; }
-}
+/* Ceremony art rebuild: supplied illustrated garden and Match-3 artwork. */
+:root { --game-ink:#51402f; --game-green:#68804d; --game-green-dark:#45613e; --game-leaf:#9bb96b; --game-paper:#fff4df; --game-edge:#916441; --game-wood:#a97546; --game-gold:#e6c47b; --game-shadow:#5b4631; }
+body { background:radial-gradient(ellipse at 14% 4%,#fff9eb 0,transparent 35%),radial-gradient(ellipse at 88% 28%,#f5e2d9 0,transparent 34%),linear-gradient(180deg,#f5ead7 0%,#e8e6ca 58%,#dce5cb 100%);background-attachment:fixed; }
+.game-shell { width:min(100%,560px); }
+.game-topbar .brand-mark { border:2px solid #a77a52;border-radius:13px;background:#fff1d9;box-shadow:inset 0 0 0 2px #fffaf0,0 3px 0 #b98d63;color:#9c6570; }
+.game-topbar .brand strong { color:#59432f;letter-spacing:.18em; }.game-topbar .brand small { color:#8b7961; }
+.topbar-status .level-badge,.wallet { border:1px solid #b89469;border-radius:9px;background:#fff2d9;box-shadow:0 2px 0 #c6a27b;color:#6b7449; }
+.save-note { color:#7b8060; }.page-heading h1 { color:#574431;font:700 27px/1.05 Georgia,"Times New Roman",serif;text-shadow:none; }
+.location-stage { height:auto;aspect-ratio:1.18/1;overflow:hidden;border:3px solid #a7794e;border-radius:17px;background:#f8edda;box-shadow:0 4px 0 #795538,0 8px 18px #72533822; }
+.location-stage>.modular-scene,.meadow-scene-strip>.modular-scene { position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;box-shadow:none; }
+.scene-illustration { display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;user-select:none;pointer-events:none; }.scene-caption { display:none; }
+.stage-label { top:9px;left:9px;padding:6px 9px;border:1px solid #b68b5c;border-radius:7px;background:#fff4df;color:#72543a;box-shadow:0 2px 0 #d6b68b;font-size:8px;letter-spacing:.12em; }
+.garden-bed-hit { left:58%;top:43%;width:27%;height:19%;border:2px dashed #fff2c4;border-radius:10px;background:#e7b5a02a;color:#fff9e7;text-shadow:0 1px 3px #57402e;font-size:8px; }
+.world-signs { right:10px;bottom:10px;gap:7px; }.wood-sign { min-height:38px;padding:0 11px;border:2px solid #795033;border-radius:7px;background:linear-gradient(180deg,#c28e58,#9b673d);box-shadow:0 3px 0 #704a31,inset 0 1px 0 #e2bb83;color:#fff4dd;font-size:9px; }
+.field-controls,.seed-picker,.workshop-console,.order-board,.shop-empty,.recipe-row,.meadow-start,.collection-count { border-color:#c7a77e;border-radius:12px;background:#fff4df;box-shadow:0 3px 0 #d1b18b; }
+.field-status strong,.picker-heading,.seed-option strong,.basket-bar strong,.shelf-item strong,.tea-mix-row strong,.order-board-head h2,.order-item strong,.shop-empty h2,.recipe-row strong,.collection-empty h2 { color:#59442f; }
+.field-status small,.shelf-item small,.tea-mix-row small,.order-request,.order-item small,.shop-empty p,.shop-note { color:#89775f; }
+.field-symbol,.seed-art,.shelf-icon,.basket-mark,.recipe-token,.tea-cup-token { border:1px solid #c5a77d;border-radius:9px;background:#f6e5c8;color:#6d8050; }
+.game-action { border:2px solid #557246;border-radius:9px;background:linear-gradient(180deg,#91ad68,#6f8d50);box-shadow:0 3px 0 #48613e,inset 0 1px 0 #bed18f;color:#fff8e7;text-shadow:0 1px #4b633e; }
+.workshop-stage { height:clamp(215px,57vw,270px);aspect-ratio:auto; }.scene-workshop .scene-illustration { object-position:54% 26%; }
+.meadow-scene-strip { height:128px;border:2px solid #a7794e;border-radius:12px;background:#f7ead5;box-shadow:0 3px 0 #795538; }.scene-meadow .scene-illustration { object-position:50% 74%; }
+.scene-back { border-color:#795033;border-radius:7px;background:linear-gradient(#c28e58,#9b673d);color:#fff4dd; }
+.meadow-hud .hud-score,.meadow-hud .hud-moves { border-color:#c7a77e;border-radius:9px;background:#fff4df;box-shadow:0 2px 0 #d1b18b; }
+.match-board { gap:5px;padding:9px;border:3px solid #a7794e;border-radius:14px;background:linear-gradient(145deg,#d6b27f,#b88958);box-shadow:0 4px 0 #795538,inset 0 2px 0 #f0d9b4; }
+.match-tile { padding:2px;border:1px solid #c7a477;border-radius:9px;background:#f8edda;box-shadow:0 2px 0 #b88f62,inset 0 1px 0 #fff9e9; }
+.match-art-raster { display:block;width:100%;height:100%;border-radius:6px;background-repeat:no-repeat;background-size:600% 100%;filter:drop-shadow(0 1px 1px #5d472b35); }
+.match-tile.tile-selected { border:2px solid #e8a4ad;box-shadow:0 0 0 2px #fff1d9,0 3px 0 #a96d5c; }
+.bottom-nav { border:2px solid #a7794e;border-bottom:0;border-radius:15px 15px 0 0;background:#fff4dfed;box-shadow:0 -3px 0 #d8b98d,0 -7px 18px #59432f16; }
+.nav-item { color:#9b8669; }.nav-item.active { border:1px solid #d5a1a0;background:#f4dcd5;color:#775044;box-shadow:inset 0 1px 0 #fff4e5; }
+.notice { border-color:#d2b18a;border-radius:10px;background:#fff4df;color:#715b43; }
+@media(max-width:380px) { .location-stage { aspect-ratio:1.12/1;height:auto; }.garden-bed-hit { left:57%;top:43%;width:28%;height:19%; }.world-signs { right:7px;bottom:8px; }.wood-sign { min-height:34px;padding:0 8px; } }

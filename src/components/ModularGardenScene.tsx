@@ -2,15 +2,13 @@ import type { CSSProperties } from 'react';
 import { HOMEBASE_ART } from '../assets/ceremony-art.js';
 
 type SceneKind = 'garden' | 'workshop' | 'meadow';
-
 const captions: Record<SceneKind, string> = {
   garden: 'HOMEBASE · TEA GARDEN',
   workshop: 'TEA WORKSHOP',
   meadow: 'MEADOW · FLOWERS & HERBS',
 };
-
 const descriptions: Record<SceneKind, string> = {
-  garden: 'An illustrated tea garden island with a wooden teahouse, flowering trees, vegetable beds and a little bridge over the pond.',
+  garden: 'An illustrated tea garden island with a wooden teahouse, flowering trees, garden beds and a little bridge over the pond.',
   workshop: 'The tea garden workshop and its surrounding garden.',
   meadow: 'The flowering garden meadow.',
 };
