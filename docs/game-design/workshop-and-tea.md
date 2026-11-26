@@ -30,11 +30,13 @@ Tea mixing is freeform: the player combines ingredients rather than selecting on
 
 Recipes are discovered through experimentation and recorded in the Collection. Exact mixing rules, quantities, valid combinations, preparation steps, and recipe-discovery feedback remain open.
 
-## Starting tea base
+## Starting tea base and first order
 
 Green tea is the selected starting tea base. It gives the player a recognizable tea foundation associated with a cultivated plant, while keeping it distinct from herbal ingredients gathered in the Meadow.
 
-The exact plant/seed implementation and its processing route are still to be defined.
+The first order is **hot green tea with no additional ingredients**. This is the player's introductory tea preparation and is intended to teach the basic process before Meadow unlocks.
+
+The player starts with 10 green tea seeds in Homebase. The exact crop processing route and detailed preparation steps for this first tea remain to be defined.
 
 ## Relationship to other game systems
 
@@ -65,4 +67,4 @@ Its exact visual layout, whether it is represented as a building/room on the Hom
 
 ## Confirmed design boundary
 
-The Workshop combines ingredient processing, storage, and tea preparation. Washing, drying, and fermentation are available from the start; cutting and the fridge unlock later. Tea mixing is freeform and supports hot and cold preparations. Green tea is the selected starting tea base. A separate Kitchen location is not needed. Detailed processing routes, timing, capacities, mixing rules, and spatial layout remain open.
+The Workshop combines ingredient processing, storage, and tea preparation. Washing, drying, and fermentation are available from the start; cutting and the fridge unlock later. Tea mixing is freeform and supports hot and cold preparations. Green tea is the selected starting tea base, and the first order is hot green tea with no additional ingredients. A separate Kitchen location is not needed. Detailed processing routes, timing, capacities, mixing rules, and spatial layout remain open.
