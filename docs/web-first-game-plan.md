@@ -42,3 +42,8 @@ The next iteration is a working iPhone-oriented browser game prototype in this n
 ## Reference observation
 
 `web-kitchen.lovable.app` was reviewed on 2026-11-26. It shows a compact garden-first screen, four visible planting plots plus locked expansion cells, fixed bottom navigation and a bright repetitive wave-pattern backdrop. Borrow straightforward location access and explicit action hints, but use Ceremony's own references and game specification instead of its visual system, labels or unrelated game mechanics.
+
+
+## Online-service transition (2026-11-27)
+
+The original delivery boundary above describes the local-only preview. The next phase now includes a separately deployed, self-hosted HTTP API and PostgreSQL service, documented in [online-backend-foundation.md](online-backend-foundation.md). This does not change the product boundary: the browser is the game client, and Telegram/Serverless are excluded. Do not expose player mutations or claim cross-device saves until authentication, server-authoritative game commands and database migrations are implemented.
