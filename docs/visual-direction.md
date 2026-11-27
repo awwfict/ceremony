@@ -72,7 +72,7 @@ The interface should feel assembled from designed components rather than a gener
 - Use modular panels and cards with consistent spacing, corner treatment, borders, and shadows.
 - Make buttons and controls visually distinct from decorative stickers.
 - Use the supplied icon and sticker references as evidence for the appropriate level of detail and visual personality.
-- Keep typography legible at Telegram mobile sizes.
+- Keep typography legible at standalone mobile sizes and within Telegram Mini App viewport constraints.
 - Japanese decorative text must be accurate; do not generate pseudo-Japanese glyphs or use decorative Japanese text as meaningless filler.
 - Keep the same component language across bot message cards, Widget scenes, and Mini App screens, while adapting density to each surface.
 
@@ -95,13 +95,13 @@ Use the supplied animation references to define motion character:
 
 ## Cross-surface consistency
 
-The same visual identity must work across the agreed Telegram surfaces:
-- Bot messages and inline keyboards: compact, clear, component-like presentation.
-- Telegram Widgets: focused interactive scenes such as Match-3 and garden beds.
-- Mini App: richer browsing surfaces such as the recipe book and collection.
+The same game visual identity and component system must work in both supported client environments:
 
-Do not force every surface into one layout. Reuse visual tokens and component rules while respecting each surface's interaction and screen constraints.
+- Standalone web app: desktop and mobile browser layouts.
+- Telegram Mini App: the same game UI adapted to Telegram's WebView, viewport, safe areas, and platform interaction conventions.
+- Telegram bot messages: concise launch, status, and notification messages that lead players into the Mini App; they are not a second gameplay UI.
 
+Do not design separate game interfaces or duplicate screens for web and Telegram. Reuse the same game components and visual tokens, adapting layout and input only where the host environment requires it. Telegram Widgets are not part of the current target gameplay architecture.
 ## Asset production rules
 
 Before producing a large batch, create a small approved style set containing:
