@@ -2,6 +2,8 @@
 
 **Ceremony** is a cozy game about growing ingredients, gathering resources, processing and blending tea, discovering recipes, and developing a personal tea garden.
 
+**Platforms and account:** Ceremony is a complete standalone Web game. It is also available through **Telegram + Mini App + Account**: the Telegram bot launches the Mini App, the Mini App contains the game inside Telegram, and the player's persistent account keeps progress consistent between browser and Telegram.
+
 The game runs inside Telegram through several connected surfaces:
 - **Bot messages and inline keyboards** provide the main menu, navigation, shop, orders, confirmations, and notifications.
 - **Telegram Widget** hosts focused interactive scenes in bot messages, including Match-3 and the garden (beds, planting, watering, and harvesting).
@@ -244,7 +246,7 @@ The following parameters are intentionally not finalized:
 
 ## Technical documentation
 
-Application boundaries, bot menus and callbacks, Widget and Mini App responsibilities, Telegram authentication, and the self-hosted backend are described in [docs/architecture.md](docs/architecture.md).
+Application boundaries, the standalone web client, the Telegram bot-to-Mini-App launch flow, authentication, and the self-hosted backend are described in [docs/architecture.md](docs/architecture.md) and [docs/architecture/PRODUCT-ARCHITECTURE-DECISION.md](docs/architecture/PRODUCT-ARCHITECTURE-DECISION.md).
 
 ## Version checks
 
@@ -252,13 +254,13 @@ Automated dependency updates, periodic compatibility checks, and update rules ar
 
 ## Running the project
 
-The Mini App frontend uses React, TypeScript, and Vite. The production build and backend are intended to run on the user's existing server; deployment configuration will be adapted to that host. Node.js 20.19+ or 22.12+ is required.
+The shared web game client uses React, TypeScript, and Vite; it runs standalone in browsers and inside Telegram as a Mini App. The production build and backend are intended to run on the user's existing server; deployment configuration will be adapted to that host. Node.js 20.19+ or 22.12+ is required.
 
 ```bash
 npm install
 npm run dev
 ```
 
-This starts a local development preview, not the complete game in Telegram. The current Telegram Widget is still a Match-3-only prototype: its bot delivery, server-owned session, and resume flow are implemented in code, but the full multi-screen game, content catalogs, deployment, database migration, and real Telegram iOS validation are not complete.
+This starts the standalone web client locally. Telegram launch/authentication must additionally be tested through the configured bot and Mini App. The current Telegram Widget is still a Match-3-only prototype: its bot delivery, server-owned session, and resume flow are implemented in code, but the full multi-screen game, content catalogs, deployment, database migration, and real Telegram iOS validation are not complete.
 
 The current backend foundation includes a shared Match-3 engine, canonical Telegram player profiles, authenticated Mini App profile and recipe-collection endpoints, a persistent discovered-recipe table, a versioned per-player game-state store, a single active Match-3 run per player, resumable through `/start` or `/play`, and a `widget_query` handler. A data-driven garden lifecycle module now covers planting, one-time watering, readiness, and harvesting; crop durations and crop definitions are supplied by server-owned catalog data and are not hard-coded. A canonical recipe identity module now uses the tea base, additional ingredient multiset, and hot/cold choice; processing route and ingredient quality do not create duplicate recipes. An order domain module selects only discovered recipes, refuses to replace an active order, checks delivery against the requested recipe, and accepts the cooldown duration as configuration rather than inventing one. Location progression now encodes the agreed Meadow, Forest, and Plantation unlock milestones without inventing an XP curve. A shared basket module keeps raw ingredients, processed ingredients, and finished tea in one inventory and supports atomic stage transformations without imposing capacity or item values. Ingredient-specific processing routes now validate the next required workstation and the player's station unlocks without hard-coding one route for every ingredient. Direct tea sales now consume finished-tea inventory and credit coins using a server-configured unit price; the valuation formula is still open. It has not yet been deployed to the user's server. Before the first live run, the database migration must be applied, bot update delivery and API routes must be deployed, and all Telegram surfaces must be tested in real Telegram clients.
