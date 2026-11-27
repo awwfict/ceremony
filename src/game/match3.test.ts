@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  applySwap, BOARD_HEIGHT, BOARD_WIDTH, createBoard, findMatches, hasAvailableMove, STARTING_MOVES,
+  applySwap, BOARD_HEIGHT, BOARD_WIDTH, createBoard, findMatches, hasAvailableMove, MAX_CASCADES, STARTING_MOVES,
 } from "./match3";
 
 const constantRandom = (value = 0.2) => () => value;
@@ -75,6 +75,21 @@ describe("authoritative swap rules", () => {
       expect(result.board).toHaveLength(56);
       expect(result.board.every((tile) => tile >= 0 && tile < 6)).toBe(true);
       expect(hasAvailableMove(result.board)).toBe(true);
+    }
+  });
+
+  it("keeps cascade resolution bounded and returns a clean playable board for pathological randomness", () => {
+    const board = Array.from({ length: 56 }, (_, i) => i % 6);
+    board[0] = 0; board[1] = 0; board[2] = 1; board[3] = 0;
+
+    const result = applySwap(board, { from: 2, to: 3 }, 0, 20, constantRandom(0));
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.cascades).toBeLessThanOrEqual(MAX_CASCADES);
+      expect(findMatches(result.board)).toEqual([]);
+      expect(hasAvailableMove(result.board)).toBe(true);
+      expect(result.moves).toBe(19);
     }
   });
 
