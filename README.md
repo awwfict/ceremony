@@ -2,6 +2,8 @@
 
 **Ceremony** is a cozy game about growing ingredients, gathering resources, processing and blending tea, discovering recipes, and developing a personal tea garden.
 
+**Platforms and account:** Ceremony is a complete standalone Web game. It is also available through **Telegram + Mini App + Account**: the Telegram bot launches the Mini App, the Mini App contains the game inside Telegram, and the player's persistent account keeps progress consistent between browser and Telegram.
+
 The game runs inside Telegram through several connected surfaces:
 - **Bot messages and inline keyboards** provide the main menu, navigation, shop, orders, confirmations, and notifications.
 - **Telegram Widget** hosts focused interactive scenes in bot messages, including Match-3 and the garden (beds, planting, watering, and harvesting).
