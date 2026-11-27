@@ -1,25 +1,7 @@
 {
-  "telegramBotApi": {
-    "reviewedVersion": "10.5",
-    "changelogUrl": "https://core.telegram.org/bots/api-changelog.md",
-    "requiredFeatures": [
-      "sendWidget",
-      "answerWidgetQuery",
-      "editMessageWidgetData",
-      "widget_query",
-      "setMySettings",
-      "callback_query_mode",
-      "has_topic_sidebar"
-    ]
+  "runtime": {
+    "node": "22",
+    "frontend": "React + TypeScript + Vite"
   },
-  "telegramServerless": {
-    "reviewedChangeDate": "October 6, 2026",
-    "documentationUrl": "https://blogfork.telegram.org/bots/serverless",
-    "requiredFeatures": [
-      "rowsAffected",
-      "npx tgcloud run",
-      "npx tgcloud migrate",
-      "TGCLOUD_TOKEN"
-    ]
-  }
+  "notes": "Track compatibility for technologies actually used by the standalone browser game and its self-hosted backend. Do not add unrelated platform changelogs as release gates."
 }
