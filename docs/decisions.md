@@ -6,13 +6,12 @@ This document separates agreed constraints from unresolved questions. Update it 
 
 | ID | Decision | Status |
 |---|---|---|
-| PLAT-01 | Bot messages, Telegram Widgets, and Mini App are complementary surfaces. | Agreed |
-| PLAT-02 | Backend is self-hosted on the user's existing server. | Agreed |
-| PLAT-03 | Telegram Serverless is excluded from target architecture. | Agreed |
-| PLAT-04 | Telegram Widget has no direct internet connection and must not call backend or load remote assets. | Agreed |
-| PLAT-05 | Mini App is a separate WebView and may call the self-hosted API using server-verified launch data. | Agreed |
-| PLAT-06 | Telegram account is canonical identity; no separate Ceremony password/login. | Agreed |
-| PLAT-07 | Backend owns rules, player state, progression, economy, persistence, and rewards. | Agreed |
+| PLAT-01 | Ceremony is a standalone browser game for desktop and mobile web. | Agreed |
+| PLAT-02 | Production backend is self-hosted on the owner's existing server. | Agreed |
+| PLAT-03 | Browser client is untrusted; backend owns identity, rules, state, progression, economy, persistence, and rewards. | Agreed |
+| PLAT-04 | Telegram is not a required runtime, identity provider, or product surface. | Agreed |
+| PLAT-05 | Authentication/session design must be browser-appropriate and confirmed against implementation/deployment; do not assume a provider or invent a login flow. | Open implementation detail |
+| PLAT-06 | Backend framework, database engine, and process manager must fit the owner's actual server environment. | Agreed constraint |
 
 ## Agreed gameplay decisions
 
@@ -40,12 +39,12 @@ The supplied reference archive and notes are the primary visual source. Ceremony
 
 ## Implementation constraints
 
-- Backend is the authority for transitions and rewards.
-- Widget uses Telegram's Widget request/update lifecycle and has no direct network access.
-- Mini App sends raw Telegram initData for server-side verification; never trust initDataUnsafe or a client-supplied Telegram ID.
+- Browser UI submits player intents; it does not decide trusted outcomes.
+- Backend derives identity from a verified browser session and owns state transitions and rewards.
 - Mutations require ownership checks, validation, replay protection, and transaction or versioned concurrency control.
-- Backend framework and database must fit the user's existing server; do not assume a stack from the old prototype.
-- Bot, Widget, and Mini App actions use the same domain services.
+- Deployment targets the owner's existing server; inspect its environment before selecting host-specific tooling.
+- Keep browser UI, domain services, HTTP transport, and persistence adapters separated.
+- Do not add Telegram dependencies unless the owner explicitly changes the product direction.
 
 ## Open decisions
 
@@ -64,5 +63,6 @@ The supplied reference archive and notes are the primary visual source. Ceremony
 | OPEN-11 | What are item and additional-bed prices? | Unresolved |
 | OPEN-12 | What are XP thresholds and level rewards? | Unresolved |
 | OPEN-13 | What are daily shop pools and selection weights? | Unresolved |
+| OPEN-14 | Which browser authentication/session approach fits the actual server and product needs? | Unresolved |
 
 No proposals are approved by this document. Test fixtures may use clearly labelled temporary values but must not be mistaken for design decisions.

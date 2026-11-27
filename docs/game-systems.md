@@ -4,15 +4,13 @@ This document expands the design in the root README. It records agreed behavior;
 
 ## Product boundaries
 
-The backend is authoritative for identity, rules, progression, economy, persistence, and rewards. Bot messages and keyboards handle navigation and short actions. Telegram Widgets render focused scenes. The Mini App is a separate WebView for richer browsing, including the recipe collection.
-
-The Telegram Widget has no direct internet connection. It must not call the backend, use fetch or WebSocket, or load remote assets. It sends compact intents through Telegram's Widget request mechanism; the bot update receiver routes those intents to backend services. The Mini App may call the self-hosted API using server-verified Telegram launch data.
+Ceremony is a standalone browser game. The browser client renders and collects player input; the self-hosted backend is authoritative for identity, rules, progression, economy, persistence, and rewards. This document describes domain responsibilities rather than a finalized database schema or screen layout.
 
 ## Player state domains
 
 | Domain | Authoritative data | Actions |
 |---|---|---|
-| Profile | Telegram identity, level, XP, coins | Initialize/read profile |
+| Profile | Player identity, level, XP, coins | Initialize/read profile |
 | Garden | Beds, crop, planting/watering times, readiness | Buy bed, plant, water, harvest |
 | Exploration | Unlocks, active run, board, moves, score | Start, swap, resume |
 | Basket | Raw, processed, and finished item quantities | Add, consume, transform |
@@ -22,15 +20,13 @@ The Telegram Widget has no direct internet connection. It must not call the back
 | Shop | Daily stock, purchases, owned cosmetics | Refresh, buy |
 | Progression | XP thresholds, levels, unlocks, rewards | Award XP, level up |
 
-This is a domain map, not a finalized database schema.
-
 ## Garden
 
-A bed contains at most one crop. Planting consumes an eligible seed and records planting time. Watering is allowed once per planting. Harvest is allowed only after the server-calculated readiness time and adds the yield to the shared basket. Crops are ingredients, not direct sale goods. Additional beds cost coins. Crop identities, durations, quantities, and yields are data-driven and unresolved unless specified elsewhere.
+A bed contains at most one crop. Planting consumes an eligible seed and records planting time. Watering is allowed once per planting. Harvest is allowed only after the backend-calculated readiness time and adds the yield to the shared basket. Crops are ingredients, not direct sale goods. Additional beds cost coins. Crop identities, durations, quantities, and yields are data-driven and unresolved unless specified elsewhere.
 
 ## Exploration and Match-3
 
-Meadow unlocks after the first completed order; Forest at level 10; Plantation at level 20. Each location has its own visual theme and resource pool. Plantation's available fruit set changes daily. A run continues while moves remain. When moves are exhausted, it ends. A board without a legal horizontal neighbouring swap is reshuffled without consuming a move. See match3-spec.md for the detailed rules. Starting moves, scoring, reward conversion, tile catalogues, and drop rates remain unresolved.
+Meadow unlocks after the first completed order; Forest at level 10; Plantation at level 20. Each location has its own visual theme and resource pool. Plantation's available fruit set changes daily. A run continues while moves remain. When moves are exhausted, it ends. A board without a legal horizontal neighbouring swap is reshuffled without consuming a move. See match3-spec.md for detailed rules. Starting moves, scoring, reward conversion, tile catalogues, and drop rates remain unresolved.
 
 ## Basket and workbench
 
@@ -55,11 +51,11 @@ XP is earned by completing orders. XP thresholds increase with level and each le
 ## Cross-system invariants
 
 - A player cannot mutate another player's state.
-- Clients submit intents; the backend calculates rewards, balances, readiness, and legal transitions.
+- Browser clients submit intents; the backend calculates rewards, balances, readiness, and legal transitions.
 - Purchases, harvests, processing, order delivery, and sales are atomic.
 - Duplicate or replayed requests cannot duplicate rewards or consume inventory twice.
-- A failed Telegram message edit must not silently grant or consume a reward.
-- Reopening a surface reloads canonical persisted state.
+- A failed browser response or rendering update must not silently grant or consume a reward.
+- Reopening or refreshing the game reloads canonical persisted state.
 - Time and randomness are injectable for deterministic tests.
 
-See game-balance.md for the unresolved numerical and content parameters.
+See game-balance.md for unresolved numerical and content parameters.
