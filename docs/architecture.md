@@ -2,6 +2,8 @@
 
 ## Product surfaces
 
+The product model is **Web + Telegram + Mini App + Account**. Web is the standalone browser game. Telegram is the bot and its integration layer. The Mini App is the actual game client launched from that bot. Account is the persistent player identity and progress shared across both access routes. When referring to the Telegram experience as a whole, use **Telegram + Mini App + Account**.
+
 Ceremony is a standalone web game with a Telegram launch route. The two ways to play are the same game client connected to the same backend and player data.
 
 - **Standalone web app:** the complete game in desktop and mobile browsers, usable without Telegram.
@@ -14,6 +16,8 @@ The bot is not a separate companion game or a second UI for ordinary gameplay. T
 The standalone web app must remain fully usable without Telegram. Keep platform-specific concerns in adapters and do not duplicate gameplay logic across the browser and Telegram environments.
 
 ## Authentication and account identity
+
+The account is a first-class product concept, not a synonym for a Telegram user. A player can access the same persistent Ceremony account through standalone Web or through Telegram + Mini App.
 
 Ceremony has a platform-independent player/account model. Telegram is one authentication route, not the canonical account database key and not a requirement for using the standalone web app.
 
