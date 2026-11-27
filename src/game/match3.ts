@@ -5,6 +5,7 @@ export {
   findMatches,
   hasAvailableMove,
   BOARD_HEIGHT,
+  MAX_CASCADES,
   BOARD_WIDTH,
   STARTING_MOVES,
   TILE_TYPES,
