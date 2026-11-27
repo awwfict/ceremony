@@ -2,28 +2,28 @@
 
 ## Product surfaces
 
-Ceremony is a Telegram-native game with several complementary interfaces. They share one player identity and one authoritative game state, but each surface has a distinct job.
+Ceremony is a standalone web game with a Telegram launch route. The two ways to play are the same game client connected to the same backend and player data.
 
-- **Bot messages and inline keyboards** are the navigation layer and the default way to access ordinary game actions. The bot sends the main menu, location choices, shop stock, order cards, confirmations, status updates, and notifications. Buttons use callback queries or message links as appropriate. The bot should edit an existing menu/message when that is clearer than sending another message, so the chat does not become cluttered.
-- **Telegram Widget** hosts compact, interactive game scenes directly in bot messages. The Match-3 board is one Widget scene. The garden is another suitable Widget scene: it can show the player's beds and support planting, watering, and harvesting. Additional focused scenes can be added when they benefit from direct interaction. A Widget is not the whole game shell and should not be forced to contain every menu or system.
-- **Telegram Mini App** is a separate, richer surface for content that benefits from browsing and a larger canvas. The recipe book and collection live here. It can grow to include other reference/browsing screens when there is a clear need, but it is not the mandatory home for all gameplay.
-- **The Telegram bot** launches the experience, handles commands, routes callbacks, sends notifications, and delivers Widgets.
-- **The self-hosted backend** is the single authority for authentication, game rules, progression, economy, persistence, and coordination between all Telegram surfaces. Telegram Serverless is not part of the target architecture.
+- **Standalone web app:** the complete game in desktop and mobile browsers, usable without Telegram.
+- **Telegram bot:** the single Telegram entry point. It handles /start and other launch commands, presents the button/link that opens the game, and provides Telegram-native messaging and notifications where needed.
+- **Telegram Mini App:** the actual game interface opened from the bot inside Telegram. It is the same complete game client as the standalone web app, adapted to Telegram's WebView, viewport, safe areas, and platform APIs.
+- **Shared backend:** the authority for accounts, game rules, progression, economy, persistence, and player data. It runs on the user's own server.
 
-The interfaces are complementary, not interchangeable. Use a normal bot message or keyboard for navigation and short decisions; use a Widget for a focused interactive scene; use the Mini App for richer browsing and collection views. Avoid duplicating game rules in clients.
+The bot is not a separate companion game or a second UI for ordinary gameplay. The player opens the bot and launches the Mini App to play inside Telegram. Do not split gameplay between bot messages, Telegram Widgets, and the Mini App. The Mini App is the Telegram game surface; bot messages are for entry points and Telegram-native communication.
+
+The standalone web app must remain fully usable without Telegram. Keep platform-specific concerns in adapters and do not duplicate gameplay logic across the browser and Telegram environments.
 
 ## Authentication and account identity
 
-Ceremony uses the Telegram account itself as the single player identity. There is no separate Ceremony password, email login, or client-selected user ID.
+Ceremony has a platform-independent player/account model. Telegram is one authentication route, not the canonical account database key and not a requirement for using the standalone web app.
 
-- **Bot messages and callback queries:** the backend validates the Telegram update and uses the authenticated sender's Telegram ID. Callback payloads identify an action or target, never the player identity.
-- **Telegram Widget:** each Widget query is bound to Telegram-authenticated sender data. The handler validates the private-chat context and associates the action with that sender and the expected chat/message/session.
-- **Telegram Mini App:** the Mini App sends Telegram's raw launch `initData` to the self-hosted backend. The backend validates its signature and freshness using the bot token before trusting the user identity. Never trust `initDataUnsafe`, a client-supplied Telegram ID, or an unverified user object.
-- **Canonical player:** `players.telegram_user_id` is the stable player key. Bot interactions, Widget sessions, and Mini App requests resolve to the same player. A first valid interaction creates the profile; later interactions may refresh public profile metadata without changing the account key or creation date.
-- **No extra login screen:** when Ceremony is opened inside Telegram, authentication is automatic after server-side validation. A browser preview outside Telegram is not an authenticated game session.
+- **Telegram launch:** the player opens the Telegram bot and launches the Mini App from its button/link. The Mini App sends raw launch `initData` to the self-hosted backend. The backend validates its signature and freshness before establishing the Telegram-authenticated session.
+- **Standalone browser:** the web app uses its own supported authentication/session flow. It must not pretend that a browser preview is a verified Telegram session.
+- **Canonical player:** internal player IDs are stable and independent of Telegram IDs. A verified Telegram identity is linked to the canonical player account; do not use a client-supplied Telegram ID as the account key.
+- **Account linking:** the model must allow a player to use the standalone web app and Telegram Mini App with the same account and synchronized progress. Future identity providers must not require a redesign of player ownership.
+- **No redundant login inside Telegram:** opening the Mini App with valid Telegram launch data should establish the Telegram session without asking the player to enter credentials again.
 
-The bot token and all database credentials remain server-side. They must never be embedded in the Mini App bundle, Widget HTML, callback data, or client requests.
-
+Bot tokens, signing secrets, and database credentials remain server-side. Never embed them in the game client or client requests.
 ## Trust and state boundaries
 
 The backend is authoritative for all game state and rewards: board state, remaining moves, crop readiness, beds, seeds, inventory, coins, XP, orders, unlocks, and discovered recipes. Clients submit intents (for example, a horizontal swap, plant seed, water bed, collect harvest, buy item, or open a collection); they never submit trusted scores, balances, rewards, crop timers, or ownership.
@@ -65,9 +65,9 @@ The shared Match-3 engine remains a single source of truth imported by the Widge
 
 ## Migration notes for the current repository
 
-The current repository still contains Telegram Serverless-specific packaging and adapters under `tgcloud/`, plus Mini App calls that target the old runtime. Those paths describe the implementation being migrated, not the target deployment architecture above. Do not treat the existing `tgcloud.jsonc` or SDK imports as requirements for the self-hosted backend.
+The repository contains legacy Telegram Widget and Telegram Serverless-specific code. These are historical implementation paths, not the target product architecture. The target Telegram game surface is the Mini App launched from the bot; do not extend Widget-based gameplay unless a separate explicit decision reintroduces it. Do not treat the existing `tgcloud.jsonc` or SDK imports as requirements for the self-hosted backend.
 
-During migration, preserve and extract the existing domain modules and their tests. Replace the Serverless handler/database adapters with ordinary Telegram Bot API update handling, a self-hosted HTTP API, and a database adapter selected for the user's existing server. Keep the Widget message/query lifecycle and the bot's menu/callback layer, but route their actions into the same domain services and canonical player-state repository. The exact backend framework, database engine, and process manager remain deployment decisions until the existing server environment is inspected.
+During migration, preserve and extract the existing domain modules and their tests. Replace the Serverless handler/database adapters with ordinary Telegram Bot API update handling, a self-hosted HTTP API, and a database adapter selected for the user's existing server. Keep the bot launch/update integration, but route authenticated Mini App actions into the same domain services and canonical player-state repository. The exact backend framework, database engine, and process manager remain deployment decisions until the existing server environment is inspected.
 
 ## Suggested code domains
 
