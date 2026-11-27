@@ -4,7 +4,7 @@
 
 The website is the primary game surface: it contains Homebase, Workshop, Match-3 locations, orders, shop, inventory, and the recipe collection. Telegram is not loaded by the current branch. Any optional future account linking or notification feature is a separate decision and must not introduce Serverless functions.
 
-The platform change does not change the established gameplay rules. The current game runs in the browser with a local-only save and no backend service. See [the web-first plan](docs/web-first-game-plan.md) and [architecture](docs/architecture.md) for the platform boundary.
+The platform change does not change the established gameplay rules. The browser client remains the primary game surface. A separate self-hosted API and PostgreSQL foundation is now being added in `server/`; until account and cloud-save integration is complete, the playable client continues to use its local preview save. See [the backend foundation](docs/online-backend-foundation.md), [the web-first plan](docs/web-first-game-plan.md) and [architecture](docs/architecture.md).
 
 ---
 
@@ -248,17 +248,21 @@ Dependency update and CI rules are described in [docs/version-policy.md](docs/ve
 
 ## Running the project
 
-The web game uses React, TypeScript, and Vite. The first playable preview uses local device storage; a production online backend and optional account linking are later work. Node.js 20.19+ or 22.12+ is required.
+The web client uses React, TypeScript, and Vite. The self-hosted API is a separate Node.js 22.12+ service under `server/`, backed by PostgreSQL. The browser preview remains local-only until account and cloud-save integration is implemented.
 
 ```bash
 npm install
 npm run dev
 ```
 
-This starts the local browser-only web-game preview. It is not yet a production release, online service, or native iOS binary. The active app has no Serverless runtime or Telegram dependency; progress is local to this browser/device.
+This starts the local browser game preview. It is not yet a production release or native iOS binary. The project has no Telegram or Serverless dependency; the online API is developed and run separately.
 
 Reusable game rules now live in `src/game/domain/`: Match-3, garden lifecycle, shared basket, ingredient-specific workbench, recipe identity, order validation, progression and economy functions. They run in-process in the browser and do not require an HTTP backend. Preview-only timings, processing shortcuts and rewards are disclosed in the UI; they are not approved balance.
 
+
+## Online backend
+
+The self-hosted API foundation, PostgreSQL service boundary, security baseline and next integration gates are documented in [docs/online-backend-foundation.md](docs/online-backend-foundation.md). The API is not yet connected to player accounts or game saves.
 
 ## Detailed game specifications
 
