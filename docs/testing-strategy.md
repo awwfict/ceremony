@@ -28,7 +28,7 @@ Additional domain coverage:
 
 ### 2. Backend action-service tests
 
-The shared Widget action service is tested with an in-memory repository implementing the same read / compare-and-swap contract as the database adapter. It currently covers:
+The shared gameplay action services are tested with an in-memory repository implementing the same read / compare-and-swap contract as the database adapter. Legacy Widget-specific tests are retained only to protect historical code during migration; they do not define the target game client. Coverage includes:
 - compact `swap` and `sync` action parsing and payload length limits;
 - one player's update cannot modify another player's session;
 - missing sessions and stale board versions are rejected;
@@ -50,13 +50,13 @@ The Telegram adapter and update receiver still need runtime-level tests against 
 - inline keyboard callbacks are acknowledged promptly, validate payloads, enforce player ownership, and cannot be replayed to duplicate purchases or rewards;
 - menu navigation edits the intended message where appropriate and does not create uncontrolled chat spam;
 - shop, order, workshop, and location actions all call shared domain services rather than implementing game rules in callback handlers;
-- the garden Widget renders server-owned bed/crop state and validates planting, one-time watering, and harvesting on the backend;
-- Match-3 and garden Widgets, bot commands/callbacks, and Mini App requests all resolve to the same canonical player state;
+- the garden screen in both standalone web and Telegram Mini App clients renders server-owned bed/crop state and validates planting, one-time watering, and harvesting on the backend;
+- standalone web and Telegram Mini App requests resolve to the same canonical player state; bot launch actions open the Mini App for the same linked account;
 - Telegram message or Widget display-update failures do not grant rewards, consume inventory, or silently lose committed state; reopening or refreshing republishes the authoritative state.
 
 ### 3. Telegram authentication tests
 
-- a Telegram Widget session is bound to the authenticated `widget_query.from.id`, never a client-supplied player ID;
+- Telegram Mini App sessions are established only from server-verified launch `initData`, never a client-supplied player ID;
 - a Mini App endpoint validates raw Telegram `initData` on the self-hosted backend and derives the user only from the verified payload;
 - missing, malformed, non-positive, and unsafe Telegram IDs are rejected;
 - a new Telegram user creates exactly one canonical player profile;
@@ -75,16 +75,16 @@ The Telegram adapter and update receiver still need runtime-level tests against 
 ### 5. Telegram integration checks
 
 These cannot be fully replaced by unit tests. Before calling a build playable, verify on a real Telegram iOS client:
-- the bot sends the Widget successfully;
-- the Widget session owner and the Mini App's verified `ctx.initData.user.id` resolve to the same canonical player profile;
+- the Telegram bot successfully exposes the Mini App launch button/link;
+- the verified Telegram Mini App launch identity resolves or links to the same canonical player profile used by the standalone web app;
 - the Mini App calls `getProfile` through the authenticated self-hosted API adapter and receives the profile without sending a client-selected user ID;
 - opening the local browser preview does not create an authenticated Telegram session or grant access to player data;
-- the Widget opens and reports readiness;
+- the Mini App opens from the bot and reports readiness;
 - the initial `chat_data` is treated as authoritative, and the Widget remains non-interactive until the persisted session is published as active;
 - horizontal drag input works without triggering chat scrolling;
-- valid Widget requests reach the handler;
-- the server response updates the visible board;
-- closing and reopening preserves the expected game state;
+- authenticated Mini App API requests reach the self-hosted backend;
+- the server response updates the visible game state;
+- closing and reopening the Mini App or standalone web app preserves the expected game state;
 - failed Widget data edits/commits are recoverable through the authoritative stale-state response or by reopening the run with `/play`.
 
 ## Release gate
