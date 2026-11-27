@@ -10,6 +10,7 @@ export const BOARD_WIDTH = 8;
 export const BOARD_HEIGHT = 7;
 export const STARTING_MOVES = 20;
 export const TILE_TYPES = 6;
+export const MAX_CASCADES = 30;
 
 const BOARD_SIZE = BOARD_WIDTH * BOARD_HEIGHT;
 
@@ -185,10 +186,9 @@ export function applySwap(board, swap, score, moves, random = Math.random) {
   let current = swapped;
   let totalCleared = 0;
   let cascades = 0;
-  let guard = 0;
   let matches = findMatches(current);
 
-  while (matches.length > 0 && guard++ < 30) {
+  while (matches.length > 0 && cascades < MAX_CASCADES) {
     totalCleared += matches.length;
     cascades++;
     const cleared = [...current];
@@ -200,7 +200,9 @@ export function applySwap(board, swap, score, moves, random = Math.random) {
   const nextScore = score + totalCleared * 10;
   if (!Number.isSafeInteger(nextScore)) return invalidSwapResult(board, score, moves);
 
-  current = ensurePlayable(current, random);
+  // A pathological random source can keep generating matches forever. Keep the
+  // move bounded and replace the board with a known playable layout as a failsafe.
+  current = matches.length > 0 ? fallbackPlayableBoard() : ensurePlayable(current, random);
   return {
     ok: true,
     board: current,
