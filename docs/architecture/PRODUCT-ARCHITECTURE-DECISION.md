@@ -9,6 +9,17 @@ Ceremony is a complete standalone web game. It must run directly in desktop and 
 
 The Telegram experience consists of **one Telegram bot with the game opened inside it as a Telegram Mini App**. The bot is the Telegram entry point and integration required to launch the Mini App. The Mini App is the actual game interface within Telegram. These are not two separate game products, and the bot is not a separate companion game/interface that duplicates the Mini App.
 
+## Platform and account model
+
+Use the explicit product grouping **Web + Telegram + Mini App + Account**. These terms describe distinct responsibilities, not four separate game products:
+
+- **Web:** the standalone browser game.
+- **Telegram:** the Telegram bot and its Bot API integration; it is the entry point used to open the game inside Telegram.
+- **Mini App:** the actual game client running inside Telegram, launched from the bot.
+- **Account:** the player's persistent identity and progression, shared between standalone Web and Telegram + Mini App. The account must not be synonymous with a Telegram user ID.
+
+The Telegram route is therefore **Telegram + Mini App + Account**: the bot launches the Mini App, and the player signs into or links to their persistent Ceremony account. The bot is not a second gameplay interface.
+
 ## Client surfaces
 
 - **Standalone web app:** The complete game, accessible directly through a browser without Telegram.
@@ -35,7 +46,7 @@ The account model must not require Telegram. Telegram authentication is the iden
 
 ## Terminology
 
-Use **standalone web app** for the browser product; **Telegram bot** for the Telegram entry point and Bot API integration; **Telegram Mini App** for the game client running inside Telegram; and **shared game client/backend** for the common implementation and services.
+Use **Web** for the standalone browser game; **Telegram** for the bot and Telegram integration; **Mini App** for the game client running inside Telegram; and **Account** for the persistent player identity and progress shared across Web and Telegram + Mini App. Use the grouping **Telegram + Mini App + Account** when describing the Telegram experience as a whole.
 
 Describe the Telegram route as "open the game in the bot" or "launch the Mini App from the bot." Avoid describing the bot and Mini App as two separate products, or Ceremony as a Telegram-only game with a web port.
 
