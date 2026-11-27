@@ -5,7 +5,7 @@ import rateLimit from '@fastify/rate-limit';
 
 export interface AppOptions {
   webOrigin: string;
-  logLevel?: string;
+  logLevel?: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
   checkDatabase: () => Promise<void>;
 }
 
