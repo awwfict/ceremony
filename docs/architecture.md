@@ -29,3 +29,8 @@ The browser is the default entry point and guest play works without sign-in. Tel
 ## Explicitly unresolved
 
 The exact green tea processing steps, crop and processing timings, Match-3 move count/reward rules/tile roster, order cooldown, prices, XP curve/rewards, shop pools and refrigerator unlock condition remain open in the design documents. Prototype-only settings must be visibly disclosed and kept separate from the rule modules. Their presence does not constitute approved production balance.
+
+
+## Online backend transition (2026-11-27)
+
+The browser-only/local-save description above documents the original web preview and is superseded for the next development phase by [the self-hosted backend foundation](online-backend-foundation.md). The browser remains the primary client, but a separate Node.js API and PostgreSQL service are now being introduced. Telegram and Serverless remain excluded. The API is not yet connected to player accounts or game state; local preview storage remains in place until that integration is implemented and tested.
