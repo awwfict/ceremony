@@ -1,462 +1,930 @@
-# Ceremony — Figma Component Library Specification
+# Ceremony — Screen-by-screen Figma UI Specification
 
-**Document type:** component-library / UI-kit handoff  
-**Status:** implementation-oriented specification; unresolved product rules are explicitly marked  
-**Repository basis:** `feat/ceremony-visual-rebuild`  
-**Runtime basis:** browser-only React + TypeScript + Vite; mobile-first, iPhone Safari target; local preview persistence. No Telegram SDK, remote account state, or server-authoritative gameplay is assumed by this branch.
-
-## 0. Scope
+**Purpose:** handoff for designing the actual game screens in Figma. This document is organized by screen, not by an abstract component catalogue. For every screen it defines the visible component inventory, component states, content, interactions, overlays, and responsive requirements.
 
-This document specifies **what to build in Figma as reusable components**, their hierarchy, properties, variants, and interaction states. It does not prescribe an art style, palette, illustration technique, or visual redesign. Those decisions belong to the separate visual-direction/reference material.
-
-The library must support the current implemented screens: Homebase, Workshop, Meadow, Orders, Shop, and Tea book. It must not turn prototype settings or unresolved game-design questions into permanent UI rules.
+**Source baseline:** `feat/ceremony-visual-rebuild`, especially `src/App.tsx`, `src/components/ModularGardenScene.tsx`, `docs/visual-direction.md`, `docs/match3-spec.md`, and `docs/game-design/shop.md`.
+
+## How to read this specification
 
-### Status labels used below
+- **Current** — visible in the current implementation or explicitly documented as a game rule.
+- **Required** — a UI state needed to communicate the current interaction correctly, even if it is not yet fully drawn.
+- **Open** — product content/rules are not approved. Design a flexible container/state, but do not invent final values or behavior.
+- **Preview-only** — shown by the current prototype, not approved as production balance or final mechanics.
 
-- **[CURRENT]** Present in the current branch or its documented game rules.
-- **[REQUIRED UI]** A component/state needed to represent current behavior clearly.
-- **[OPEN]** Product behavior or content is not decided; make the component structurally flexible, but do not invent its final data or behavior.
-- **[OPTIONAL]** Useful reusable primitive only if it is actually used in a screen.
+This document does not prescribe palette, typography, illustration style, decorative motifs, or asset choices. Those must come from the supplied references and the owner's visual decisions. Dimensions and spacing must be measured from the selected Figma frame/reference, not guessed here.
+
+---
+
+# 0. Shared screen frame
+
+Every primary screen currently uses the same application shell. Design it once, then place each screen's content into the content slot.
 
-## 1. Figma file structure
+## 0.1 Shared components and exact contents
 
-Create one Figma file with these pages, in this order:
+### A. Game frame
+Contains, in order:
+1. Top bar.
+2. Local-save status line.
+3. Screen heading.
+4. Screen-specific content area.
+5. Contextual notice/toast when needed.
+6. Persistent bottom navigation.
 
-1. **00 — Read me**: scope, status labels, component naming, links to source docs.
-2. **01 — Foundations**: variables/tokens, text styles, spacing, radii, strokes, elevation, icon sizing. Define neutral semantic tokens only as variables; do not impose a new visual direction in this task.
-3. **02 — Primitives**: buttons, icon buttons, labels, badges, dividers, fields, progress indicators, tooltips.
-4. **03 — Navigation & Shell**: app shell, top bar, resource display, bottom navigation, screen header.
-5. **04 — Game Components**: garden plot, crop state, inventory item, processing stage, match tile, board cell, order item, shop item, recipe item.
-6. **05 — Overlays & Feedback**: modal, drawer/sheet, popover, toast, confirmation, loading, empty, error.
-7. **06 — Screen Assemblies**: component compositions for each current screen; these are examples, not detached one-off artwork.
-8. **07 — Responsive & State Matrix**: narrow/mobile and wider browser behavior, state coverage, QA checklist.
-9. **08 — Deprecated / Exploration**: experiments only; never mix unapproved variants into production components.
+Properties: active screen, content height/scroll mode, optional screen-level subheading, bottom-nav visibility (only hide if a full-screen gameplay mode is explicitly designed).
 
-Use Figma components and component properties rather than duplicating detached groups. Use Auto Layout for all content-driven structures. Use variables for repeated values. Keep text editable and localizable; do not bake labels into raster assets.
+States:
+- normal screen;
+- content overflowing vertically / scrollable;
+- notice visible;
+- narrow viewport;
+- safe-area inset at top and bottom.
 
-## 2. Component naming and component API
+### B. Top bar
+Current contents:
+- Ceremony brand mark and wordmark at left;
+- level indicator at right;
+- coin wallet at right.
 
-Use slash-separated component names and explicit state/property names.
+Subcomponents:
+- Brand lockup: mark + name + optional subtitle.
+- Level badge: current level text.
+- Wallet counter: currency symbol/icon + numeric amount.
 
-Examples:
-- `Button/Primary`
-- `Button/Secondary`
-- `Button/Icon`
-- `Navigation/BottomItem`
-- `Resource/Counter`
-- `Garden/Plot`
-- `Garden/Crop`
-- `Match3/Tile`
-- `Match3/Cell`
-- `Order/Card`
-- `Shop/ProductCard`
-- `Recipe/Card`
-- `Overlay/Modal`
-
-Use component properties for:
-- **Variant**: structural or visual mode (e.g. `kind=primary|secondary`).
-- **State**: interaction/runtime state (e.g. `state=default|pressed|disabled`).
-- **Boolean**: optional adornment (icon, badge, counter, selected marker).
-- **Text**: editable labels and values.
-- **Instance swap**: icon or contained illustration where the source is interchangeable.
-
-Do not create a separate component for every possible text/value combination. Do create distinct components when hierarchy, layout, or behavior differs.
-
-## 3. Shared foundations and primitives
-
-### 3.1 Layout and spacing variables
-
-Create a documented spacing scale and use it consistently. Exact numerical values are to be derived from the approved screen frames and reference measurements, not guessed in this specification. Include:
-- page/screen inset;
-- section spacing;
-- component internal padding;
-- compact and regular gaps;
-- touch-target minimum;
-- safe-area insets for browser/mobile shell.
-
-Use Auto Layout with Hug / Fill / Fixed sizing intentionally. Avoid fixed-height text containers where localization or wrapping can change content.
-
-### 3.2 Typography styles
-
-Create semantic text styles rather than styling each text node independently:
-- `Display / Screen title`
-- `Heading / Section`
-- `Heading / Card`
-- `Body / Primary`
-- `Body / Secondary`
-- `Label / Control`
-- `Label / Metadata`
-- `Numeric / Resource`
-- `Numeric / Timer`
-
-Do not define the actual typeface or art direction here. Ensure styles support long labels, variable values, and localization.
-
-### 3.3 Icon component
-
-**Component:** `Icon`  
-**Properties:** `name` (instance swap), `size` (supported size variants), `state` where needed.  
-**Rules:** icons must remain separate from text labels; do not use emoji as production icons. Use the project's supplied SVG icon assets where applicable. Do not redraw existing generic icons without a reason.
-
-### 3.4 Buttons
-
-Create:
-- `Button/Primary`
-- `Button/Secondary`
-- `Button/Tertiary` (only where a low-emphasis action is used)
-- `Button/Icon`
-- `Button/Tab` (for tab-like selection; distinct from navigation item)
-
-**Properties:** `label`, `leadingIcon`, `trailingIcon`, `fullWidth`, `size=compact|regular`, `state=default|pressed|disabled|loading`.  
-**Required behavior states:** enabled, pressed, disabled; loading only for actions that actually wait on an operation.  
-**Do not imply:** hover is a core mobile state; include hover only in the wider-browser prototype where mouse input is supported.
-
-### 3.5 Badges, labels, and status chips
-
-**Components:** `Badge`, `Status/Chip`, `Label/Section`.  
-**Properties:** editable text, optional leading icon, semantic status.  
-**Status set:** only use statuses backed by the screen's data (e.g. locked, ready, completed). Do not assign arbitrary colors or invent status taxonomies.
-
-### 3.6 Progress and time
-
-Create:
-- `Progress/Bar` — determinate progress with editable current/total or percentage.
-- `Progress/Steps` — ordered process steps.
-- `Timer/Inline` — compact remaining-time display.
-- `Timer/CountdownCard` — only where a larger timer is needed.
-
-States: empty/zero, partial, complete; loading/unknown only if the underlying value can genuinely be unavailable. Never communicate an exact growth or cooldown duration as a final value until game balance is approved.
-
-### 3.7 Fields
-
-Create `Field/Text` and `Field/Quantity` only if a current screen requires user-entered text or numeric quantity. Include default, focused, invalid, disabled states. Do not add generic form components without an actual use case.
-
-## 4. Application shell and navigation
-
-### 4.1 `Shell/GameFrame`
-
-A reusable screen frame containing:
-- safe-area-aware top inset;
-- `Navigation/TopBar`;
-- optional `Resource/ResourceRow`;
-- screen content slot;
-- `Navigation/BottomBar`.
-
-Properties: `screen`, `showResources`, `showBottomNavigation`, `contentMode`. Avoid duplicating the shell separately for every screen.
-
-### 4.2 `Navigation/TopBar`
-
-Slots:
-- left: screen back/action or brand mark (context-dependent);
-- center: screen title or identity;
-- right: profile/menu/action slot only when supported by the actual screen.
-
-Do not invent a profile/account feature. If the current browser-only build has no account identity, use the existing brand/title treatment rather than a fake avatar/profile control.
-
-### 4.3 `Resource/Counter` and `Resource/ResourceRow`
-
-Counter fields:
-- resource icon;
-- numeric value;
-- optional cap or secondary value;
-- optional affordance to open the related resource destination (only if implemented).
-
-Build row composition from counters; do not make a single flattened image. Values must be text layers.
-
-Resource types must be data-driven. Do not hard-code a final resource roster beyond resources already exposed by current game state.
-
-### 4.4 `Navigation/BottomItem` and `Navigation/BottomBar`
-
-Current destinations [CURRENT]:
-- Homebase
-- Workshop
-- Meadow
-- Orders
-- Shop
-- Tea book
-
-Item properties: `destination`, `label`, `icon`, `state=active|inactive|locked`, optional notification count only if implemented.
-
-The current documented unlock rule is Meadow after the first completed order. Forest and Plantation are Match-3 location unlocks, not additional bottom-nav destinations in the current six-item shell. Do not add tabs for them unless screen navigation is changed in code.
-
-Include:
-- active destination;
-- inactive destination;
-- locked destination (Meadow before first completed order);
-- pressed feedback.
-
-### 4.5 `Screen/Header`
-
-Reusable title + optional subtitle + optional trailing action slot. Use for screens and in-screen sections; do not force every screen into the same heading composition.
-
-## 5. Game component library
-
-### 5.1 Homebase — Garden
-
-#### `Garden/Plot`
-
-A plot is a stateful game object, not a decorative card.
-
-**Properties:** `state`, `crop` (instance swap or linked illustration), `selected`, `showActionHint`.  
-**Current lifecycle [CURRENT]:**
-1. `empty`
-2. `selected-empty` (selection context; seed choice is presented)
-3. `planted` / `growing` (after planting and one watering action)
-4. `ready-to-harvest`
-5. `harvested-empty` (returns to empty state after harvest)
-
-The documented starting setup is one garden bed and 10 green tea seeds. The crop loop is plant → water once → wait → harvest. Do not add fertilizer, disease, multiple watering stages, seasonal effects, or additional crop stages unless game design is updated.
-
-#### `Garden/Crop`
-
-Nested within a plot or used in inventory where appropriate. Properties: `cropType`, `growthState`, optional `progress`. Keep crop illustration separate from plot base so the crop can change without rebuilding the plot.
-
-#### `Garden/PlotActionPanel`
-
-Contextual action area shown for the selected plot. It may present:
-- seed selection when the plot is empty;
-- plant action when a seed is selected;
-- water action after planting, if not yet watered;
-- wait/timer information while growing;
-- harvest action when ready.
-
-Only show actions valid for the current state. Exact labels and timing values come from the game state/configuration, not from Figma defaults.
-
-#### `Inventory/SeedItem` and `Inventory/IngredientItem`
-
-Properties: `itemIcon`, `name`, `quantity`, `selected`, `disabled`, optional `quality` only if a quality system exists.  
-Use the same item presentation pattern where the data semantics are the same; keep seed and ingredient variants distinct if their actions differ.
-
-### 5.2 Workshop
-
-#### `Workshop/IngredientSlot`
-
-States: `empty`, `occupied`, `selected`, `unavailable`. Properties: item instance, quantity, selection. Empty slots must remain visually distinguishable from unavailable slots.
-
-#### `Workshop/IngredientCard`
-
-Displays ingredient illustration, name, amount, and relevant processing status. Must support long names and multiple quantities.
-
-#### `Workshop/ProcessStep`
-
-Represents a processing step in a sequence. Properties: `label`, `state=upcoming|current|complete|unavailable`, optional icon. Compose into `Workshop/ProcessRail`.
-
-Important: current Workshop preview includes Wash / Dry / Ferment as a visual rail, but the final processing route and step semantics are not approved. Keep the component generic and do not treat these labels as finalized game rules.
-
-#### `Workshop/RecipePanel`
-
-Shows the selected preparation, required ingredients, available quantities, and primary action. States: `ready`, `missing-ingredients`, `in-progress`, `complete` only where supported by actual recipe/preparation logic.
-
-#### `Workshop/TeaResult`
-
-A result/presentation component for the prepared tea. Content should be data-driven (tea name, ingredient/result image, additions if applicable). Do not hard-code the first preview recipe as the only possible recipe.
-
-### 5.3 Meadow — Match-3
-
-#### `Match3/Board`
-
-A board container with exactly **8 columns × 7 rows** [CURRENT]. Build as a grid of reusable cells, not a single flattened image. Keep the board dimensions fixed in the component properties unless the game rules are deliberately changed.
-
-#### `Match3/Cell`
-
-Properties: `row`, `column`, `state`, `tile`. States:
-- `normal`
-- `selected`
-- `valid-target` (only if the interface provides target feedback)
-- `resolving` (motion/prototype state)
-- `empty/refill` (transient only if visible during resolution)
-
-Only horizontal swaps between neighbouring cells are valid. Invalid, cross-row, non-adjacent, malformed and out-of-range swaps do not change the board or move count. A valid swap that creates no match is reverted and consumes no move. These are interaction rules, not additional permanent tile art variants.
-
-#### `Match3/Tile`
-
-Current implementation clamps tile type to 0–5, and the sprite strip is addressed as six positions. Therefore create **six tile instances/variants**, but label them by stable type IDs until the authoritative semantic tile roster is confirmed. Do not invent six item names or rewards.
-
-Properties: `typeId=0…5`, `state=normal|selected|matched`. Use a separate overlay/selection treatment rather than baking selection into each tile asset.
-
-#### `Match3/MoveCounter`
-
-Shows remaining moves as a data value. The exact starting move count is unresolved; do not bake the preview value into the component.
-
-#### `Match3/ScoreDisplay`
-
-Optional component only if the score is actually shown in the screen assembly. Score rules and score-to-reward conversion are unresolved.
-
-#### `Match3/LocationHeader`
-
-Data-driven location title and unlock state. Current location progression documented:
-- Meadow: flowers and herbs; unlock after first completed order.
-- Forest: berries and forest plants; unlock at level 10.
-- Plantation: fruits and citrus; unlock at level 20; available fruit set changes daily.
-
-Do not create new location mechanics or claim that all locations are available from the current bottom navigation.
-
-#### `Match3/RunEndPanel`
-
-A generic completion panel with a title, result summary and action slot. Current engine ends a run when moves are exhausted; exact rewards and result copy are not finalized. Do not invent a victory condition, reward bundle, or bonus scoring.
-
-### 5.4 Orders
-
-#### `Order/Card`
-
-Properties:
-- order title;
-- requested product/recipe;
-- ingredient requirements;
-- progress or completion state;
-- reward slot;
-- primary action slot.
-
-States: `open`, `ready-to-deliver` (only if the ingredients/preparation satisfy the order), `completed`. Include disabled action when requirements are not met.
-
-The current first order is Hot green tea without additions. Reward values and cooldown are preview/configuration values and are not approved production balance.
-
-#### `Order/RequirementRow`
-
-Ingredient/result icon + required quantity + owned/fulfilled quantity. States: `missing`, `partial`, `fulfilled`.
-
-#### `Order/RewardSummary`
-
-Flexible reward slot; currency/XP values are supplied by runtime data. Do not bake preview values into artwork.
-
-### 5.5 Shop
-
-#### `Shop/TabBar`
-
-Three current tabs [CURRENT]: Seeds, Items, Furniture. Selected/unselected states.
-
-#### `Shop/ProductCard`
-
-Properties: item illustration, title, description (optional), price, currency icon, quantity/limit (optional), purchase state. States:
-- `available`
-- `unaffordable` (only when the game exposes affordability)
-- `sold-out` (only if stock/limits exist)
-- `purchased` / confirmation (only if current behavior needs it)
-- `locked` (only where unlock conditions exist)
-
-#### `Shop/FeaturedOfferCard`
-
-Three rotating featured purchasable items are documented. Use a reusable card with flexible item category and optional timer/quantity. Duplicate offers are allowed by the current design note. The refresh interval, category pool, prices, limits and currency are unresolved; keep all these values data-driven and optional.
-
-#### `Shop/OfferGrid`
-
-Composition for the current tab's product cards or featured offer cards. Do not assume a final catalogue size.
-
-### 5.6 Tea book
-
-#### `Recipe/Card`
-
-Displays recipe illustration, name, tea type/category and discovery/availability state. Use an instance-swap illustration slot and editable text.
-
-#### `Recipe/DetailPanel`
-
-Slots: large recipe/tea image, title, description, ingredient list, preparation information, optional additions. The exact content fields depend on recipe data. Do not invent extra recipe attributes.
-
-#### `Recipe/IngredientRow`
-
-Ingredient image, name, quantity/amount if the data model provides one.
-
-#### `Recipe/DiscoveryState`
-
-States: `discovered`, `not-yet-discovered` only if undiscovered recipes are actually represented in the interface. Current code supports recipe discovery/listing; do not create an elaborate collection rarity system without product requirements.
-
-## 6. Overlays, feedback, and system states
-
-Build these shared patterns only once:
-
-### 6.1 `Overlay/Modal`
-
-Properties: title, body slot, footer slot, close affordance. Variants: compact / standard / wide (only as required by content). States: open; closing is a prototype transition, not a static component state.
-
-### 6.2 `Overlay/BottomSheet`
-
-Mobile-friendly contextual panel for plot actions, item details, or other short contextual tasks. Must support content-driven height and scroll when content exceeds viewport. Do not duplicate as a different component for every screen.
-
-### 6.3 `Overlay/Popover`
-
-For small anchored explanations or compact choices. Ensure it stays inside the viewport and has a non-hover interaction on touch devices.
-
-### 6.4 `Feedback/Toast`
-
-Short-lived acknowledgement or error. Variants should be semantic (success / warning / error / neutral) only when those messages are used. Do not rely on color alone; include an icon or text label.
-
-### 6.5 `State/Empty`, `State/Loading`, `State/Error`
-
-Reusable state containers with title, explanation, optional illustration/icon and optional action. Provide screen-specific content as editable text. Use loading only when a real asynchronous wait exists; do not add fake loading states to local synchronous interactions.
-
-### 6.6 `Feedback/Confirmation`
-
-For irreversible or costly actions only if the game actually asks for confirmation. Do not introduce confirmation friction for every tap.
-
-## 7. Responsive behavior
-
-The current app is mobile-first and supports a browser width down to 320 CSS px in its global styles. The shell uses safe-area insets. Design the component library to work at:
-- narrow phone width (320–359 px);
-- standard phone width (360–430 px);
-- wider browser/tablet-like width (above the phone range).
-
-These are QA ranges, not a mandate to create three visually unrelated designs.
+States:
+- default;
+- updated value (brief feedback after a reward);
+- long numeric value;
+- compact width;
+- loading/unknown only if the underlying data is genuinely unavailable.
+
+Notes:
+- The current implementation shows LV. 1 and preview coins. Treat the displayed level and currency presentation as current shell content, but do not assume the level progression UI is fully specified.
+- Do not add a profile/avatar, settings, notifications, energy, or extra currencies without a product decision.
+
+### C. Local-save status
+Current text indicates that progress is saved on this device.
+
+States:
+- saved/local;
+- saving (only if an actual asynchronous save status exists);
+- save unavailable/error (only if the runtime exposes it).
+
+Do not design cloud-sync or account states as though they already exist. The current branch persists locally in the browser.
+
+### D. Screen heading
+Contains screen title. Homebase currently also shows a field-count label.
+
+Properties: title, optional trailing metadata, optional back action (only for a nested/full-screen route).
+
+States:
+- standard;
+- title wrapping/long title;
+- optional metadata present/absent.
+
+### E. Bottom navigation
+Six destinations, in this order:
+1. Homebase
+2. Workshop
+3. Meadow
+4. Orders
+5. Shop
+6. Tea book
+
+Each item contains icon, text label, active indicator, and optional locked treatment.
+
+Item states:
+- active/current;
+- inactive;
+- locked (Meadow before the first completed order);
+- pressed;
+- focus-visible for keyboard navigation.
+
+Navigation behavior:
+- Selecting an available item opens that screen.
+- Selecting Meadow before unlock routes to Orders and displays an explanatory notice.
+- Forest and Plantation are Match-3 locations, not bottom-nav destinations.
+- Do not add notification dots/counts unless a real notification source is implemented.
+
+### F. Notice / toast
+Current implementation uses a bottom-area live notice for action feedback.
+
+Required states:
+- hidden;
+- success/informational;
+- warning/action rejected;
+- long message wrapping;
+- dismissed/replaced by a newer notice.
+
+Content is dynamic text. The notice must not cover the main action or make the bottom navigation unusable. It is not a permanent screen card.
+
+---
+
+# 1. Homebase screen
+
+## Screen purpose
+The player's garden. It is the entry screen and the place where the player plants, waters, waits for growth, and harvests green tea.
+
+## Screen composition (top to bottom)
+
+1. Shared top bar.
+2. Local-save status.
+3. Screen heading: “Homebase” + current field count metadata.
+4. Garden scene / location stage.
+5. Interactive garden bed target inside the scene.
+6. Two world sign/path controls: Workshop and the next available destination (Meadow after unlock; Orders before unlock).
+7. Contextual garden action panel below the scene.
+8. Seed picker panel when requested and the bed is empty.
+9. Location footer / contextual helper.
+10. Shared notice and bottom navigation.
+
+## Components and states
+
+### 1. Garden scene
+Purpose: establish the Homebase environment and locate the player's bed.
+
+Contains:
+- scene illustration/background;
+- optional scene caption;
+- stage/location label;
+- interactive garden-bed hit area;
+- two world signs/path destinations.
+
+States:
+- default scene;
+- scene with empty bed;
+- scene with planted crop;
+- scene with growing crop;
+- scene with harvest-ready crop;
+- scene while seed picker is open;
+- narrow/mobile crop (preserve the bed and both important navigation targets).
+
+The illustration itself is not a button. Interactive targets must have separate hit areas and visible feedback.
+
+### 2. Garden bed / plot
+One starting bed is currently documented.
+
+States:
+- **Empty** — no crop; bed can be selected.
+- **Selected, empty** — selected target; seed selection can be opened.
+- **Planted, needs watering** — crop is visible; one watering action is available.
+- **Growing** — crop is watered; remaining time is displayed; watering is no longer available.
+- **Ready to harvest** — growth timer is complete; harvest action is available.
+- **Harvest feedback** — short visual feedback after harvesting.
+- **Empty after harvest** — crop removed; bed returns to empty state.
+
+Component content:
+- plot base/bed asset;
+- crop illustration where present;
+- selection/interaction affordance;
+- optional state marker or action hint.
 
 Rules:
-- Preserve content order and hierarchy; reflow rather than shrink text to illegibility.
-- Use Fill/Hug and wrapping for text-heavy cards.
-- Bottom navigation must remain reachable and respect safe-area insets.
-- Overlays must fit the viewport; long content scrolls within the overlay.
-- Match-3 board must preserve square cells and remain fully operable; scale the board to available width without cropping columns.
-- Resource counters may compact or wrap, but values must remain readable.
-- Do not use hover as the only way to expose information or actions.
-- Provide visible focus state for keyboard navigation in browser.
-- Text must remain editable and tolerate localization/longer labels.
+- Current starting setup: one bed and 10 green tea seeds.
+- Crop loop: empty → select → plant → water once → grow → harvest → empty.
+- Do not add fertilizer, disease, seasons, extra watering stages, or additional crop stages.
 
-## 8. Interaction prototype requirements
+### 3. Garden action panel
+This panel changes according to the selected bed's state. It is not four unrelated panels.
 
-Create Figma prototype connections for representative flows, using the same components:
-1. Homebase: empty plot → select plot → choose seed → plant → water → growing/timer → ready → harvest → empty plot.
-2. Workshop: choose ingredient → show selected slot → show process sequence → show tea preparation/result. Use placeholder labels for unresolved process steps.
-3. Meadow: select tile → attempt adjacent horizontal swap → valid match/resolution feedback; demonstrate invalid swap reverting without consuming a move.
-4. Orders: open order → unmet requirements → fulfilled/ready state → completed state.
-5. Shop: switch among Seeds / Items / Furniture → open product → show available/unaffordable states where data supports them.
-6. Tea book: browse recipe cards → open recipe details.
+States and contents:
+- **Empty:** status label “Empty planting bed”; available seed count; primary action “Choose seed”.
+- **Seed selected:** selected seed identity and quantity; primary action “Plant selected seed”.
+- **Planted / needs watering:** crop name; status “Needs one watering”; primary action “Water once”.
+- **Growing:** crop name; countdown/remaining time; disabled or non-action timer presentation. No watering button.
+- **Ready:** crop name; “Ready to harvest”; primary action “Harvest”.
+- **No seed available:** empty/disabled selection state and unavailable plant action. Do not invent a store shortcut unless approved.
+- **Action rejected/error:** concise explanation (for example, bed is not ready); show through notice, not as a permanent extra card.
 
-Prototype links illustrate behavior and state changes; they do not authorize mechanics not present in the game rules.
+### 4. Seed picker
+Opens only when the bed is empty and the player chooses seeds.
 
-## 9. Component acceptance checklist
+Contains:
+- panel heading “Seeds”;
+- close control;
+- seed option row/card;
+- seed illustration;
+- seed name;
+- optional short descriptor;
+- available quantity;
+- selected marker;
+- primary plant action.
 
-A component is ready for handoff when:
-- it has a clear name and purpose;
-- its content is editable and not baked into an image;
-- it uses Auto Layout where appropriate;
-- its variants and states are documented;
-- optional elements are exposed as properties rather than duplicated components;
-- it can be resized at its intended breakpoints;
-- text wrapping and long values have been checked;
-- touch and keyboard focus states are represented where relevant;
-- disabled/locked is distinguishable from selected/inactive;
-- it uses the shared component rather than a detached duplicate;
-- it does not display a game rule or value that is still marked OPEN as though it were final.
+Seed option states:
+- default/unselected;
+- selected;
+- unavailable (quantity 0);
+- pressed/focus-visible.
 
-## 10. Explicitly unresolved — do not encode as fixed component assumptions
+Picker states:
+- closed;
+- open with available seed;
+- open with no available seed;
+- open with selected seed;
+- closing.
 
-The following are open in the current design documents:
-- final crop list, crop timings, and production growth durations;
-- exact Workshop processing route and finalized process-step semantics;
-- Match-3 semantic tile roster, spawn weights, scoring, move count, drop quantities, reward conversion, special pieces, boosters, blockers, hints, undo, and level goals;
-- order reward values, cooldown and final order catalogue;
-- shop catalogue, prices, currency, refresh interval, offer category pool, purchase limits and unlock rules;
-- final recipe detail fields and complete recipe catalogue;
-- cross-device/account persistence or any Telegram integration.
+Current known seed: Green tea, marked as the starting crop. The exact full seed catalogue is open.
 
-Keep these as data/content slots or mark them OPEN. Do not make up labels, currencies, mechanics, or final numbers in the component library.
+### 5. World sign / location link
+Two links appear inside the garden scene:
+- Workshop;
+- Orders before Meadow unlock, then Meadow.
 
-## 11. Source-of-truth references
+States:
+- default;
+- pressed;
+- destination locked / alternate destination label;
+- focus-visible.
 
-Before changing a component's semantics, check:
-- `docs/architecture.md`
-- `docs/match3-spec.md`
-- `docs/game-design/shop.md`
-- `docs/visual-direction.md`
-- `src/App.tsx`
-- `src/game/domain/`
-- `src/components/ModularGardenScene.tsx`
-- `src/components/MatchTileArt.tsx`
+Do not add Forest or Plantation links here unless navigation is redesigned.
 
-If implementation and design documentation disagree, flag the discrepancy rather than silently choosing one. This specification describes the current branch and is not approval to add backend, account, Telegram, or new gameplay functionality.
+### 6. Location footer
+Current helper communicates that Homebase grows ingredients for the Workshop.
+
+States:
+- default;
+- optional helper copy changed by progression (only if specified later).
+
+## Homebase interaction prototype
+Prototype these transitions:
+1. Empty bed → open seed picker.
+2. Select Green tea → selected seed state.
+3. Plant → planted/needs-water state; seed count decreases.
+4. Water once → growing state with timer.
+5. Timer completes → ready-to-harvest state.
+6. Harvest → empty bed; harvested ingredient is added to shared basket.
+7. Selecting Workshop navigates to Workshop.
+8. Selecting locked Meadow routes to Orders and shows why it is locked.
+
+---
+
+# 2. Workshop screen
+
+## Screen purpose
+The Workshop is where harvested ingredients are processed and tea is prepared. It is separate from the Shop.
+
+## Screen composition (top to bottom)
+
+1. Shared top bar.
+2. Local-save status.
+3. Screen heading: “Workshop”.
+4. Workshop location scene.
+5. World sign/path links: Homebase and Meadow (or Orders before Meadow unlock).
+6. Workshop console:
+   - shared basket summary;
+   - processing station rail;
+   - ingredient shelf;
+   - contextual processing action, when raw ingredients exist;
+   - tea-mixing/preparation row, when processed tea exists;
+   - delivery action, when finished tea matches the active first order.
+7. Preview caveat / helper note while processing rules remain provisional.
+8. Shared notice and bottom navigation.
+
+## Components and states
+
+### 1. Workshop scene
+Contains scene illustration, location label, and world sign links.
+
+States:
+- default;
+- scene crop at narrow viewport;
+- navigation target pressed/focus-visible.
+
+The current implementation reuses the Homebase scene artwork with a different crop. That is an implementation detail, not a requirement for the final Figma design. Do not invent a separate building illustration unless it exists in the approved assets/references.
+
+### 2. Shared basket summary
+Contains:
+- section label “Shared basket”;
+- total item count;
+- basket icon/marker.
+
+States:
+- empty (0 items);
+- contains one item;
+- contains multiple item types;
+- large quantity / long count.
+
+The count is the sum of all item quantities, not the number of distinct item rows.
+
+### 3. Processing station rail
+Current preview labels: Wash, Dry, Ferment.
+
+Contains:
+- ordered step marker/number;
+- step label;
+- optional state indicator.
+
+States per step:
+- upcoming;
+- current/selected;
+- complete;
+- unavailable/locked (only if actual process rules use it).
+
+**Open:** final green-tea processing route, meaning of each stage, number of steps, and step actions are not approved. Keep the rail data-driven. Do not encode Wash → Dry → Ferment as finalized production rules just because these labels appear in the preview.
+
+### 4. Ingredient shelf
+Contains:
+- section label “Ingredients”;
+- list of basket item rows OR empty-state copy.
+
+Ingredient row contains:
+- item illustration/icon;
+- readable item name;
+- processing stage/status;
+- quantity.
+
+States:
+- shelf empty;
+- one row;
+- multiple rows;
+- long item name;
+- high quantity;
+- selected row only if ingredient selection becomes interactive.
+
+Current known basket stages: raw, processed, finished tea. The current preview shows raw/processed ingredient labels and finished tea. Do not create quality, rarity, freshness, or spoilage states without rules.
+
+### 5. Processing action
+Shown when raw green tea leaves exist.
+
+Contains:
+- action label;
+- primary action button;
+- optional selected ingredient/quantity summary if the final processing interaction requires it.
+
+States:
+- hidden (no raw ingredient);
+- available;
+- disabled (insufficient quantity or invalid process state);
+- processing/in-progress only if production processing becomes asynchronous;
+- completed feedback.
+
+Current preview action is labelled “Try preview processing”. It moves raw green tea to processed green tea in one action. This is explicitly preview-only; do not present it as final process behavior.
+
+### 6. Tea mixing / preparation row
+Shown when processed tea exists.
+
+Contains:
+- section label “Tea mixing”;
+- tea name (“Hot green tea” in the first-order preview);
+- short descriptor (“No additions · served warm”);
+- Prepare action.
+
+States:
+- hidden (no processed tea);
+- available;
+- disabled (no required ingredient);
+- prepared/complete feedback.
+
+Current first recipe is hot green tea without additions. Keep the recipe data-driven for future tea types and additions.
+
+### 7. Finished tea / delivery action
+Shown when a finished tea matching the active order exists.
+
+Contains:
+- finished tea identity/count (where needed);
+- primary “Deliver first order” action.
+
+States:
+- hidden (no matching finished tea);
+- available;
+- disabled if order is no longer active;
+- completed feedback.
+
+### 8. Preview caveat
+A small helper note communicates that exact processing route, quantities, and timings are not approved.
+
+States:
+- visible in prototype/design handoff while rules remain open;
+- hidden only after final rules are approved and the note is no longer needed.
+
+## Workshop interaction prototype
+1. Empty basket → empty shelf.
+2. Harvested raw green tea appears in shelf; basket count updates.
+3. Raw ingredient enables preview processing action.
+4. Processing action changes ingredient stage and basket rows.
+5. Processed tea enables preparation row.
+6. Prepare creates finished tea and discovers recipe.
+7. Finished tea enables order delivery.
+8. Navigation links return to Homebase or route to Orders/Meadow as allowed.
+
+---
+
+# 3. Meadow screen (Match-3)
+
+## Screen purpose
+A gathering location with a Match-3 board. Meadow unlocks after the first completed order.
+
+## Screen composition (top to bottom)
+
+1. Shared top bar.
+2. Local-save status.
+3. Screen heading: “Meadow”.
+4. Scene strip with Meadow illustration, Homebase back link, and location label.
+5. Gameplay HUD:
+   - score;
+   - board dimensions;
+   - moves remaining when a run exists.
+6. One of:
+   - start state / run-complete state with start button;
+   - active 8 × 7 Match-3 board.
+7. Gameplay helper text and basket quantity.
+8. Preview caveat while tile roster/rewards/balance remain open.
+9. Shared notice and bottom navigation.
+
+## Components and states
+
+### 1. Meadow scene strip
+Contains:
+- location illustration;
+- Homebase back link;
+- label “Flowers · Herbs”.
+
+States:
+- default;
+- back link pressed/focus-visible;
+- narrow crop preserving the back link and location identity.
+
+### 2. Gameplay HUD
+Subcomponents:
+
+**Score display**
+- label “Score”;
+- numeric score.
+States: zero, positive, large number. The current score display is present, but scoring rules and score-to-reward conversion are unresolved.
+
+**Board size display**
+- label “Field”;
+- fixed value “8 × 7”.
+States: standard. This is a fixed board constraint, not a player-adjustable setting.
+
+**Moves display**
+- label “Moves”;
+- remaining move count.
+States: absent before a run; positive count; zero/run complete. The exact production starting move count is open. The preview value must not be treated as approved balance.
+
+### 3. Match-3 board
+Exactly 8 columns × 7 rows.
+
+Contains:
+- board frame/container;
+- 56 cells;
+- tile illustration inside each occupied cell;
+- selection feedback on the currently selected tile.
+
+Board states:
+- not started (board hidden);
+- active;
+- tile selected;
+- valid swap feedback;
+- invalid/non-adjacent swap feedback;
+- no-match swap reverted;
+- match detected;
+- clearing;
+- falling/refill;
+- cascade;
+- no legal moves → reshuffle;
+- run complete / moves exhausted.
+
+Cell/tile states:
+- default;
+- selected;
+- pressed/focus-visible;
+- clearing/matched;
+- falling/refilling;
+- disabled after run ends.
+
+Rules:
+- Horizontal neighbouring swaps only.
+- Cross-row, non-adjacent, and out-of-range swaps are rejected.
+- A no-match swap is reverted and consumes no move.
+- A valid match consumes a move and resolves matches/cascades/refill.
+- Moves never become negative.
+- A finished run rejects additional swaps.
+- If no legal horizontal move remains after resolution, reshuffle without consuming a move.
+- Board initialization has no matches and at least one legal move.
+
+Tile identity:
+- Current implementation has six tile art positions/types (IDs 0–5).
+- The semantic tile catalogue, names, spawn weights, and drop quantities are not approved. In Figma label them by stable IDs or neutral placeholders until the roster is confirmed. Do not invent names or item meanings.
+
+### 4. Start / run-complete panel
+Contains:
+- short instruction/context copy;
+- primary start/restart action.
+
+States:
+- not started: “Gather flowers and herbs” + “Start gathering”;
+- run complete: “Gathering complete” + “Start another gathering”;
+- action pressed/disabled while a run-start operation is pending, only if applicable.
+
+Current run ends when moves reach zero. No approved victory condition, target score, reward screen, or separate level-goal panel exists. Do not invent one.
+
+### 5. Gameplay instruction
+Current helper: tap a tile, then its left or right neighbour.
+
+States:
+- visible before/during active play;
+- optional concise feedback after invalid action;
+- hidden only if the interaction becomes self-evident or an onboarding system replaces it.
+
+### 6. Basket mini-counter
+Contains basket label and quantity of gathered Meadow preview ingredient.
+
+States:
+- zero;
+- positive quantity;
+- quantity updated after a match.
+
+The current drop mapping is preview-only and unapproved. Keep the component generic and do not hard-code a production reward conversion.
+
+### 7. Preview caveat
+Communicates temporary move count, generic ingredient drop mapping, and unresolved tile/reward rules.
+
+States: visible while those values are provisional; removable once approved rules replace preview behavior.
+
+## Meadow access states
+- Locked: before first completed order. Bottom-nav item is visibly locked; selecting it routes to Orders with an explanatory notice.
+- Unlocked, no run started.
+- Active run.
+- Run complete.
+- New run started after a previous run.
+
+## Other Match-3 locations
+Forest unlocks at level 10; Plantation unlocks at level 20; Plantation fruit set changes daily. These are location rules, not bottom navigation tabs. Their exact screen compositions and tile catalogues are not sufficiently specified here. Do not create complete Forest/Plantation screens by extrapolation; make them separate screen specifications when their gameplay/content is confirmed.
+
+---
+
+# 4. Orders screen
+
+## Screen purpose
+Show the active tea request, its requirements, reward preview, and the delivery action. The first documented order is Hot green tea without additions.
+
+## Screen composition (top to bottom)
+
+1. Shared top bar.
+2. Local-save status.
+3. Screen heading: “Orders”.
+4. Order board/card:
+   - order marker/number;
+   - guest/context label;
+   - recipe/order title;
+   - status chip;
+   - request sentence;
+   - requested tea item row;
+   - reward row;
+   - preview caveat;
+   - contextual primary action or delivered confirmation.
+5. Shared notice and bottom navigation.
+
+## Components and states
+
+### 1. Order board
+Container for one order. Must support a single active order now and a flexible list/stack if multiple orders are introduced later; do not draw multiple active orders as current behavior without confirmation.
+
+States:
+- active/open;
+- delivered/completed;
+- unavailable/expired only if such rules are later defined;
+- loading/empty only if order data can genuinely be absent.
+
+### 2. Order header
+Contains:
+- order marker/number;
+- guest/context label (“First guest” in the current first-order screen);
+- order title;
+- status chip.
+
+States:
+- open;
+- done;
+- other statuses only when product rules define them.
+
+### 3. Request description
+Current first order: “One hot green tea, with no additions.”
+
+States:
+- short request;
+- long/wrapped request.
+
+### 4. Requested item row
+Contains:
+- tea/item icon or illustration;
+- item name;
+- preparation descriptor (Hot; no additional ingredients);
+- quantity.
+
+States:
+- requirement not yet fulfilled;
+- fulfilled/ready for delivery;
+- missing/invalid item only if order validation exposes that state.
+
+Current first order requirement: one Hot green tea, no additions.
+
+### 5. Reward summary
+Contains:
+- label “Delivery reward”;
+- coin amount;
+- XP amount.
+
+States:
+- reward preview;
+- reward granted/claimed only if a separate claim step exists.
+
+The current displayed coin and XP values are preview configuration, not approved production balance. Do not set final numbers in Figma.
+
+### 6. Primary order action
+States:
+- **Ingredients/tea not ready:** “Go to Homebase” (current preview routes to the production chain from Homebase).
+- **Matching finished tea available:** “Deliver order”.
+- **Delivered:** replace action with delivered confirmation strip (“Meadow is now open” in the first-order flow).
+- disabled/loading only if actual asynchronous delivery exists.
+
+### 7. Delivered confirmation
+Contains completion status and unlock message.
+
+States:
+- hidden before delivery;
+- visible after first order is completed.
+
+Current effect: first completed order unlocks Meadow. Reward values remain provisional.
+
+## Orders interaction prototype
+1. Active order with no finished tea → show Go to Homebase.
+2. User produces the requested tea → action changes to Deliver order.
+3. Deliver → order becomes delivered, reward is applied, Meadow unlocks.
+4. Bottom-nav Meadow changes from locked to available.
+5. Selecting Meadow after delivery opens Meadow.
+
+---
+
+# 5. Shop screen
+
+## Screen purpose
+Purchase seeds, tea-related items, and furniture/decor. Shop is a screen, not the Workshop and not necessarily a physical location the player walks into.
+
+## Screen composition (top to bottom)
+
+1. Shared top bar.
+2. Local-save status.
+3. Screen heading: “Shop”.
+4. Shop presentation/display area (current preview has shelf treatment).
+5. Rotating offers heading.
+6. Three featured offer slots.
+7. Three-tab selector: Seeds / Items / Furniture.
+8. Active tab catalogue area.
+9. Empty/loading/error or product grid state.
+10. Shared notice and bottom navigation.
+
+## Components and states
+
+### 1. Shop display / shelf frame
+Decorative/structural region framing the shop. Current implementation shows three shelf-like elements.
+
+States:
+- default;
+- narrow viewport/cropped presentation.
+
+The shop may be framed as a small stall/counter display. This is layout inspiration, not a requirement to depict a literal physical location.
+
+### 2. Rotating offers header
+Contains:
+- label “Rotating offers”;
+- optional refresh metadata/timer.
+
+States:
+- standard;
+- timer visible only when the refresh interval and schedule are confirmed;
+- refresh pending only if actual refresh operation exists.
+
+### 3. Featured offer slots (exactly three)
+Each slot contains:
+- slot marker/index;
+- item illustration;
+- item name;
+- price/currency;
+- optional quantity/limit;
+- purchase affordance.
+
+Current preview uses three unconfigured placeholders. The final offer data is open.
+
+Slot states:
+- unconfigured placeholder (current preview);
+- populated/available;
+- purchased/limit reached (only if limits exist);
+- unavailable/locked (only if unlock rules exist);
+- duplicate item (duplicates are allowed by the currently described selection procedure; decide whether duplicates remain visually identical or receive a distinct treatment only when specified);
+- refresh transition.
+
+Known selection concept: choose three item categories randomly, then one item from each; duplicates are allowed. The relationship between these categories and the three Shop tabs is unresolved. The refresh interval is not final; 12 hours was only an example. Do not hard-code a timer or prices.
+
+### 4. Shop tab bar
+Three fixed tabs:
+- Seeds
+- Items
+- Furniture
+
+Tab states:
+- active;
+- inactive;
+- pressed;
+- focus-visible.
+
+Selecting a tab changes the shop presentation and product content, not merely a filter on an unchanged generic grid.
+
+### 5. Product card
+Required reusable card for populated catalogues.
+
+Contains:
+- item image;
+- item name;
+- optional short description;
+- price and currency;
+- optional quantity/stock;
+- purchase action.
+
+States:
+- available/purchasable;
+- selected/focused;
+- insufficient currency;
+- out of stock/unavailable only if stock rules exist;
+- purchased/limit reached only if limits exist;
+- locked only if unlock conditions exist.
+
+Do not invent prices, item names, stock counts, rarity tiers, discounts, or currencies.
+
+### 6. Catalogue area
+Tab-specific content:
+- Seeds: primarily stable seed catalogue; possible limited-time seeds/consumables are not confirmed.
+- Items: tea-related objects, cups/cup skins, teapots, dishware/accessories are examples, not a final catalogue.
+- Furniture: furniture, fences, decorations/environment props are examples, not a final catalogue.
+
+States:
+- populated grid/list;
+- empty/unconfigured (current preview);
+- loading only if catalogue data loads asynchronously;
+- error only if a real loading failure can occur.
+
+### 7. Shop empty state
+Current preview message: catalogue is not configured; no items or prices have been invented.
+
+States:
+- empty/unconfigured;
+- no matching items only if filtering is later introduced.
+
+## Shop interaction prototype
+1. Select each of the three tabs.
+2. Verify active-tab treatment and tab-specific catalogue frame.
+3. Show all three offer slots in unconfigured state.
+4. Show populated offer/product-card variants as Figma data examples, but mark sample names/prices as dummy content, not approved game data.
+5. Prototype purchase feedback only after currency and purchase rules are confirmed. Until then, do not draw a falsely functional buy flow.
+
+---
+
+# 6. Tea book screen
+
+## Screen purpose
+Collection of recipes discovered by preparing tea in the Workshop.
+
+## Screen composition (top to bottom)
+
+1. Shared top bar.
+2. Local-save status.
+3. Screen heading: “Tea book”.
+4. Recipe discovery count.
+5. One of:
+   - recipe list/grid;
+   - empty collection state with Workshop shortcut.
+6. Shared notice and bottom navigation.
+
+## Components and states
+
+### 1. Collection counter
+Contains:
+- discovered recipe count;
+- label “Recipes found”.
+
+States:
+- zero;
+- one or more;
+- large count.
+
+### 2. Recipe card / row
+Current implementation uses a list row.
+
+Contains:
+- recipe illustration/icon;
+- recipe name;
+- discovery status/metadata.
+
+States:
+- discovered;
+- selected (only if opening details is implemented);
+- locked/undiscovered only if the full recipe catalogue and discovery rules are defined.
+
+Current metadata: “Recipe discovered · saved on this device”.
+
+### 3. Empty collection state
+Contains:
+- title “No recipes found”;
+- explanatory copy that tea must be prepared in the Workshop;
+- primary action “Go to Workshop”.
+
+States:
+- empty, no recipes;
+- transition after first recipe discovery.
+
+### 4. Recipe detail panel — open
+A detail view is a reasonable extension only if the Tea book is intended to open individual recipes. Its content fields and interaction are not currently specified by the implementation. Keep it marked **Open**, and do not assume ingredients, preparation steps, effects, rarity, story text, or recipe bonuses. If designed as a future component, allow flexible fields and an optional close/back action.
+
+## Tea book interaction prototype
+1. Zero recipes → empty state.
+2. Go to Workshop → prepare first tea.
+3. Return to Tea book → count increments and discovered recipe row appears.
+4. Recipe detail interaction remains unprototyped until its content and behavior are approved.
+
+---
+
+# 7. Cross-screen component state inventory
+
+This is a completeness check, not a replacement for the screen specifications above.
+
+| Component | Required states |
+|---|---|
+| Top bar | default, compact, long value |
+| Wallet counter | zero, positive, long value, updated feedback |
+| Local-save status | saved/local; error only if supported |
+| Screen heading | standard, optional metadata, wrapped title |
+| Bottom-nav item | active, inactive, locked, pressed, focus-visible |
+| Notice/toast | hidden, info/success, warning, long message |
+| Primary action | default, pressed, disabled, loading only if asynchronous |
+| Garden plot | empty, selected-empty, planted-needs-water, growing, ready, harvested-empty |
+| Seed option | default, selected, unavailable |
+| Basket summary | empty, one item, multiple items, large quantity |
+| Ingredient row | raw, processed, finished tea; selected only if selectable |
+| Process step | upcoming, current, complete, unavailable |
+| Order card | open, delivered |
+| Order requirement | missing, fulfilled |
+| Offer slot | unconfigured, available, purchased/limited if applicable, unavailable if applicable, duplicate |
+| Shop tab | active, inactive, pressed, focus-visible |
+| Product card | available, insufficient currency, unavailable/locked only if supported |
+| Recipe row | discovered; selected only if detail opens |
+| Match-3 tile | default, selected, matched/clearing, falling/refill, disabled after run |
+| Match-3 board | not started, active, resolving, reshuffle, run complete |
+| Start/restart panel | not started, run complete |
+
+For all interactive controls, include pressed and keyboard focus-visible states. Hover is supplemental for pointer devices, not a substitute for touch feedback.
+
+---
+
+# 8. Responsive and layout requirements
+
+- Design mobile-first for iPhone Safari; preserve top and bottom safe areas.
+- Check at least narrow 320–359 px, standard 360–430 px, and a wider browser frame.
+- Keep primary actions visible and reachable; do not let the bottom navigation or notices cover them.
+- Use vertical scrolling for content-heavy screens rather than shrinking text or controls.
+- Homebase and Workshop: scene may crop responsively, but interactive targets must remain aligned to the correct world objects.
+- Meadow: preserve 8 × 7 board geometry and equal cell sizing; do not change board dimensions to fit a viewport. If needed, scale the board uniformly or allow a controlled horizontal overflow rather than distorting cells.
+- Shop: tabs remain usable at narrow widths; product cards reflow without changing their information hierarchy.
+- Orders and Tea book: text and item rows must tolerate wrapping and longer localized strings.
+- Include keyboard focus-visible states and reduced-motion behavior in the prototype.
+
+---
+
+# 9. Figma deliverable structure
+
+Build pages in this order:
+
+1. **00 — Screen map**: links between six screens, unlock flow, key screen states.
+2. **01 — Shared shell**: top bar, save status, heading, notice, bottom navigation.
+3. **02 — Homebase**: full screen plus every garden/seed state.
+4. **03 — Workshop**: full screen plus empty/ingredient/processing/preparation states.
+5. **04 — Meadow**: pre-run, active board, tile interaction, run-complete states.
+6. **05 — Orders**: open order, ready-to-deliver, delivered.
+7. **06 — Shop**: all three tabs, three offer placeholders, product-card states, empty catalogue.
+8. **07 — Tea book**: empty collection, discovered recipe list, future detail marked Open.
+9. **08 — Responsive QA**: screen-size frames and state coverage.
+10. **09 — Explorations**: unapproved directions kept separate from production components.
+
+Each screen page must contain:
+- one assembled primary screen frame;
+- component breakdown annotated with component names;
+- all required states shown side by side;
+- interaction/prototype links;
+- notes for Open and Preview-only elements;
+- source/reference links for supplied art assets used.
+
+Use the supplied visual references and assets as the source for visual decisions. Do not replace them with a generic template or make independent art-direction decisions in the component handoff.
+
+---
+
+# 10. Explicitly open decisions — do not silently design them as facts
+
+- Final crop catalogue and production growth durations.
+- Final Workshop processing route, step meanings, ingredient quantities, and timings.
+- Match-3 tile names/catalogue, spawn weights, scoring, move count, reward conversion, special pieces, boosters, goals, and run rewards.
+- Whether Forest and Plantation need separate screen compositions now, beyond their unlock/location rules.
+- Order catalogue beyond the first Hot green tea request; final reward and cooldown values.
+- Shop product catalogues, prices, currencies, stock/limits, unlock conditions, featured-offer category pool, duplicate presentation, refresh interval/schedule.
+- Tea book detail fields, full recipe catalogue, and recipe unlock/discovery rules.
+- Account/cloud save/Telegram integration; current branch is browser-local and must not be represented as already implemented.
+
+**Acceptance criterion:** a designer should be able to open each screen page and see every visible component, every required state, and the exact interaction that changes the state—without having to infer the screen composition from a generic component list.
