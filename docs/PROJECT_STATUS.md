@@ -17,8 +17,9 @@ This document is the operational source of truth for the current release effort.
 - A separate marketing landing page is not required for the game to function or ship. A simple entry page or direct game URL is sufficient for the initial release. A fuller presentation/marketing site is a separate, deferrable workstream.
 - Telegram Mini App is an optional way to open the same web client inside Telegram. The bot is only an entry/launch mechanism. No separate bot gameplay, second client, Telegram-specific game logic, or Telegram launch dependency is in the 2026-12-14 critical path.
 - If Telegram integration is not ready by the target date, ship the standalone web version and continue Telegram embedding afterward.
-- The web game's save/account requirements must be decided from the actual intended release experience. Do not make Telegram identity/authentication a prerequisite for the standalone web release; do not silently assume local-only saves are acceptable either.
-- The backend/hosting architecture should remain compatible with optional later Telegram embedding, but avoid building Telegram-only infrastructure before the web release is secure and usable.
+- The current product architecture documents define the first web release as a browser-only game with a local device save, no sign-in, no API server, and no database. Preserve that scope unless the owner explicitly changes it.
+- Hosting the static web client is separate from adding an application backend. Do not build accounts, online synchronization, or Telegram identity infrastructure as an assumed release requirement.
+- Keep the client platform-independent so the same deployed web app can optionally be embedded in Telegram later.
 
 **Architecture note:** PR #9's Telegram/self-hosted architecture material may still contain reusable decisions, but its Telegram release requirements are not binding for this deadline. Reconcile it against this owner clarification before adopting it.
 
@@ -27,11 +28,11 @@ This document is the operational source of truth for the current release effort.
 The selected release line starts from PR #5, whose ancestry includes PR #4.
 
 - PR #4 supplies the React + TypeScript + Vite browser game shell, domain modules, 8×7 Match-3 rules, local preview save, and domain tests.
-- The current game shell is still a local preview: it stores progress in browser localStorage and does not provide online accounts or cross-device persistence.
+- The current game shell stores progress in browser localStorage. The repository's `docs/architecture.md` and `docs/web-first-game-plan.md` explicitly define this browser-only, local-save model as the current first-release scope; online accounts and cross-device persistence are not part of that scope.
 - Preview values are isolated in `src/game/preview-config.ts`; they are explicitly not approved production balance.
 - PR #5 replaces the previous procedural SVG modular terrain with a single supplied raster scene reused with different crops for Homebase, Workshop, and Meadow. This is a material visual trade-off against the project requirement for distinct, composable environment blocks and must be resolved during visual review.
 - PR #10 adds the owner-authored UI token layer and a visual-reference map. It does not yet integrate the owner's binary field/plant assets into the runtime.
-- PR #6 adds only a backend service foundation. Its own scope explicitly leaves authentication, player/game-state endpoints, and database schema for later work. It is not yet a complete online backend.
+- PR #6 is a separate proposed backend foundation and is not part of this selected browser-only release line. The active branch's `package.json`, `docs/architecture.md`, and `docs/web-first-game-plan.md` contain no application backend requirement. Do not integrate #6 unless the owner changes the product scope.
 
 ## 3. Pull request inventory
 
@@ -78,7 +79,7 @@ Expected integration order for the game line is therefore: #4 → #5 → reconci
 
 1. **Online identity and persistence are not implemented in the current game line.** The current save is local-only.
 2. **The backend PR is only a foundation.** It currently has health checks and a database connection boundary, but no account/session model, Telegram `initData` verification, player endpoints, authoritative game commands, or migrations/schema.
-3. **Deployment target and web release path still need confirmation from the codebase.** The game must be independently reachable by browser URL. Telegram embedding and bot launch are explicitly optional after the web release, not release blockers.
+3. **Static web deployment is not yet configured or demonstrated.** The current app is a React/Vite browser client with no backend runtime. Select a host for the built static assets and verify the deployed URL. Telegram embedding and bot launch are explicitly optional after the web release, not release blockers.
 4. **Visual implementation needs owner-reference review.** PR #5's single-image crop approach may not satisfy the modular/block-based world requirement; PR #10 is only a token/reference pass.
 5. **Preview values are not release balance.** They must not be silently promoted to production values.
 6. **The default GitHub branch `main` was observed to contain only a minimal README.** The actual implementation is on feature branches; the release line must be deliberately assembled and validated rather than assuming `main` contains the game.
@@ -97,7 +98,7 @@ A release candidate is not ready until all applicable items are evidenced:
 - [ ] Optional: the same web client can later be embedded in Telegram without a separate game implementation; Telegram auth/launch checks are not part of the 2026-12-14 release gate.
 - [ ] Server-side game commands validate inputs, authorization, progression, inventory, and economy.
 - [ ] Visual review confirms the required modular scene language and owner UI kit on target mobile and desktop viewports.
-- [ ] Production configuration, secrets, backups (where persistent server data exists), health/readiness, logs, and deployment/rollback procedure are checked.
+- [ ] Static hosting configuration, HTTPS, cache behavior, asset paths, client-side routing fallback, and deployment/rollback procedure are checked.
 - [ ] Release smoke tests pass on the standalone browser at the deployed URL.
 
 ## 7. Working rules
