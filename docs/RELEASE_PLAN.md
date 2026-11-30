@@ -1,91 +1,110 @@
 # Ceremony Release Plan — 2026-12-14
 
-**Created:** 2026-11-30  
+**Updated:** 2026-11-30  
 **Target date:** 2026-12-14  
-**Planning mode:** Deadline-driven, evidence-based
+**Planning mode:** Deadline-driven; standalone web release first
 
 ## Release objective
 
-Prepare one coherent, secure game release. Ceremony is the web game; the Telegram Mini App is that exact same web game running inside Telegram's WebView. The bot is only the entry/launch mechanism. Do not build a second client, separate bot gameplay, or parallel bot feature set. The standalone browser and Telegram-embedded game use the same self-hosted backend and persistent player account.
+The 2026-12-14 deliverable is a complete, usable **standalone web game** that opens from a normal browser URL. The game must not depend on Telegram being ready.
 
-The target is not to merge every open PR. The target is to assemble and verify the smallest complete product architecture that meets the accepted requirements without silently dropping the game's defining visual or gameplay requirements.
+Telegram Mini App is an optional distribution surface: it can later load the exact same web client inside Telegram's WebView, with the bot acting only as a launch entry point. Do not build a second client, separate bot gameplay, or Telegram-only game logic. If Telegram integration is not ready by the target date, ship the web game and defer Telegram.
+
+A marketing landing page is useful for presenting the game but is not a prerequisite for the game itself. For the initial release, a polished entry screen or direct game URL is enough. A fuller landing site is a separate, deferrable task.
+
+The target is not to merge every open PR. The target is to assemble, deploy, and verify one coherent web game with the visual and gameplay quality required by the project.
 
 ## Work sequence
 
-### 30 Nov – 2 Dec: Establish the release line
+### 30 Nov – 2 Dec: Establish the web release line
 
 - [ ] Finish reviewing the full diffs and CI evidence for PRs #1–#10.
 - [ ] Reconcile the branch graph and file-level overlaps.
-- [ ] Integrate the accepted architecture decision from PR #9 into the selected game line.
-- [ ] Integrate the client hardening changes from #7 and #8 after review.
+- [ ] Select the coherent game implementation line and integrate client hardening changes from #7 and #8 after review.
 - [ ] Review #10 against the actual owner UI kit and asset references.
 - [ ] Decide whether #5's raster scene replacement is acceptable or must be revised to preserve modular environment composition.
+- [ ] Inspect the actual runtime and server requirements before choosing deployment: owner's existing server versus a managed static/edge host such as Cloudflare.
+- [ ] Define the standalone web release's save/account expectations. Do not make Telegram identity a prerequisite; do not assume local-only saves are acceptable without checking the intended player experience.
 - [ ] Produce a single release-line CI baseline.
 
-**Exit condition:** one identified branch contains the intended game client, accepted architecture, visual direction, and passing client checks.
+**Exit condition:** one identified branch contains the intended game client, approved visual direction, a documented persistence approach, and passing client checks.
 
-### 3 – 5 Dec: Backend and account foundation
+### 3 – 5 Dec: Complete the web game's required services
 
-- [ ] Fix backend dependency installation and lock the dependency graph reproducibly.
-- [ ] Define the player/account identity model and session lifecycle for standalone Web and Telegram.
-- [ ] Implement server-side Telegram `initData` verification using raw signed data and current official Telegram documentation.
-- [ ] Add database schema and migrations for accounts, linked identities, and versioned player saves.
-- [ ] Add authenticated player/session endpoints and server-authoritative save/load boundaries.
-- [ ] Add backend tests for authentication, invalid signatures, expiry/replay policy, authorization, malformed payloads, and database failure behavior.
+- [ ] Fix backend dependency installation only if the selected web release architecture requires the backend; lock the dependency graph reproducibly.
+- [ ] Implement the persistence/account/session scope required for the standalone browser release.
+- [ ] Add database schema and migrations only for data the selected release actually needs.
+- [ ] Ensure state-changing game commands validate inputs and cannot trust client-supplied rewards, balances, unlocks, or progression.
+- [ ] Add focused tests for save/load, authorization where applicable, malformed payloads, concurrent updates, and database failure behavior.
+- [ ] If the game can ship safely without online accounts, document the accepted save behavior and its limitations rather than building unnecessary account infrastructure under deadline.
 
-**Exit condition:** a player can authenticate through the supported entry paths and load the same server-owned account/save without trusting browser state.
+**Exit condition:** the standalone game can reliably preserve the release-approved player state, with server-side validation wherever server-owned state exists.
 
-### 6 – 9 Dec: Game integration and Telegram embedding
+### 6 – 9 Dec: Game integration and deployment
 
-- [ ] Connect game commands to authoritative backend state; do not accept client-supplied rewards, balances, unlocks, or Match-3 outcomes as truth.
-- [ ] Add only the minimal Telegram integration: bot launch configuration and WebView initialization for the existing web game.
-- [ ] Ensure the standalone browser path works independently and does not require Telegram.
-- [ ] Add safe loading, offline/error, retry, and session-expiry states.
+- [ ] Connect game flows to the selected persistence model.
 - [ ] Integrate the approved visual assets and location composition without breaking gameplay readability.
-- [ ] Verify the exact same game client and account progression work in a standalone browser and embedded Telegram WebView.
+- [ ] Ensure the standalone browser path works independently of Telegram.
+- [ ] Add safe loading, offline/error, retry, and recovery states appropriate to the chosen architecture.
+- [ ] Configure the selected hosting target and deploy a staging build to a stable URL.
+- [ ] Verify asset paths, client-side routing/fallbacks, environment configuration, caching, HTTPS, and any required API/CORS configuration.
+- [ ] Run end-to-end gameplay and persistence checks on the deployed staging URL.
 
-**Exit condition:** end-to-end account and gameplay flows work on both surfaces against the same backend.
+**Exit condition:** the complete web game is accessible at a stable staging URL and its core gameplay and save flows work in a normal browser.
 
 ### 10 – 12 Dec: Hardening and release candidate
 
-- [ ] Run full web and backend CI from the release branch.
+- [ ] Run full web and required backend CI from the release branch.
 - [ ] Run dependency/security audits and a focused threat-model/security review.
-- [ ] Test corrupted/old saves, concurrent updates, retries, expired sessions, and unauthorized state changes.
-- [ ] Review mobile safe areas, touch targets, responsive desktop layout, reduced motion, and visual consistency.
-- [ ] Test opening the existing web game through the bot in Telegram and verify WebView sizing, safe areas, input, and authentication on a real Telegram client.
-- [ ] Verify production environment variables, database backup/restore, health checks, logging, rate limits, and rollback steps.
+- [ ] Test corrupted/old saves, refresh/reopen behavior, retries, concurrent updates, and unauthorized state changes as applicable.
+- [ ] Review mobile touch targets, responsive desktop layout, reduced motion, accessibility basics, and visual consistency.
+- [ ] Verify production environment variables, secrets, database backup/restore if persistent server data is used, health checks, logging, and rollback steps.
+- [ ] Test the deployed game on representative mobile and desktop browsers.
+- [ ] Fix release blockers; freeze nonessential scope.
 
-**Exit condition:** release candidate passes automated checks and documented manual smoke tests; no unresolved critical/high security or data-loss issues.
+**Exit condition:** release candidate passes automated checks and documented browser smoke tests; no unresolved critical/high security or data-loss issues.
 
 ### 13 Dec: Release rehearsal
 
-- [ ] Deploy to staging or the production-like environment.
-- [ ] Exercise migration and rollback procedure.
-- [ ] Run browser and Telegram smoke tests using release configuration.
-- [ ] Verify monitoring and backup recovery.
+- [ ] Deploy the release candidate to the production-like environment.
+- [ ] Exercise deployment and rollback procedure.
+- [ ] Run browser smoke tests using release configuration and the final public URL.
+- [ ] Verify monitoring and backup recovery where applicable.
 - [ ] Freeze scope except for release blockers.
 
-### 14 Dec: Release target
+### 14 Dec: Web release target
 
-- [ ] Deploy the approved release.
+- [ ] Deploy the approved standalone web game.
 - [ ] Run post-deploy health and gameplay smoke tests.
-- [ ] Confirm account continuity between standalone Web and the same game opened inside Telegram.
+- [ ] Confirm the public URL works on mobile and desktop browsers.
 - [ ] Record release commit, build identifiers, known limitations, and rollback reference.
+
+## Deferred work: Telegram and presentation site
+
+These are explicitly outside the critical path for the 2026-12-14 web release unless the web release is already complete and stable.
+
+- [ ] Telegram Mini App: load the same deployed web client in Telegram's WebView.
+- [ ] Telegram bot: configure only the launch/deep-link entry point.
+- [ ] Telegram identity: add secure Telegram initData verification only when Telegram sign-in is implemented.
+- [ ] Telegram viewport/safe-area and real-client smoke tests.
+- [ ] Full landing/marketing website with game presentation, screenshots, feature description, and launch CTA.
+
+Telegram work must reuse the same game client and must not fork gameplay, progression, saves, or economy.
 
 ## Priority policy
 
-**P0 — release blockers:** account security, authoritative backend state, data integrity, Telegram launch/auth, broken core loop, failing build/tests, production configuration or deployment safety.
+**P0 — web release blockers:** broken core game loop, failing build/tests, data loss or unsafe persistence, exploitable state changes, broken deployed URL, production secrets/configuration failures, critical visual or usability defects.
 
-**P1 — release quality:** visual coherence, owner-authored assets, mobile/desktop usability, error recovery, performance, accessibility, backup/restore evidence.
+**P1 — release quality:** visual coherence, owner-authored assets, mobile/desktop usability, error recovery, performance, accessibility basics, backup/restore evidence where applicable.
 
-**P2 — post-release candidates:** nonessential content breadth, additional decorative assets, balance tuning that is not needed to validate the core loop, optional polish that does not affect usability or product identity.
+**P2 — deferred:** Telegram Mini App and bot launch integration, full marketing landing page, nonessential content breadth, additional decorative assets, optional polish that does not affect usability or product identity.
 
 Do not demote a project-defining requirement merely to make the schedule look achievable. If a P0 item cannot be completed by its planned exit date, raise it immediately and re-plan scope transparently.
 
 ## Daily operating rhythm
 
-- Start from the latest `docs/PROJECT_STATUS.md`, not conversational recollection.
+- Start from the latest docs/PROJECT_STATUS.md, not conversational recollection.
 - Work in small, reviewable changes on the release branch or short-lived branches based on it.
 - Run the narrow relevant tests after each change and full CI at integration points.
-- Update `PROJECT_STATUS.md` after each meaningful merge/fix and keep this plan's checkboxes honest.
+- Update PROJECT_STATUS.md after each meaningful merge/fix and keep this plan's checkboxes honest.
 - Keep a short list of today's P0 blockers; do not parallelize changes that depend on unresolved contracts.
