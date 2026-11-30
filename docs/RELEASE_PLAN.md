@@ -6,26 +6,29 @@
 
 ## Release objective
 
-The 2026-12-14 deliverable is a complete, usable **standalone web game** that opens from a normal browser URL. The game must not depend on Telegram being ready.
+The 2026-12-14 deliverable includes the complete game and all launch-facing elements required by the chosen release package. The launch package is still undecided: independent web launch, Telegram-led launch, or a hybrid.
 
-The current product architecture documents define the first release as a browser-only React/Vite game with a local device save, no sign-in, no API server, and no database. Preserve this scope unless the owner explicitly changes it. Deploying the static web client is not the same as building an application backend.
+The game itself is one platform-independent React/Vite web client. It must be hosted at a stable HTTPS URL in every option. Telegram Mini App, if selected, opens that same client inside Telegram; the bot is only an entry/launch mechanism. Do not build a second client, separate bot gameplay, or Telegram-only game logic.
 
-Telegram Mini App is an optional distribution surface: it can later load the exact same web client inside Telegram's WebView, with the bot acting only as a launch entry point. Do not build a second client, separate bot gameplay, or Telegram-only game logic. If Telegram integration is not ready by the target date, ship the web game and defer Telegram.
+The current product architecture documents define the implementation baseline as a browser-only game with local device saves, no sign-in, no API server, and no database. Preserve this scope unless the owner explicitly changes it. Static hosting is not the same as building an application backend.
 
-A marketing landing page is useful for presenting the game but is not a prerequisite for the game itself. For the initial release, a polished entry screen or direct game URL is enough. A fuller landing site is a separate, deferrable task.
+The release package determines the presentation work: an independent web launch may need a branded landing/presentation page; a Telegram-led launch can use the bot profile and Main Mini App entry/presentation features to reduce the need for a separate full marketing site; a hybrid can use both with a compact landing page. This choice must be made early enough to complete all required launch materials by 14 December.
 
 The target is not to merge every open PR. The target is to assemble, deploy, and verify one coherent web game with the visual and gameplay quality required by the project.
 
 ## Work sequence
 
-### 30 Nov – 2 Dec: Establish the web release line
+### 30 Nov – 2 Dec: Decide the launch package and establish the release line
 
+- [ ] Decide the launch package: independent web, Telegram-led, or hybrid.
+- [ ] Define the exact presentation/landing-page deliverable and Telegram setup required by that choice.
 - [ ] Finish reviewing the full diffs and CI evidence for PRs #1–#10.
 - [ ] Reconcile the branch graph and file-level overlaps.
 - [ ] Select the coherent game implementation line and integrate client hardening changes from #7 and #8 after review.
 - [ ] Review #10 against the actual owner UI kit and asset references.
 - [ ] Decide whether #5's raster scene replacement is acceptable or must be revised to preserve modular environment composition.
 - [ ] Inspect the built app's requirements and choose static hosting: owner's existing server or a managed static/edge host such as Cloudflare.
+- [ ] Confirm the public URL/domain and who owns each release-facing asset/page.
 - [ ] Verify the documented local-save behavior and ensure it survives refresh/reopen without corrupting player progress.
 - [ ] Produce a single release-line CI baseline.
 
@@ -79,16 +82,15 @@ The target is not to merge every open PR. The target is to assemble, deploy, and
 - [ ] Confirm the public URL works on mobile and desktop browsers.
 - [ ] Record release commit, build identifiers, known limitations, and rollback reference.
 
-## Deferred work: Telegram and presentation site
+## Launch-package work required by 14 December
 
-These are explicitly outside the critical path for the 2026-12-14 web release unless the web release is already complete and stable.
+Complete the items that match the selected launch package; do not silently defer launch-facing work after the package is chosen.
 
-- [ ] Telegram Mini App: load the same deployed web client in Telegram's WebView.
-- [ ] Telegram bot: configure only the launch/deep-link entry point.
-- [ ] Telegram identity: add secure Telegram initData verification only if Telegram sign-in is later chosen.
-- [ ] Telegram viewport/safe-area and real-client smoke tests.
-- [ ] Full landing/marketing website with game presentation, screenshots, feature description, and launch CTA.
-- [ ] Online accounts and cross-device cloud saves, if later approved as a separate product capability.
+- [ ] Independent web: branded landing/presentation page with a clear Play action, or a deliberately approved direct-to-game entry experience.
+- [ ] Telegram-led: configure the bot and Main Mini App launch, profile presentation, and required preview media; test on real Telegram clients.
+- [ ] Hybrid: publish the same game at its own URL and configure Telegram as an additional primary launch surface; provide the agreed compact landing page.
+- [ ] In all cases: same web client, stable HTTPS hosting, mobile viewport/safe-area checks, and a clear first-time player entry flow.
+- [ ] Online accounts and cross-device cloud saves remain outside scope unless separately approved; retain the documented local-save baseline.
 
 Telegram work must reuse the same game client and must not fork gameplay, progression, saves, or economy.
 
@@ -98,7 +100,7 @@ Telegram work must reuse the same game client and must not fork gameplay, progre
 
 **P1 — release quality:** visual coherence, owner-authored assets, mobile/desktop usability, error recovery, performance, accessibility basics, robust local-save restoration.
 
-**P2 — deferred:** Telegram Mini App and bot launch integration, full marketing landing page, online accounts/cloud synchronization, nonessential content breadth, additional decorative assets, optional polish that does not affect usability or product identity.
+**P2 — deferred:** online accounts/cloud synchronization, nonessential content breadth, additional decorative assets, optional polish that does not affect usability or product identity. Telegram launch and presentation-page work are not automatically P2; their priority is determined by the selected release package.
 
 Do not demote a project-defining requirement merely to make the schedule look achievable. If a P0 item cannot be completed by its planned exit date, raise it immediately and re-plan scope transparently.
 
