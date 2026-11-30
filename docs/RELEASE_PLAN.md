@@ -6,7 +6,7 @@
 
 ## Release objective
 
-Prepare a coherent, secure release of Ceremony as a standalone web game with the same game client available as a Telegram Mini App, launched by one Telegram bot. Both surfaces must use the same self-hosted backend and persistent player account.
+Prepare one coherent, secure game release. Ceremony is the web game; the Telegram Mini App is that exact same web game running inside Telegram's WebView. The bot is only the entry/launch mechanism. Do not build a second client, separate bot gameplay, or parallel bot feature set. The standalone browser and Telegram-embedded game use the same self-hosted backend and persistent player account.
 
 The target is not to merge every open PR. The target is to assemble and verify the smallest complete product architecture that meets the accepted requirements without silently dropping the game's defining visual or gameplay requirements.
 
@@ -35,14 +35,14 @@ The target is not to merge every open PR. The target is to assemble and verify t
 
 **Exit condition:** a player can authenticate through the supported entry paths and load the same server-owned account/save without trusting browser state.
 
-### 6 – 9 Dec: Game integration and Telegram surface
+### 6 – 9 Dec: Game integration and Telegram embedding
 
 - [ ] Connect game commands to authoritative backend state; do not accept client-supplied rewards, balances, unlocks, or Match-3 outcomes as truth.
-- [ ] Implement the Telegram bot launch path and Mini App initialization adapter.
-- [ ] Ensure the standalone browser path does not require Telegram.
+- [ ] Add only the minimal Telegram integration: bot launch configuration and WebView initialization for the existing web game.
+- [ ] Ensure the standalone browser path works independently and does not require Telegram.
 - [ ] Add safe loading, offline/error, retry, and session-expiry states.
 - [ ] Integrate the approved visual assets and location composition without breaking gameplay readability.
-- [ ] Verify Web and Mini App use the same game client and account progression.
+- [ ] Verify the exact same game client and account progression work in a standalone browser and embedded Telegram WebView.
 
 **Exit condition:** end-to-end account and gameplay flows work on both surfaces against the same backend.
 
@@ -52,7 +52,7 @@ The target is not to merge every open PR. The target is to assemble and verify t
 - [ ] Run dependency/security audits and a focused threat-model/security review.
 - [ ] Test corrupted/old saves, concurrent updates, retries, expired sessions, and unauthorized state changes.
 - [ ] Review mobile safe areas, touch targets, responsive desktop layout, reduced motion, and visual consistency.
-- [ ] Test the bot launch flow and Telegram Mini App on real Telegram clients.
+- [ ] Test opening the existing web game through the bot in Telegram and verify WebView sizing, safe areas, input, and authentication on a real Telegram client.
 - [ ] Verify production environment variables, database backup/restore, health checks, logging, rate limits, and rollback steps.
 
 **Exit condition:** release candidate passes automated checks and documented manual smoke tests; no unresolved critical/high security or data-loss issues.
@@ -69,7 +69,7 @@ The target is not to merge every open PR. The target is to assemble and verify t
 
 - [ ] Deploy the approved release.
 - [ ] Run post-deploy health and gameplay smoke tests.
-- [ ] Confirm Web and Telegram Mini App account continuity.
+- [ ] Confirm account continuity between standalone Web and the same game opened inside Telegram.
 - [ ] Record release commit, build identifiers, known limitations, and rollback reference.
 
 ## Priority policy
