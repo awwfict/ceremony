@@ -1,6 +1,6 @@
 # Ceremony Project Status
 
-**Snapshot date:** 2026-11-30  
+**Snapshot date:** 2026-11-30 (updated with owner clarification)  
 **Release target:** 2026-12-14  
 **Status:** Release-readiness audit in progress  
 **Working branch:** `chore/release-readiness-2026-12-14`  
@@ -13,10 +13,10 @@ This document is the operational source of truth for the current release effort.
 The accepted target architecture is recorded in PR #9's `docs/architecture/PRODUCT-ARCHITECTURE-DECISION.md`:
 
 - Ceremony is a complete standalone browser game.
-- The same game client runs inside Telegram as a Mini App.
-- One Telegram bot is the Telegram entry point and launches the Mini App; it is not a second game interface.
-- Web and Telegram share the same account, backend, game rules, saves, progression, and economy.
-- Telegram-specific launch and identity behavior stays in adapters. The game core must not depend on Telegram.
+- There is one game: a standalone web game that is also opened inside Telegram as a Mini App. The Mini App is the same web client running in Telegram's WebView, not a second game or a separately developed client.
+- The Telegram bot is only the Telegram-side entry/launch mechanism for that same Mini App. It is not a second product, gameplay interface, or parallel feature track.
+- The browser version and the Telegram-embedded version share the same client, game rules, backend, account, saves, progression, and economy.
+- Telegram-specific code should be limited to the small integration needed to open the game in Telegram and securely establish the Telegram-provided identity. The game itself remains platform-independent.
 - The backend is self-hosted. Telegram Widgets and Telegram Serverless are legacy paths, not the target architecture.
 
 **Integration note:** PR #9 is still open and is based on a separate architecture branch. Its accepted decision must be brought into the release line before architecture-dependent implementation is finalized.
@@ -77,7 +77,7 @@ Expected integration order for the game line is therefore: #4 → #5 → reconci
 
 1. **Online identity and persistence are not implemented in the current game line.** The current save is local-only.
 2. **The backend PR is only a foundation.** It currently has health checks and a database connection boundary, but no account/session model, Telegram `initData` verification, player endpoints, authoritative game commands, or migrations/schema.
-3. **Telegram bot and Mini App integration are not demonstrated by the current browser-only game branch.**
+3. **Telegram embedding is not yet demonstrated by the current browser-only game branch.** The required scope is to make the same web game run correctly inside Telegram's WebView and provide the minimal bot launch/configuration path—not to build a separate bot game or a second Mini App client.
 4. **Visual implementation needs owner-reference review.** PR #5's single-image crop approach may not satisfy the modular/block-based world requirement; PR #10 is only a token/reference pass.
 5. **Preview values are not release balance.** They must not be silently promoted to production values.
 6. **The default GitHub branch `main` was observed to contain only a minimal README.** The actual implementation is on feature branches; the release line must be deliberately assembled and validated rather than assuming `main` contains the game.
@@ -93,11 +93,11 @@ A release candidate is not ready until all applicable items are evidenced:
 - [ ] Account/session model and database schema/migrations are implemented.
 - [ ] Telegram authentication verifies raw `initData` server-side; untrusted client values never authorize progress or economy changes.
 - [ ] Web and Telegram Mini App use the same account and authoritative backend state.
-- [ ] Bot launch flow opens the Mini App correctly.
+- [ ] The same web game loads and functions inside Telegram's WebView, with correct viewport/safe-area behavior and the minimal bot launch path.
 - [ ] Server-side game commands validate inputs, authorization, progression, inventory, and economy.
 - [ ] Visual review confirms the required modular scene language and owner UI kit on target mobile and desktop viewports.
 - [ ] Production configuration, secrets, backups, health/readiness, logs, rate limits, and deployment/rollback procedure are checked.
-- [ ] Release smoke tests pass on standalone browser and Telegram Mini App.
+- [ ] Release smoke tests pass on the standalone browser and the same game embedded in Telegram.
 
 ## 7. Working rules
 
