@@ -10,18 +10,25 @@ This document is the operational source of truth for the current release effort.
 
 ## 1. Product direction
 
-**Release priority clarified by the owner on 2026-11-30:** the 2026-12-14 deliverable is the standalone web game. Telegram is an optional distribution/launch surface and must not block the web release.
+**Confirmed product architecture:** Ceremony is one platform-independent web game. The same web client can be opened directly in a browser or embedded in Telegram as a Mini App. Telegram is not a separate game client.
 
-- Ceremony is one web game and one web client. The required release surface is a normal browser URL that works independently of Telegram.
-- Hosting is a deployment decision, not a second product architecture. Candidate targets include the owner's existing server or a managed static/edge platform such as Cloudflare; select only after checking the actual client, backend, routing, storage, and operational requirements.
-- A separate marketing landing page is not required for the game to function or ship. A simple entry page or direct game URL is sufficient for the initial release. A fuller presentation/marketing site is a separate, deferrable workstream.
-- Telegram Mini App is an optional way to open the same web client inside Telegram. The bot is only an entry/launch mechanism. No separate bot gameplay, second client, Telegram-specific game logic, or Telegram launch dependency is in the 2026-12-14 critical path.
-- If Telegram integration is not ready by the target date, ship the standalone web version and continue Telegram embedding afterward.
-- The current product architecture documents define the first web release as a browser-only game with a local device save, no sign-in, no API server, and no database. Preserve that scope unless the owner explicitly changes it.
-- Hosting the static web client is separate from adding an application backend. Do not build accounts, online synchronization, or Telegram identity infrastructure as an assumed release requirement.
-- Keep the client platform-independent so the same deployed web app can optionally be embedded in Telegram later.
+**Release packaging is not yet decided.** The owner clarified on 2026-11-30 that all release-facing elements must be ready by 2026-12-14. The choice between a Telegram-led launch and an independent web launch affects presentation, distribution, domain/hosting, and the amount of landing-page work. Do not treat either option as already selected.
 
-**Architecture note:** PR #9's Telegram/self-hosted architecture material may still contain reusable decisions, but its Telegram release requirements are not binding for this deadline. Reconcile it against this owner clarification before adopting it.
+The two launch packages under consideration are:
+
+1. **Independent web launch:** the game has its own public web presence and entry point. A landing/presentation page may be needed to introduce the game, show its identity and direct visitors into play. Telegram can also open the same game, but is not the primary front door.
+2. **Telegram-led launch:** the game is hosted as a normal HTTPS web app, while Telegram's bot profile and Main Mini App entry point provide the primary discovery, presentation, and launch experience. A separate full marketing site may be reduced or omitted for the first release. The game remains a web client and should not become dependent on Telegram-specific gameplay code.
+
+A hybrid is also possible: publish the same game at its own URL and use Telegram as the primary launch surface, with a compact branded web landing page rather than a full marketing site.
+
+**Decision required promptly:** choose the 14 December launch package before committing to presentation-page scope and final deployment configuration. Until then:
+- Keep the game client platform-independent.
+- Do not build a second client, separate bot gameplay, or duplicate game logic.
+- Do not assume a full landing page is unnecessary, and do not assume it is mandatory.
+- Do not treat Telegram integration as automatically deferred; its scope depends on the selected launch package.
+- Keep the browser game directly reachable at a stable HTTPS URL in every option.
+
+The current product architecture documents define the existing implementation baseline as a browser-only React/Vite game with a local device save, no sign-in, no API server, and no database. Preserve that implementation scope unless the owner explicitly changes it. Hosting the static web client is separate from adding an application backend.
 
 ## 2. Current implementation baseline
 
@@ -79,7 +86,7 @@ Expected integration order for the game line is therefore: #4 → #5 → reconci
 
 1. **Online identity and persistence are not implemented in the current game line.** The current save is local-only.
 2. **The backend PR is only a foundation.** It currently has health checks and a database connection boundary, but no account/session model, Telegram `initData` verification, player endpoints, authoritative game commands, or migrations/schema.
-3. **Static web deployment is not yet configured or demonstrated.** The current app is a React/Vite browser client with no backend runtime. Select a host for the built static assets and verify the deployed URL. Telegram embedding and bot launch are explicitly optional after the web release, not release blockers.
+3. **Release packaging is unresolved.** Static web deployment is required in every option; landing-page scope and Telegram Main Mini App/bot setup depend on the launch package selected by the owner.
 4. **Visual implementation needs owner-reference review.** PR #5's single-image crop approach may not satisfy the modular/block-based world requirement; PR #10 is only a token/reference pass.
 5. **Preview values are not release balance.** They must not be silently promoted to production values.
 6. **The default GitHub branch `main` was observed to contain only a minimal README.** The actual implementation is on feature branches; the release line must be deliberately assembled and validated rather than assuming `main` contains the game.
@@ -88,14 +95,16 @@ Expected integration order for the game line is therefore: #4 → #5 → reconci
 
 A release candidate is not ready until all applicable items are evidenced:
 
-- [ ] A deployment target for the standalone web game is selected and documented.
+- [ ] The launch package (independent web, Telegram-led, or hybrid) is selected and documented.
+- [ ] A deployment target for the public HTTPS web client is selected and documented.
+- [ ] The selected presentation/landing-page scope and Telegram launch scope are completed.
 - [ ] Web game builds and core domain tests pass.
 - [ ] Save validation and Match-3 cascade safety are integrated and tested.
 - [ ] Backend dependencies install reproducibly; audit, typecheck, tests, and build pass.
 - [ ] The save/account model required by the standalone web release is implemented and tested; local-only persistence is used only if explicitly accepted for the release scope.
 - [ ] Any backend endpoints used by the web game enforce authorization and validate state-changing commands server-side.
 - [ ] The standalone web game is deployed to a stable public URL and passes browser smoke tests.
-- [ ] Optional: the same web client can later be embedded in Telegram without a separate game implementation; Telegram auth/launch checks are not part of the 2026-12-14 release gate.
+- [ ] The selected launch surface is configured and smoke-tested: standalone landing/entry flow, Telegram Main Mini App/bot launch flow, or both, according to the agreed release package.
 - [ ] Server-side game commands validate inputs, authorization, progression, inventory, and economy.
 - [ ] Visual review confirms the required modular scene language and owner UI kit on target mobile and desktop viewports.
 - [ ] Static hosting configuration, HTTPS, cache behavior, asset paths, client-side routing fallback, and deployment/rollback procedure are checked.
