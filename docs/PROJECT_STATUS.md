@@ -52,7 +52,7 @@ All ten PRs were observed as **open and unmerged** in the 2026-11-30 audit. Do n
 ### Verified failing CI details
 
 - **PR #1:** `tests/serverless/garden-state.test.js`, test “rejects malformed catalogs, invalid timestamps, and unsupported actions”. Expected `UNSUPPORTED_ACTION`, received `BED_EMPTY`. The test failed at line 106. The same test failure is the reason PR #1's unit-test step failed.
-- **PR #3:** unit-test step failed. The detailed job log still needs a focused extraction to confirm whether it is the same assertion or an additional failure.
+- **PR #3:** the detailed job log confirms the same single assertion failure as #1: expected `UNSUPPORTED_ACTION`, received `BED_EMPTY`, at `tests/serverless/garden-state.test.js:106`. PR #2 changes the legacy garden handler's validation order to address exactly this case.
 - **PR #6:** backend install failed with npm `ETARGET`: no matching version found for `@fastify/helmet@^12.1.0`. Backend audit/typecheck/tests/build were skipped. The separate web-client CI job passed.
 - **PR #9:** `npm run check:platform` failed because the checked-in compatibility baseline says Telegram Bot API 10.4 while the check reports 10.5. This is a review gate, not permission to blindly bump the baseline.
 
@@ -60,7 +60,9 @@ PRs #2, #4, #5, #7, #8, and #10 had successful workflow runs in the observed sna
 
 ## 4. Dependency and integration map
 
-The ten PRs are not one linear stack:
+The ten PRs are not one linear stack. Commit comparisons confirm that #6 is 21 commits ahead of #5 with no behind commits, #7 is one commit ahead of #5, #8 is three commits ahead of #7, and #10 is three commits ahead of #5. PR #9 is nine commits ahead of its separate architecture base. These comparisons establish the ancestry; they do not prove the branches are conflict-free when combined.
+
+
 
 - #1, #2, and #3 share the `release/self-hosted-backend-foundation` base.
 - #4 is based on `design-contents`.
