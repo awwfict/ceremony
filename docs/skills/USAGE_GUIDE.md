@@ -9,7 +9,7 @@ This guide explains how to retrieve and apply skills from the Ceremony repositor
 For every substantial Ceremony task:
 
 1. Open the `skills-library` branch.
-2. Read [SKILLS_README.md](../../SKILLS_README.md) and [SKILLS_INDEX.md](../../SKILLS_INDEX.md).
+2. Read [SKILLS_README.md](../../README.md) and [SKILLS_INDEX.md](../../SKILLS_INDEX.md).
 3. Identify the skill or small group of skills relevant to the requested work.
 4. Read each selected `SKILL.md` in full before acting.
 5. Follow links or file references inside the skill. Read relevant supporting material from `references/`, `assets/`, and `scripts/` rather than assuming it is already in context.
