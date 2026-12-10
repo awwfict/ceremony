@@ -44,13 +44,51 @@ function initialState(): GameState {
   };
 }
 
+function isValidGameState(value: unknown): value is GameState {
+  if (!value || typeof value !== 'object') return false;
+  const state = value as Partial<GameState>;
+  const garden = state.garden as GameState['garden'] | undefined;
+  const bed = garden?.beds?.[0];
+  const stacks = state.basket?.stacks;
+  const run = state.meadowRun;
+
+  if (!garden || !Array.isArray(garden.beds) || garden.beds.length !== 1 ||
+      !bed || bed.id !== BED_ID || !garden.seeds || typeof garden.seeds !== 'object' ||
+      !Number.isSafeInteger(garden.seeds[CROP.seedItemId]) || garden.seeds[CROP.seedItemId] < 0) return false;
+
+  if (bed.crop !== null && (!bed.crop || typeof bed.crop !== 'object' ||
+      bed.crop.cropId !== CROP.id || !Number.isSafeInteger(bed.crop.plantedAt) ||
+      (bed.crop.wateredAt !== null && !Number.isSafeInteger(bed.crop.wateredAt)) ||
+      (bed.crop.readyAt !== null && !Number.isSafeInteger(bed.crop.readyAt)))) return false;
+
+  if (!Array.isArray(stacks) || !stacks.every((item) =>
+    item && typeof item.itemId === 'string' && item.itemId.length > 0 &&
+    ['raw', 'processed', 'finished_tea'].includes(item.stage) &&
+    Number.isSafeInteger(item.quantity) && item.quantity > 0)) return false;
+
+  if (typeof state.firstOrderComplete !== 'boolean' ||
+      !Array.isArray(state.discoveredRecipes) ||
+      !state.discoveredRecipes.every((recipe) => typeof recipe === 'string' && recipe.length > 0) ||
+      !Number.isSafeInteger(state.coins) || (state.coins ?? -1) < 0 ||
+      !Number.isSafeInteger(state.xp) || (state.xp ?? -1) < 0) return false;
+
+  if (state.order !== null && (!state.order || state.order.id !== FIRST_ORDER.id ||
+      state.order.recipeKey !== FIRST_RECIPE || state.order.status !== 'active')) return false;
+
+  if (run !== null && (!run || !Array.isArray(run.board) || run.board.length !== 56 ||
+      !run.board.every((tile) => Number.isInteger(tile) && tile >= 0 && tile < 6) ||
+      !Number.isSafeInteger(run.moves) || run.moves < 0 || run.moves > PREVIEW_CONFIG.match3Moves ||
+      !Number.isSafeInteger(run.score) || run.score < 0)) return false;
+
+  return true;
+}
+
 function loadState(): GameState {
   try {
     const saved = localStorage.getItem(SAVE_KEY);
     if (!saved) return initialState();
-    const parsed = JSON.parse(saved) as GameState;
-    if (!parsed || !Array.isArray(parsed.garden?.beds) || !parsed.garden?.seeds || !Array.isArray(parsed.basket?.stacks) || !Array.isArray(parsed.discoveredRecipes)) return initialState();
-    return parsed;
+    const parsed: unknown = JSON.parse(saved);
+    return isValidGameState(parsed) ? parsed : initialState();
   } catch {
     return initialState();
   }
