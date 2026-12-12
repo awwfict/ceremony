@@ -21,7 +21,6 @@ These families can be reused where appropriate, but reuse does not mean every lo
 | Vegetation library | Trees, bushes, grass, leaves, flowers and other plant components | `world outside/trees and grass assets/`; `own/assets/plants to grow/` |
 | Match-3 base components | Common tile construction references, tile proportions, block construction and shared gameplay props | `match 3 style/blocks/`; `match 3 style/widget/`; `own/assets/match 3 props/` |
 | Containers and harvest props | Baskets, boxes and reusable collection containers | `own/assets/boxes or baskets/` |
-| Shared UI | Buttons, icons, frames and interface elements | `ui/`; `own/ui kit/` |
 
 A shared family is a source library. Each location should only include the pieces that have actually been selected for it.
 
@@ -151,8 +150,6 @@ Do not mark an asset as selected or approved based only on its folder name or a 
 ## 9. Technical handoff
 
 Keep editable source files separate from runtime exports. Preserve transparent source masters where appropriate, then prepare optimized runtime formats and atlases by asset family or location. Use lowercase, hyphen-separated filenames; do not use underscores. Record source/provenance and license information for every production asset.
-
-The current asset-format note recommends lossless PNG masters, compressed WebP/AVIF runtime images, SVG for simple scalable UI ornaments, and separate atlases for simultaneously used asset groups. Confirm final export settings against the actual renderer and build pipeline before production.
 
 ## 10. Open assignments
 
